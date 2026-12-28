@@ -1,0 +1,16 @@
+# Documentación interna: solo en esta PC (el repositorio es público)
+/docs/
+/prototipos/
+/plantillas/
+/backlog-jira.csv
+/CAMBIOS.md
+/README.md
+/CLAUDE.md
+/.claude/
+
+# Proyecto
+node_modules/
+vendor/
+.env
+.env.*
+!.env.example
