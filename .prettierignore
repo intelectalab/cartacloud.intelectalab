@@ -1,0 +1,9 @@
+apps/api/
+docs/
+Documentación/
+prototipos/
+plantillas/
+.claude/
+.agents/
+*.md
+package-lock.json

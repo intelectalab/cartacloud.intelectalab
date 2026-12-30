@@ -1,0 +1,1861 @@
+{
+  "version": 2,
+  "nota": "Las pruebas de PHP y TypeScript leen este archivo. Valores de tasa por confirmar (P-01).",
+  "algoritmo": "importe = redondear(precio_unit_cent * cantidad_mil / 1000); total = importe - descuento_cent; valor_venta = redondear(total * 10000 / (10000 + tasa_bp)); igv = total - valor_venta. La mitad se redondea hacia arriba.",
+  "casos": [
+    {
+      "id": "C01",
+      "descripcion": "1/4 de pollo a S/ 21.00, régimen MYPE 2026",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2100,
+            "valor_venta_cent": 1900,
+            "igv_cent": 200
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1900,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 200,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2100
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "descripcion": "Mismo plato con tasa general 18%",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1800
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2100,
+            "valor_venta_cent": 1780,
+            "igv_cent": 320
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1780,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 320,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2100
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "descripcion": "Mismo plato con tasa MYPE 2027 (15%)",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1500
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2100,
+            "valor_venta_cent": 1826,
+            "igv_cent": 274
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1826,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 274,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2100
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "descripcion": "Cuenta de mesa 6 del prototipo",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 2000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 2600,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 1200,
+            "cantidad_mil": 2000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 1200,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 4200,
+            "valor_venta_cent": 3801,
+            "igv_cent": 399
+          },
+          {
+            "total_cent": 2600,
+            "valor_venta_cent": 2353,
+            "igv_cent": 247
+          },
+          {
+            "total_cent": 2400,
+            "valor_venta_cent": 2172,
+            "igv_cent": 228
+          },
+          {
+            "total_cent": 1200,
+            "valor_venta_cent": 1086,
+            "igv_cent": 114
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 9412,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 988,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 10400
+        }
+      }
+    },
+    {
+      "id": "T01",
+      "descripcion": "Plato de S/ 26.00 con tasa 15%",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2600,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1500
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2600,
+            "valor_venta_cent": 2261,
+            "igv_cent": 339
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 2261,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 339,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2600
+        }
+      }
+    },
+    {
+      "id": "T02",
+      "descripcion": "Plato de S/ 26.00 con tasa general 18%",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2600,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1800
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2600,
+            "valor_venta_cent": 2203,
+            "igv_cent": 397
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 2203,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 397,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2600
+        }
+      }
+    },
+    {
+      "id": "C09",
+      "descripcion": "Precio que fuerza redondeo hacia arriba",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 1,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 1,
+            "valor_venta_cent": 1,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 1
+        }
+      }
+    },
+    {
+      "id": "C10",
+      "descripcion": "Muchas líneas pequeñas: la suma cuadra al céntimo",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 150,
+            "cantidad_mil": 3000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 99,
+            "cantidad_mil": 7000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 1,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 333,
+            "cantidad_mil": 3000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 450,
+            "valor_venta_cent": 407,
+            "igv_cent": 43
+          },
+          {
+            "total_cent": 693,
+            "valor_venta_cent": 627,
+            "igv_cent": 66
+          },
+          {
+            "total_cent": 1,
+            "valor_venta_cent": 1,
+            "igv_cent": 0
+          },
+          {
+            "total_cent": 999,
+            "valor_venta_cent": 904,
+            "igv_cent": 95
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1939,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 204,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2143
+        }
+      }
+    },
+    {
+      "id": "R01",
+      "descripcion": "Importe en la mitad exacta (1.5 céntimos): sube a 2",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 3,
+            "cantidad_mil": 500,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2,
+            "valor_venta_cent": 2,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 2,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2
+        }
+      }
+    },
+    {
+      "id": "R02",
+      "descripcion": "Importe justo debajo de la mitad (1.499 céntimos): baja a 1",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 1499,
+            "cantidad_mil": 1,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 1,
+            "valor_venta_cent": 1,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 1
+        }
+      }
+    },
+    {
+      "id": "R03",
+      "descripcion": "Importe justo encima de la mitad (1.501 céntimos): sube a 2",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 1501,
+            "cantidad_mil": 1,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2,
+            "valor_venta_cent": 2,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 2,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2
+        }
+      }
+    },
+    {
+      "id": "R04",
+      "descripcion": "El valor de venta se redondea hacia abajo",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 3333,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 3333,
+            "valor_venta_cent": 3016,
+            "igv_cent": 317
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 3016,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 317,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 3333
+        }
+      }
+    },
+    {
+      "id": "R05",
+      "descripcion": "Importe menor que medio céntimo: queda en cero",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 1,
+            "cantidad_mil": 499,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 0,
+            "valor_venta_cent": 0,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 0,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 0
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "descripcion": "Cantidad fraccionaria: 0.5 kg a S/ 39.90 el kg",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 3990,
+            "cantidad_mil": 500,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 1995,
+            "valor_venta_cent": 1805,
+            "igv_cent": 190
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1805,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 190,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 1995
+        }
+      }
+    },
+    {
+      "id": "F01",
+      "descripcion": "0.333 kg a S/ 39.90 el kg: primero al céntimo, luego el IGV",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 3990,
+            "cantidad_mil": 333,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 1329,
+            "valor_venta_cent": 1203,
+            "igv_cent": 126
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1203,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 126,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 1329
+        }
+      }
+    },
+    {
+      "id": "F02",
+      "descripcion": "La cantidad mínima: 0.001 kg a S/ 39.90 el kg",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 3990,
+            "cantidad_mil": 1,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 4,
+            "valor_venta_cent": 4,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 4,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 4
+        }
+      }
+    },
+    {
+      "id": "F03",
+      "descripcion": "1.750 kg a S/ 12.50 el kg",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 1250,
+            "cantidad_mil": 1750,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2188,
+            "valor_venta_cent": 1980,
+            "igv_cent": 208
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1980,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 208,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2188
+        }
+      }
+    },
+    {
+      "id": "F04",
+      "descripcion": "2.345 kg a S/ 123.45 el kg con tasa general 18%",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 12345,
+            "cantidad_mil": 2345,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1800
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 28949,
+            "valor_venta_cent": 24533,
+            "igv_cent": 4416
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 24533,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 4416,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 28949
+        }
+      }
+    },
+    {
+      "id": "F05",
+      "descripcion": "1.999 kg a S/ 9.99 el kg con tasa 15%",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 999,
+            "cantidad_mil": 1999,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1500
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 1997,
+            "valor_venta_cent": 1737,
+            "igv_cent": 260
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1737,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 260,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 1997
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "descripcion": "Descuento de línea S/ 5.00",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 4500,
+            "cantidad_mil": 1000,
+            "descuento_cent": 500,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 4000,
+            "valor_venta_cent": 3620,
+            "igv_cent": 380
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 3620,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 380,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 4000
+        }
+      }
+    },
+    {
+      "id": "S01",
+      "descripcion": "Descuento por el total de la línea: todo queda en cero",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 2100,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 0,
+            "valor_venta_cent": 0,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 0,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 0
+        }
+      }
+    },
+    {
+      "id": "S02",
+      "descripcion": "Descuento de un céntimo",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 1,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2099,
+            "valor_venta_cent": 1900,
+            "igv_cent": 199
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1900,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 199,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2099
+        }
+      }
+    },
+    {
+      "id": "S03",
+      "descripcion": "Descuento sobre tres unidades",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 3000,
+            "descuento_cent": 333,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 5967,
+            "valor_venta_cent": 5400,
+            "igv_cent": 567
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 5400,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 567,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 5967
+        }
+      }
+    },
+    {
+      "id": "S04",
+      "descripcion": "Descuento en una sola línea de dos, con tasa 15%",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2600,
+            "cantidad_mil": 1000,
+            "descuento_cent": 300,
+            "afectacion_igv": "10",
+            "tasa_bp": 1500
+          },
+          {
+            "precio_unit_cent": 1200,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1500
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2300,
+            "valor_venta_cent": 2000,
+            "igv_cent": 300
+          },
+          {
+            "total_cent": 1200,
+            "valor_venta_cent": 1043,
+            "igv_cent": 157
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 3043,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 457,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 3500
+        }
+      }
+    },
+    {
+      "id": "C07",
+      "descripcion": "Línea exonerada mezclada con gravada",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 350,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "20",
+            "tasa_bp": 0
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2100,
+            "valor_venta_cent": 1900,
+            "igv_cent": 200
+          },
+          {
+            "total_cent": 350,
+            "valor_venta_cent": 350,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1900,
+          "total_exonerado_cent": 350,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 200,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2450
+        }
+      }
+    },
+    {
+      "id": "E01",
+      "descripcion": "Solo una línea exonerada",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 350,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "20",
+            "tasa_bp": 0
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 350,
+            "valor_venta_cent": 350,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 0,
+          "total_exonerado_cent": 350,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 350
+        }
+      }
+    },
+    {
+      "id": "E02",
+      "descripcion": "Solo una línea inafecta",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 500,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "30",
+            "tasa_bp": 0
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 500,
+            "valor_venta_cent": 500,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 0,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 500,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 500
+        }
+      }
+    },
+    {
+      "id": "E03",
+      "descripcion": "Gravada, exonerada e inafecta en el mismo comprobante",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 350,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "20",
+            "tasa_bp": 0
+          },
+          {
+            "precio_unit_cent": 500,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "30",
+            "tasa_bp": 0
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2100,
+            "valor_venta_cent": 1900,
+            "igv_cent": 200
+          },
+          {
+            "total_cent": 350,
+            "valor_venta_cent": 350,
+            "igv_cent": 0
+          },
+          {
+            "total_cent": 500,
+            "valor_venta_cent": 500,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1900,
+          "total_exonerado_cent": 350,
+          "total_inafecto_cent": 500,
+          "total_igv_cent": 200,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2950
+        }
+      }
+    },
+    {
+      "id": "E04",
+      "descripcion": "Exonerada con cantidad fraccionaria y descuento",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 350,
+            "cantidad_mil": 1500,
+            "descuento_cent": 25,
+            "afectacion_igv": "20",
+            "tasa_bp": 0
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 500,
+            "valor_venta_cent": 500,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 0,
+          "total_exonerado_cent": 500,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 500
+        }
+      }
+    },
+    {
+      "id": "C08",
+      "descripcion": "Para llevar con 2 bolsas (ICBPER S/ 0.50)",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 3800,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 2,
+        "icbper_monto_cent": 50,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 3800,
+            "valor_venta_cent": 3439,
+            "igv_cent": 361
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 3439,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 361,
+          "total_icbper_cent": 100,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 3900
+        }
+      }
+    },
+    {
+      "id": "B01",
+      "descripcion": "Una bolsa con una línea exonerada",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 350,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "20",
+            "tasa_bp": 0
+          }
+        ],
+        "bolsas": 1,
+        "icbper_monto_cent": 50,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 350,
+            "valor_venta_cent": 350,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 0,
+          "total_exonerado_cent": 350,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 50,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 400
+        }
+      }
+    },
+    {
+      "id": "B02",
+      "descripcion": "Tres bolsas con dos líneas gravadas",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 1200,
+            "cantidad_mil": 2000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 3,
+        "icbper_monto_cent": 50,
+        "recargo": null
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2100,
+            "valor_venta_cent": 1900,
+            "igv_cent": 200
+          },
+          {
+            "total_cent": 2400,
+            "valor_venta_cent": 2172,
+            "igv_cent": 228
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 4072,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 428,
+          "total_icbper_cent": 150,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 4650
+        }
+      }
+    },
+    {
+      "id": "G01",
+      "descripcion": "Mesa 6 con recargo de 10% sobre el consumo con IGV",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 2000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 2600,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 1200,
+            "cantidad_mil": 2000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 1200,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": {
+          "base": "con_igv",
+          "bp": 1000
+        }
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 4200,
+            "valor_venta_cent": 3801,
+            "igv_cent": 399
+          },
+          {
+            "total_cent": 2600,
+            "valor_venta_cent": 2353,
+            "igv_cent": 247
+          },
+          {
+            "total_cent": 2400,
+            "valor_venta_cent": 2172,
+            "igv_cent": 228
+          },
+          {
+            "total_cent": 1200,
+            "valor_venta_cent": 1086,
+            "igv_cent": 114
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 9412,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 988,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 1040,
+          "importe_total_cent": 11440
+        }
+      }
+    },
+    {
+      "id": "G02",
+      "descripcion": "Mesa 6 con recargo de 10% sobre el consumo sin IGV",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 2000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 2600,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 1200,
+            "cantidad_mil": 2000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 1200,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": {
+          "base": "sin_igv",
+          "bp": 1000
+        }
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 4200,
+            "valor_venta_cent": 3801,
+            "igv_cent": 399
+          },
+          {
+            "total_cent": 2600,
+            "valor_venta_cent": 2353,
+            "igv_cent": 247
+          },
+          {
+            "total_cent": 2400,
+            "valor_venta_cent": 2172,
+            "igv_cent": 228
+          },
+          {
+            "total_cent": 1200,
+            "valor_venta_cent": 1086,
+            "igv_cent": 114
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 9412,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 988,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 941,
+          "importe_total_cent": 11341
+        }
+      }
+    },
+    {
+      "id": "G03",
+      "descripcion": "Recargo en la mitad exacta (0.5 céntimos): sube a 1",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 5,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": {
+          "base": "con_igv",
+          "bp": 1000
+        }
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 5,
+            "valor_venta_cent": 5,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 5,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 0,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 1,
+          "importe_total_cent": 6
+        }
+      }
+    },
+    {
+      "id": "G04",
+      "descripcion": "Recargo de 13% sin IGV con una línea exonerada",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          },
+          {
+            "precio_unit_cent": 350,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "20",
+            "tasa_bp": 0
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": {
+          "base": "sin_igv",
+          "bp": 1300
+        }
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2100,
+            "valor_venta_cent": 1900,
+            "igv_cent": 200
+          },
+          {
+            "total_cent": 350,
+            "valor_venta_cent": 350,
+            "igv_cent": 0
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1900,
+          "total_exonerado_cent": 350,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 200,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 293,
+          "importe_total_cent": 2743
+        }
+      }
+    },
+    {
+      "id": "G05",
+      "descripcion": "La bolsa no entra en la base del recargo",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 3800,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 2,
+        "icbper_monto_cent": 50,
+        "recargo": {
+          "base": "con_igv",
+          "bp": 1000
+        }
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 3800,
+            "valor_venta_cent": 3439,
+            "igv_cent": 361
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 3439,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 361,
+          "total_icbper_cent": 100,
+          "total_recargo_cent": 380,
+          "importe_total_cent": 4280
+        }
+      }
+    },
+    {
+      "id": "G06",
+      "descripcion": "Recargo de 0%",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": {
+          "base": "con_igv",
+          "bp": 0
+        }
+      },
+      "esperado": {
+        "lineas": [
+          {
+            "total_cent": 2100,
+            "valor_venta_cent": 1900,
+            "igv_cent": 200
+          }
+        ],
+        "totales": {
+          "total_gravado_cent": 1900,
+          "total_exonerado_cent": 0,
+          "total_inafecto_cent": 0,
+          "total_igv_cent": 200,
+          "total_icbper_cent": 0,
+          "total_recargo_cent": 0,
+          "importe_total_cent": 2100
+        }
+      }
+    },
+    {
+      "id": "D01",
+      "descripcion": "Dividir S/ 100.00 en 3 partes: el residuo va a la última",
+      "operacion": "division",
+      "entrada": {
+        "total_cent": 10000,
+        "partes": 3
+      },
+      "esperado": {
+        "partes_cent": [3333, 3333, 3334]
+      }
+    },
+    {
+      "id": "D02",
+      "descripcion": "Dividir S/ 104.00 en 4 partes",
+      "operacion": "division",
+      "entrada": {
+        "total_cent": 10400,
+        "partes": 4
+      },
+      "esperado": {
+        "partes_cent": [2600, 2600, 2600, 2600]
+      }
+    },
+    {
+      "id": "D03",
+      "descripcion": "Dividir S/ 100.01 en 2 partes",
+      "operacion": "division",
+      "entrada": {
+        "total_cent": 10001,
+        "partes": 2
+      },
+      "esperado": {
+        "partes_cent": [5000, 5001]
+      }
+    },
+    {
+      "id": "D04",
+      "descripcion": "Dividir 3 céntimos en 3 partes",
+      "operacion": "division",
+      "entrada": {
+        "total_cent": 3,
+        "partes": 3
+      },
+      "esperado": {
+        "partes_cent": [1, 1, 1]
+      }
+    },
+    {
+      "id": "D05",
+      "descripcion": "Dividir S/ 1.00 en 7 partes",
+      "operacion": "division",
+      "entrada": {
+        "total_cent": 100,
+        "partes": 7
+      },
+      "esperado": {
+        "partes_cent": [14, 14, 14, 14, 14, 14, 16]
+      }
+    },
+    {
+      "id": "D06",
+      "descripcion": "Dividir 4 céntimos en 3 partes",
+      "operacion": "division",
+      "entrada": {
+        "total_cent": 4,
+        "partes": 3
+      },
+      "esperado": {
+        "partes_cent": [1, 1, 2]
+      }
+    },
+    {
+      "id": "X01",
+      "descripcion": "Cantidad cero",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 0,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "rechazo": "cantidad_invalida"
+    },
+    {
+      "id": "X02",
+      "descripcion": "Precio negativo",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": -2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "rechazo": "importe_negativo"
+    },
+    {
+      "id": "X03",
+      "descripcion": "Descuento mayor que el importe de la línea",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 2101,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "rechazo": "descuento_excede_importe"
+    },
+    {
+      "id": "X04",
+      "descripcion": "Línea gravada sin tasa",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 0
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "rechazo": "tasa_invalida"
+    },
+    {
+      "id": "X05",
+      "descripcion": "Afectación que no existe",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 2100,
+            "cantidad_mil": 1000,
+            "descuento_cent": 0,
+            "afectacion_igv": "40",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "rechazo": "afectacion_desconocida"
+    },
+    {
+      "id": "X06",
+      "descripcion": "Comprobante sin líneas",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "rechazo": "sin_lineas"
+    },
+    {
+      "id": "X07",
+      "descripcion": "Dividir 2 céntimos en 3 partes",
+      "operacion": "division",
+      "entrada": {
+        "total_cent": 2,
+        "partes": 3
+      },
+      "rechazo": "partes_invalidas"
+    },
+    {
+      "id": "X08",
+      "descripcion": "Importe que supera el entero exacto de JavaScript",
+      "operacion": "comprobante",
+      "entrada": {
+        "lineas": [
+          {
+            "precio_unit_cent": 9007199254740991,
+            "cantidad_mil": 2000,
+            "descuento_cent": 0,
+            "afectacion_igv": "10",
+            "tasa_bp": 1050
+          }
+        ],
+        "bolsas": 0,
+        "icbper_monto_cent": 0,
+        "recargo": null
+      },
+      "rechazo": "fuera_de_rango"
+    }
+  ]
+}

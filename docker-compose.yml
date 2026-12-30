@@ -1,0 +1,23 @@
+name: cartacloud
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${DB_PORT:-5442}:5432'
+    environment:
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Ejecuta npm run base:claves}
+      CLAVE_APP: ${DB_PASSWORD:?Ejecuta npm run base:claves}
+      CLAVE_DUENO: ${DB_DUENO_PASSWORD:?Ejecuta npm run base:claves}
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  datos_postgres:

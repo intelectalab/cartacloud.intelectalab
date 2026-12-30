@@ -1,0 +1,42 @@
+{
+  "name": "cartacloud",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "verificar": "concurrently --group \"npm:php:*\" \"npm:ts:*\" \"npm:calculo:*\" \"npm:internos:*\"",
+    "base:claves": "node scripts/base-claves.mjs",
+    "base:iniciar": "docker compose --env-file apps/api/.env up -d --wait",
+    "base:detener": "docker compose --env-file apps/api/.env stop",
+    "base:migrar": "php apps/api/artisan migrate --database=dueno",
+    "base:comparar": "node scripts/comparar-esquema.mjs",
+    "prephp:pruebas": "node scripts/base-disponible.mjs",
+    "php:pruebas": "composer --working-dir=apps/api exec -- pest",
+    "php:formato": "composer --working-dir=apps/api run formato",
+    "php:tipos": "composer --working-dir=apps/api run tipos",
+    "php:autocarga": "composer --working-dir=apps/api run autocarga",
+    "ts:pruebas": "vitest run",
+    "ts:tipos": "tsc --project packages/dominio-ts",
+    "ts:eslint": "eslint .",
+    "ts:formato": "prettier --check .",
+    "calculo:comparar": "node scripts/comparar-calculo.mjs",
+    "internos:pruebas": "node --test \"scripts/*.test.mjs\"",
+    "internos:control": "node scripts/archivos-internos.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.0.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.0.0",
+    "vite": "^8.0.0",
+    "vitest": "^5.0.0"
+  }
+}

@@ -1,12 +1,15 @@
 # Documentación interna: solo en esta PC (el repositorio es público)
 /docs/
+/Documentación/
 /prototipos/
 /plantillas/
 /backlog-jira.csv
 /CAMBIOS.md
 /README.md
 /CLAUDE.md
+/AGENTS.md
 /.claude/
+/.agents/
 
 # Proyecto
 node_modules/
