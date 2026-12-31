@@ -1,26 +1,38 @@
-import { ArrowLeft, ChevronUp } from 'lucide-react';
+import { ArrowLeft, ChevronUp, HandCoins } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Boton } from '../componentes/Boton';
+import { Hoja } from '../componentes/Hoja';
+import { Vacio } from '../componentes/Vacio';
 import type { Cuenta, Linea } from '../datos/tipos';
-import { platosPara, nombreDeCuenta, type PlatoDeCarta } from '../estado/calculos';
+import {
+  platosPara,
+  nombreDeCuenta,
+  type PlatoDeCarta,
+  totalesConOfertas,
+} from '../estado/calculos';
 import { useAhora, useFoto, useHacer, usePersona } from '../estado/contexto';
 import { gruposDelProducto } from '../dominio/carta';
-import { totalesDe } from '../dominio/totales';
+import { FallaDelNodo } from '../nodo/cliente';
+import { soltarCobro, tomarParaCobro } from '../operaciones/cocina';
 import type { CobroHecho } from '../operaciones/cobro';
+import type { EleccionDelCombo } from '../operaciones/combos';
 import { agregarProducto, type Destino } from '../operaciones/cuentas';
 import { clases } from '../util/clases';
 import { soles } from '../util/dinero';
 import { CartaParaPedir } from './CartaParaPedir';
 import { Cobrado } from './Cobrado';
 import { Cobro } from './Cobro';
+import { Cupones } from './Cupones';
 import { DetalleDeCuenta } from './DetalleDeCuenta';
 import { Dividir } from './Dividir';
 import { EditarLinea } from './EditarLinea';
+import { EnviarACocina } from './EnviarACocina';
 import { MoverCuenta } from './MoverCuenta';
 import { Opciones } from './Opciones';
 import { PonerDescuento } from './PonerDescuento';
 
-export type AccionDeCuenta = 'cobrar' | 'dividir' | 'unir' | 'transferir' | 'descuento';
+export type AccionDeCuenta =
+  'cobrar' | 'dividir' | 'unir' | 'transferir' | 'descuento' | 'cocina' | 'cupon';
 
 export function Pedido({
   destino,
@@ -40,6 +52,7 @@ export function Pedido({
   const [accion, setAccion] = useState<AccionDeCuenta | null>(null);
   const [cobrado, setCobrado] = useState<CobroHecho | null>(null);
   const [cuentaAbierta, setCuentaAbierta] = useState(false);
+  const [cobraOtro, setCobraOtro] = useState(false);
   const agregando = useRef<Promise<string | null>>(Promise.resolve(null));
 
   if (cobrado) return <Cobrado cobro={cobrado} alTerminar={alVolver} />;
@@ -63,6 +76,7 @@ export function Pedido({
     modificadores: number[],
     nota: string,
     cantidad: number,
+    componentes?: EleccionDelCombo[],
   ) => {
     const guardado = agregando.current.then(async (creadaId) => {
       const cuentaId = cuenta?.id ?? creadaId;
@@ -73,6 +87,7 @@ export function Pedido({
           modificadores,
           nota,
           cantidad,
+          ...(componentes ? { componentes } : {}),
         }),
       );
       if (hecha && cuentaId === null) alCambiarDestino({ cuentaId: hecha.id });
@@ -91,12 +106,33 @@ export function Pedido({
         carta.modificador_grupo,
         carta.modificador,
       ).length > 0;
-    if (conOpciones || elegido.presentaciones.length > 0) setPlato(elegido);
-    else void agregar(elegido.producto.id, [], '', 1);
+    if (conOpciones || elegido.presentaciones.length > 0 || elegido.producto.tipo === 'combo') {
+      setPlato(elegido);
+    } else void agregar(elegido.producto.id, [], '', 1);
   };
 
   const cerrarAccion = () => {
     setAccion(null);
+  };
+  const empezarACobrar = async (forzar: boolean) => {
+    if (!cuenta) return;
+    setCobraOtro(false);
+    const tomada = await hacer(
+      async (puesto) => {
+        await tomarParaCobro(puesto, persona.id, cuenta.id, forzar);
+        return true;
+      },
+      (motivo) => {
+        const deOtro = motivo instanceof FallaDelNodo && motivo.codigo === 'cuenta_en_cobro';
+        if (deOtro) setCobraOtro(true);
+        return deOtro;
+      },
+    );
+    if (tomada) setAccion('cobrar');
+  };
+  const actuar = (elegida: AccionDeCuenta) => {
+    if (elegida === 'cobrar') void empezarACobrar(false);
+    else setAccion(elegida);
   };
   const irA = (otra: Cuenta) => {
     cerrarAccion();
@@ -122,7 +158,7 @@ export function Pedido({
         >
           <ChevronUp size={20} aria-hidden />
           <span>{titulo}</span>
-          <strong>{soles(cuenta ? totalesDe(cuenta).consumoCent : 0)}</strong>
+          <strong>{soles(cuenta ? totalesConOfertas(foto, cuenta).consumoCent : 0)}</strong>
         </button>
         <DetalleDeCuenta
           titulo={titulo}
@@ -130,7 +166,7 @@ export function Pedido({
           hermanas={hermanas}
           alElegirCuenta={irA}
           alTocarLinea={setLinea}
-          alActuar={setAccion}
+          alActuar={actuar}
         />
       </aside>
 
@@ -165,7 +201,43 @@ export function Pedido({
         <MoverCuenta cuenta={cuenta} modo={accion} alMover={irA} alCerrar={cerrarAccion} />
       )}
       {cuenta && accion === 'cobrar' && (
-        <Cobro cuenta={cuenta} titulo={titulo} alCobrar={setCobrado} alCerrar={cerrarAccion} />
+        <Cobro
+          cuenta={cuenta}
+          titulo={titulo}
+          alCobrar={setCobrado}
+          alCerrar={() => {
+            cerrarAccion();
+            void hacer((puesto) => soltarCobro(puesto, persona.id, cuenta.id));
+          }}
+        />
+      )}
+      {cuenta && accion === 'cupon' && <Cupones cuenta={cuenta} alCerrar={cerrarAccion} />}
+      {cuenta && accion === 'cocina' && <EnviarACocina cuenta={cuenta} alCerrar={cerrarAccion} />}
+      {cobraOtro && (
+        <Hoja
+          titulo="Ya la están cobrando"
+          alCerrar={() => {
+            setCobraOtro(false);
+          }}
+          pie={
+            <Boton
+              grande
+              ancho
+              onClick={() => {
+                void empezarACobrar(true);
+              }}
+            >
+              Cobrar aquí
+            </Boton>
+          }
+        >
+          <Vacio
+            icono={HandCoins}
+            titulo={`La cobra ${cuenta?.nodo?.enCobro?.nombre ?? 'otra caja'}`}
+          >
+            Cóbrala aquí solo si allá ya no la van a cobrar.
+          </Vacio>
+        </Hoja>
       )}
     </div>
   );

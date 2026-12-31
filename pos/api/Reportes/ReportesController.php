@@ -7,9 +7,11 @@ use Core\Auth\PersonaActual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Pos\Application\Reportes\AvisosDeGestion;
 use Pos\Application\Reportes\PesoLaboral;
 use Pos\Domain\Permisos\Capacidad;
 use Pos\Domain\Reportes\CanalDeVenta;
+use Pos\Domain\Reportes\Proporcion;
 use Pos\Domain\Reportes\TotalesDeVenta;
 use Pos\Infrastructure\Caja\TurnoDeCaja;
 use Pos\Infrastructure\Permisos\AsignacionesGuardadas;
@@ -30,7 +32,7 @@ final readonly class ReportesController
 
     private const int PLATOS_DEL_RESUMEN = 6;
 
-    public function __construct(private AsignacionesGuardadas $asignaciones) {}
+    public function __construct(private AsignacionesGuardadas $asignaciones, private AvisosDeGestion $gestion) {}
 
     public function resumen(Request $peticion): JsonResponse
     {
@@ -43,6 +45,7 @@ final readonly class ReportesController
         return new JsonResponse([
             'venta_neta_cent' => $total->ventaNetaCent,
             'cuentas' => $total->cuentas,
+            'anterior' => self::anterior($periodo),
             've_costos' => $veCostos,
             'costo_insumos_bp' => $veCostos ? $total->costoDeInsumosBp : null,
             'venta_sin_costo_cent' => $veCostos ? $total->ventaSinCostoCent : null,
@@ -61,8 +64,6 @@ final readonly class ReportesController
         $periodo = PeriodoPedido::de($peticion);
         $ventas = VentasDelPeriodo::de($periodo);
         $total = $ventas->total();
-        $previo = $periodo->anterior();
-        $antes = VentasDelPeriodo::de($previo)->total();
         $personas = $ventas->por('persona');
         $nombres = Persona::query()->findMany($personas->keys()->reject('')->all())->pluck('nombre', 'id');
 
@@ -72,7 +73,8 @@ final readonly class ReportesController
             'ticket_promedio_cent' => $total->ticketCent,
             'items_por_cuenta_mil' => $total->itemsPorCuentaMil,
             'recargo_cent' => $total->recargoCent,
-            'anterior' => $antes->vacio() ? null : ['desde' => $previo->desde, 'hasta' => $previo->hasta, 'venta_neta_cent' => $antes->ventaNetaCent],
+            'anterior' => self::anterior($periodo),
+            'promedio_por_dia_cent' => self::promedioPorDia($ventas),
             'por_dia' => self::porDia($ventas),
             'por_hora' => self::porHora($ventas, $periodo),
             'por_canal' => self::deMayorAMenor($ventas->por('canal'), fn (int|string $canal): array => [
@@ -136,7 +138,9 @@ final readonly class ReportesController
 
     public function avisos(): JsonResponse
     {
-        return new JsonResponse(['datos' => AvisosVigentes::para($this->asignaciones->permisosDe(PersonaActual::exigir()), now())]);
+        $permisos = $this->asignaciones->permisosDe(PersonaActual::exigir());
+
+        return new JsonResponse(['datos' => [...AvisosVigentes::para($permisos, now()), ...$this->gestion->para($permisos)]]);
     }
 
     private function veCostos(?int $localId): bool
@@ -144,16 +148,36 @@ final readonly class ReportesController
         return $this->asignaciones->permisosDe(PersonaActual::exigir())->tiene(Capacidad::ReporteFinanciero, $localId);
     }
 
-    /** @return list<array{dia: string, venta_neta_cent: int, cuentas: int}> */
+    /** @return array{desde: string, hasta: string, venta_neta_cent: int}|null */
+    private static function anterior(Periodo $periodo): ?array
+    {
+        $previo = $periodo->anterior();
+        $antes = VentasDelPeriodo::de($previo)->total();
+
+        return $antes->vacio() ? null : ['desde' => $previo->desde, 'hasta' => $previo->hasta, 'venta_neta_cent' => $antes->ventaNetaCent];
+    }
+
+    private static function promedioPorDia(VentasDelPeriodo $ventas): ?int
+    {
+        $conVentas = $ventas->por('dia')->filter(fn (TotalesDeVenta $totales): bool => $totales->cuentas > 0);
+
+        return Proporcion::promedio((int) $conVentas->sum(fn (TotalesDeVenta $totales): int => $totales->ventaNetaCent), $conVentas->count());
+    }
+
+    /** @return list<array{dia: string, venta_neta_cent: int, cuentas: int, ticket_promedio_cent: int|null, frente_al_promedio_bp: int|null}> */
     private static function porDia(VentasDelPeriodo $ventas): array
     {
         $dias = $ventas->por('dia');
+        $promedio = self::promedioPorDia($ventas);
         $filas = [];
         if ($dias->isNotEmpty()) {
             $ultimo = CarbonImmutable::parse((string) $dias->keys()->max());
             for ($dia = CarbonImmutable::parse((string) $dias->keys()->min()); $dia <= $ultimo; $dia = $dia->addDay()) {
                 $totales = $dias->get($dia->toDateString()) ?? new TotalesDeVenta;
-                $filas[] = ['dia' => $dia->toDateString(), 'venta_neta_cent' => $totales->ventaNetaCent, 'cuentas' => $totales->cuentas];
+                $filas[] = [
+                    'dia' => $dia->toDateString(), 'venta_neta_cent' => $totales->ventaNetaCent, 'cuentas' => $totales->cuentas, 'ticket_promedio_cent' => $totales->ticketCent,
+                    'frente_al_promedio_bp' => $promedio === null ? null : Proporcion::enPuntosBasicos($totales->ventaNetaCent - $promedio, $promedio),
+                ];
             }
         }
 

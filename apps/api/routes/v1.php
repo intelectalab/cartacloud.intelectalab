@@ -42,9 +42,11 @@ Route::middleware(ExigirSesion::class)->group(function (): void {
     Route::get('sesion', SesionController::class);
 
     Route::controller(PersonasController::class)->group(function (): void {
-        Route::middleware(ExigirPermiso::enEmpresa(Capacidad::UsuarioGestionar))->group(function (): void {
+        Route::middleware(ExigirPermiso::enAlgunLugar(Capacidad::UsuarioGestionar))->group(function (): void {
             Route::get('usuarios', 'listar');
             Route::get('usuarios/{usuario}', 'ver');
+        });
+        Route::middleware(ExigirPermiso::enEmpresa(Capacidad::UsuarioGestionar))->group(function (): void {
             Route::patch('usuarios/{usuario}', 'editar');
             Route::post('usuarios/{usuario}/acceso', 'darAcceso');
             Route::post('usuarios/{usuario}/pin', 'ponerPin');
@@ -61,7 +63,7 @@ Route::middleware(ExigirSesion::class)->group(function (): void {
     });
 
     Route::controller(RolesController::class)->group(function (): void {
-        Route::get('roles', 'listar')->middleware(ExigirPermiso::enEmpresa(Capacidad::UsuarioGestionar));
+        Route::get('roles', 'listar')->middleware(ExigirPermiso::enAlgunLugar(Capacidad::UsuarioGestionar));
         Route::middleware(ExigirPermiso::enEmpresa(Capacidad::RolGestionar))->group(function (): void {
             Route::get('capacidades', 'capacidades');
             Route::get('roles/{rol}', 'ver');
@@ -84,3 +86,10 @@ require __DIR__.'/costos.php';
 require __DIR__.'/clientes.php';
 require __DIR__.'/dispositivos.php';
 require __DIR__.'/sitio.php';
+require __DIR__.'/gestion.php';
+require __DIR__.'/interno.php';
+require __DIR__.'/cadena.php';
+require __DIR__.'/canales.php';
+require __DIR__.'/comercial.php';
+require __DIR__.'/nodo.php';
+require __DIR__.'/sunat.php';

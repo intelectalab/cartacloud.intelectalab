@@ -1,25 +1,33 @@
 import { BadgeCheck, CloudUpload, Gift, ReceiptText, TriangleAlert } from 'lucide-react';
-import { useConsulta } from '../api/contexto';
+import { useConsulta, type Consulta } from '../api/contexto';
 import { Arqueos } from '../caja/Arqueos';
 import { Cajas } from '../caja/Cajas';
+import { useEstadoDeCajas } from '../caja/estadoDeCajas';
+import type { EstadoDeCaja } from '../caja/tipos';
 import { SegunConsulta } from '../componentes/Estados';
 import { Informacion } from '../componentes/Informacion';
 import { Pestanas } from '../componentes/Pestanas';
 import { TablaPorCursor } from '../componentes/tabla/conexiones';
 import { Cifras } from '../componentes/Tarjeta';
+import { PorAtender } from '../comprobantes/PorAtender';
 import { useFiltros } from '../estructura/filtros';
 import { useSesion } from '../estructura/sesion';
 import { Barras } from '../graficos/Barras';
 import { Contador } from '../graficos/Contador';
-import { fechaCorta, soles } from '../util/formato';
-import { EstadoDeComprobante, ESTADOS, TIPOS, type Comprobante } from './comprobantes';
+import { fechaCorta, porcentaje, soles } from '../util/formato';
+import { EstadoDeComprobante, ESTADOS, TIPOS, type Comprobante, type Estado } from './comprobantes';
 
 interface Pasivo {
   saldo_total_cent: number;
   por_antiguedad: { tramo: string; saldo_cent: number; tarjetas: number }[];
 }
 
-function Comprobantes() {
+interface CifrasDeComprobantes {
+  total: number;
+  por_estado: Record<Estado, number>;
+}
+
+function Comprobantes({ cajas }: { cajas: readonly EstadoDeCaja[] }) {
   const { local, desde, hasta } = useFiltros();
   return (
     <TablaPorCursor<Comprobante>
@@ -27,7 +35,6 @@ function Comprobantes() {
       ruta="comprobantes"
       parametros={{ local_id: local, desde, hasta }}
       icono={ReceiptText}
-      sinBusqueda="Usa el filtro por estado"
       vacia="Tus boletas, facturas y notas aparecerán aquí"
       filtros={[
         {
@@ -35,10 +42,28 @@ function Comprobantes() {
           nombre: 'Estado',
           opciones: Object.entries(ESTADOS).map(([valor, { nombre }]) => ({ valor, nombre })),
         },
+        {
+          id: 'tipo',
+          nombre: 'Tipo',
+          opciones: (['01', '03', '07'] as const).map((valor) => ({ valor, nombre: TIPOS[valor] })),
+        },
+        {
+          id: 'caja_id',
+          nombre: 'Caja',
+          opciones: cajas.map(({ id, nombre, local: deLocal }) => ({
+            valor: String(id),
+            nombre: `${nombre}, ${deLocal}`,
+          })),
+        },
       ]}
       columnas={[
-        { id: 'numero', titulo: 'Número', valor: ({ numero }) => numero },
+        { id: 'numero', titulo: 'Número', valor: (comprobante) => comprobante.numero },
         { id: 'tipo', titulo: 'Tipo', valor: ({ tipo }) => TIPOS[tipo] },
+        {
+          id: 'cliente',
+          titulo: 'Cliente',
+          valor: ({ cliente_nombre }) => cliente_nombre ?? 'Sin identificar',
+        },
         {
           id: 'emitido_en',
           titulo: 'Emitido',
@@ -102,8 +127,50 @@ function TarjetasDeRegalo() {
   );
 }
 
-export function Caja() {
-  const conTurnos = useSesion().capacidades.has('reporte.operativo');
+const REGALO = { id: 'regalo', nombre: 'Tarjetas de regalo', contenido: <TarjetasDeRegalo /> };
+
+function sinSubir(consulta: Consulta<EstadoDeCaja[]>) {
+  const explica = 'Lo que las cajas guardan mientras no hay internet. Sube solo cuando vuelve.';
+  if (consulta.tipo !== 'lista') return { explica };
+  const conEquipo = consulta.datos.filter(({ equipo }) => equipo !== null);
+  const informadas = conEquipo.flatMap(({ sin_subir, sin_subir_en }) =>
+    sin_subir === null || sin_subir_en === null ? [] : [{ sin_subir, sin_subir_en }],
+  );
+  const faltan = conEquipo.length - informadas.length;
+  const masAntigua = informadas.map(({ sin_subir_en }) => sin_subir_en).sort()[0];
+  if (masAntigua === undefined) {
+    return {
+      explica: `${explica} Ninguna caja lo informó todavía.`,
+      valor: <span className="sin-dato">Sin dato</span>,
+    };
+  }
+  return {
+    explica: `${explica} Es lo último que informó cada caja, desde el ${fechaCorta(masAntigua)}.`,
+    valor: (
+      <span>
+        <Contador
+          valor={informadas.reduce((suma, { sin_subir }) => suma + sin_subir, 0)}
+          formato={String}
+        />
+        {faltan > 0 && (
+          <small className="sin-dato">
+            {` y ${String(faltan)} ${faltan === 1 ? 'caja' : 'cajas'} sin dato`}
+          </small>
+        )}
+      </span>
+    ),
+  };
+}
+
+function CajaConReportes() {
+  const { local, desde, hasta } = useFiltros();
+  const cajas = useEstadoDeCajas(local);
+  const consulta = useConsulta<CifrasDeComprobantes>('cifrasDeComprobantes', {
+    local_id: local,
+    desde,
+    hasta,
+  });
+  const cifras = consulta.tipo === 'lista' ? consulta.datos : null;
   return (
     <>
       <Cifras
@@ -113,37 +180,66 @@ export function Caja() {
             explica: 'Boletas, facturas y notas emitidas en el periodo.',
             destino: '/caja?ver=comprobantes',
             icono: ReceiptText,
+            valor: cifras && <Contador valor={cifras.total} formato={String} />,
           },
           {
             nombre: 'Aceptados por SUNAT',
-            explica: 'Comprobantes que SUNAT ya aceptó. El resto está en camino o por atender.',
+            explica:
+              cifras === null
+                ? 'Comprobantes que SUNAT ya aceptó.'
+                : `${String(cifras.por_estado.aceptado)} de ${String(cifras.total)}. El resto está en camino o por atender.`,
             destino: '/caja?ver=comprobantes&estado=aceptado',
             icono: BadgeCheck,
+            valor:
+              cifras && cifras.total > 0 ? (
+                <Contador
+                  valor={Math.floor((cifras.por_estado.aceptado * 10_000) / cifras.total)}
+                  formato={porcentaje}
+                />
+              ) : null,
           },
           {
             nombre: 'Rechazados',
             explica: 'Necesitan que corrijas un dato. Un rechazo nunca detiene la caja.',
             destino: '/caja?ver=comprobantes&estado=rechazado',
             icono: TriangleAlert,
+            valor: cifras && <Contador valor={cifras.por_estado.rechazado} formato={String} />,
           },
           {
-            nombre: 'Ventas sin subir',
-            explica:
-              'Ventas guardadas en las cajas por falta de internet. Suben solas cuando vuelve.',
+            nombre: 'Operaciones sin subir',
             destino: '/caja?ver=cajas',
             icono: CloudUpload,
+            ...sinSubir(cajas),
           },
         ]}
       />
+      <PorAtender />
       <Pestanas
         nombre="Caja y comprobantes"
         pestanas={[
-          ...(conTurnos ? [{ id: 'cajas', nombre: 'Cajas', contenido: <Cajas /> }] : []),
-          { id: 'comprobantes', nombre: 'Comprobantes', contenido: <Comprobantes /> },
-          ...(conTurnos ? [{ id: 'arqueos', nombre: 'Arqueos', contenido: <Arqueos /> }] : []),
-          { id: 'regalo', nombre: 'Tarjetas de regalo', contenido: <TarjetasDeRegalo /> },
+          { id: 'cajas', nombre: 'Cajas', contenido: <Cajas consulta={cajas} /> },
+          {
+            id: 'comprobantes',
+            nombre: 'Comprobantes',
+            contenido: <Comprobantes cajas={cajas.tipo === 'lista' ? cajas.datos : []} />,
+          },
+          { id: 'arqueos', nombre: 'Arqueos', contenido: <Arqueos /> },
+          REGALO,
         ]}
       />
     </>
+  );
+}
+
+export function Caja() {
+  if (useSesion().capacidades.has('reporte.operativo')) return <CajaConReportes />;
+  return (
+    <Pestanas
+      nombre="Caja y comprobantes"
+      pestanas={[
+        { id: 'comprobantes', nombre: 'Comprobantes', contenido: <Comprobantes cajas={[]} /> },
+        REGALO,
+      ]}
+    />
   );
 }

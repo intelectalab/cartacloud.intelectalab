@@ -33,7 +33,9 @@ final class ImpresorasController
         $datos = $peticion->validate([
             'local_id' => ['required', 'integer:strict'],
             'nombre' => ['required', 'string', 'max:120'],
-            'ip' => ['required', 'ipv4'],
+            'conexion' => ['sometimes', 'required', 'in:red,sistema'],
+            'ip' => ['required_unless:conexion,sistema', 'nullable', 'ipv4'],
+            'nombre_sistema' => ['required_if:conexion,sistema', 'nullable', 'string', 'max:260'],
             'puerto' => ['required', 'integer:strict', 'min:1', 'max:65535'],
             'ancho_mm' => ['required', 'integer:strict', 'in:58,80'],
             'uso' => ['required', 'in:comanda,comprobante,ambos'],
@@ -48,7 +50,9 @@ final class ImpresorasController
     {
         $datos = $peticion->validate([
             'nombre' => ['sometimes', 'required', 'string', 'max:120'],
-            'ip' => ['sometimes', 'required', 'ipv4'],
+            'conexion' => ['sometimes', 'required', 'in:red,sistema'],
+            'ip' => ['sometimes', 'nullable', 'ipv4'],
+            'nombre_sistema' => ['sometimes', 'nullable', 'string', 'max:260'],
             'puerto' => ['sometimes', 'required', 'integer:strict', 'min:1', 'max:65535'],
             'ancho_mm' => ['sometimes', 'required', 'integer:strict', 'in:58,80'],
             'uso' => ['sometimes', 'required', 'in:comanda,comprobante,ambos'],

@@ -4,7 +4,8 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "types": ["vite/client", "node"],
-    "exactOptionalPropertyTypes": false
+    "exactOptionalPropertyTypes": false,
+    "paths": { "@panel/*": ["../admin-web/src/*"] }
   },
   "include": ["src", "tests", "vite.config.ts"]
 }

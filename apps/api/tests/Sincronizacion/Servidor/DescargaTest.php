@@ -34,13 +34,14 @@ it('entrega el local completo y después solo lo que cambió', function () {
     $datos = $primera->json('entidades');
     expect(array_keys($datos))->toBe([
         'empresa', 'personalizacion', 'local', 'caja', 'ambiente', 'mesa', 'area_preparacion', 'impresora', 'categoria', 'producto', 'modificador_grupo',
-        'modificador', 'producto_modificador_grupo', 'combo_componente', 'combo_sustituto', 'lista_precio', 'precio', 'agotado', 'empresa_regimen',
-        'tasa_impuesto', 'serie_comprobante', 'turno_caja', 'usuario',
+        'modificador', 'producto_modificador_grupo', 'lista_precio', 'precio', 'agotado', 'empresa_regimen',
+        'tasa_impuesto', 'serie_comprobante', 'turno_caja', 'usuario', 'pedido_del_dia', 'ultima_marca', 'nodo_local',
+        'combo_componente', 'combo_sustituto', 'promocion', 'cupon', 'programa_puntos', 'sugerencia',
     ])
         ->and($datos['producto'][0])->toMatchArray(['id' => $this->carta['productoId'], 'nombre' => 'Lomo saltado', 'afectacion_igv' => '10'])
         ->and($datos['precio'][0])->toMatchArray(['precio_cent' => 3500, 'vigente_desde' => '2026-01-01T00:00:00.000Z'])
         ->and($datos['local'][0]['hora_corte'])->toBe('05:00')
-        ->and(array_column($datos['serie_comprobante'], 'serie'))->toBe(['B001', 'F001'])
+        ->and(array_column($datos['serie_comprobante'], 'serie'))->toBe(['B001', 'BC01', 'F001', 'FC01'])
         ->and(collect($datos['tasa_impuesto'])->pluck('regimen')->unique()->values()->all())->toBe(['restaurante_mype', 'icbper']);
 
     $igual = $this->equipo->descargar($primera->json('marca'))->assertOk();
@@ -98,4 +99,22 @@ it('no deja pasar nada de otra empresa', function () {
 it('entrega el turno abierto para continuarlo en otro equipo', function () {
     $turno = $this->equipo->abrirTurno();
     expect($this->equipo->descargar()->json('entidades.turno_caja.0'))->toMatchArray(['id' => $turno, 'abierto_por' => $this->ana, 'fondo_cent' => 10000]);
+});
+
+it('en un local copiado manda el área propia del plato, también si es copia de una copia', function () {
+    $areaPropia = enLaEmpresaA(function () {
+        $original = DB::table('producto')->where('id', $this->carta['productoId'])->value('area_preparacion_id');
+        $crear = fn (string $tabla, array $fila): int => DB::table($tabla)->insertGetId(['tenant_id' => $this->a->id, ...$fila]);
+        $sur = $crear('local', ['nombre' => 'Sur', 'direccion' => 'Av. 2']);
+        $enSur = $crear('area_preparacion', ['local_id' => $sur, 'nombre' => 'Parrilla', 'copiada_de_id' => $original]);
+        DB::table('producto')->where('id', $this->carta['productoId'])->update(['area_preparacion_id' => $crear('area_preparacion', ['local_id' => $sur, 'nombre' => 'Horno'])]);
+        $propia = $crear('area_preparacion', ['local_id' => $this->a->localId, 'nombre' => 'Horno', 'copiada_de_id' => $crear('area_preparacion', [
+            'local_id' => $sur, 'nombre' => 'Horno 2', 'copiada_de_id' => DB::table('producto')->where('id', $this->carta['productoId'])->value('area_preparacion_id'),
+        ])]);
+        expect($enSur)->not->toBe($propia);
+
+        return $propia;
+    });
+    $plato = collect($this->equipo->descargar()->json('entidades.producto'))->firstWhere('id', $this->carta['productoId']);
+    expect($plato['area_preparacion_id'])->toBe($areaPropia);
 });

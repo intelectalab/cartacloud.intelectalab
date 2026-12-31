@@ -6,6 +6,11 @@ export type CodigoDeError =
   | 'turno_ya_cerrado'
   | 'monto_invalido'
   | 'causa_faltante'
+  | 'motivo_faltante'
+  | 'venta_no_disponible'
+  | 'cortesia_sobre_tope'
+  | 'quitar_descuento_de_linea'
+  | 'ya_marcada'
   | 'cuenta_no_disponible'
   | 'mesa_ocupada'
   | 'mesa_desconocida'
@@ -39,7 +44,21 @@ export type CodigoDeError =
   | 'pin_incorrecto'
   | 'demasiados_intentos'
   | 'autorizacion_propia'
-  | 'autorizacion_invalida';
+  | 'autorizacion_invalida'
+  | 'sin_nodo'
+  | 'nodo_caido'
+  | 'solo_en_caja'
+  | 'pedido_sin_nodo'
+  | 'plato_enviado'
+  | 'nada_por_enviar'
+  | 'quitar_cortesia'
+  | 'sin_impresora'
+  | 'cupon_no_sirve'
+  | 'cupon_pide_cliente'
+  | 'tarjeta_sin_consulta'
+  | 'tarjeta_no_disponible'
+  | 'tarjeta_sin_saldo'
+  | 'necesita_internet';
 
 export class ErrorDelPos extends Error {
   readonly codigo: CodigoDeError;

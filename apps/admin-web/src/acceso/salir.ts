@@ -13,7 +13,7 @@ export function useSalir() {
     setSaliendo(true);
     await enviar('crear', `${RUTAS.sesion.ruta}/cierre`, undefined);
     almacen.olvidar();
-    await navegar('/', { replace: true });
+    await navegar('/ingresar', { replace: true });
   };
   return { salir, saliendo };
 }

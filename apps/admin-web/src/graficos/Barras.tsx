@@ -51,7 +51,7 @@ export function Barras({ nombre, barras }: { nombre: string; barras: readonly Ba
   return (
     <ul className="barras" aria-label={nombre}>
       {barras.map((barra, i) => (
-        <Fila key={barra.nombre} barra={barra} maximo={maximo} turno={i} />
+        <Fila key={`${barra.nombre} ${String(i)}`} barra={barra} maximo={maximo} turno={i} />
       ))}
     </ul>
   );

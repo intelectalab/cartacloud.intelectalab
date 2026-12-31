@@ -78,6 +78,37 @@ it('avanza paso a paso y no se cambia después de enviarla', function () {
     Clientes::pedir('GET', 'reportes/eventos')->assertOk()->assertJson(['cartera_cent' => 0, 'tasa_cierre_bp' => 10000, 'margen_real_bp' => 6000])->assertJsonPath('por_tipo.0.total_cent', 118000);
 });
 
+it('muestra el margen cotizado y el real en la lista, por tipo y avisa lo que costó de más', function () {
+    $id = eventoConfirmado();
+    $otro = eventoConfirmado(['tipo_evento' => 'Cumpleaños', 'fecha_evento' => '2027-02-19T20:00:00-05:00']);
+    $this->travelTo('2027-02-21 15:00:00+00');
+    Clientes::pedir('POST', "cotizaciones/$id/estado", ['estado' => 'cerrada', 'costo_real_cent' => 75000])->assertOk();
+    Clientes::pedir('POST', "cotizaciones/$otro/estado", ['estado' => 'cerrada', 'costo_real_cent' => 60000])->assertOk();
+    $lista = fn (string $quien) => Clientes::pedir('GET', "cotizaciones?local_id={$this->a->localId}", [], $quien)->assertOk()->json('datos');
+    $reporte = fn (string $quien) => Clientes::pedir('GET', "reportes/eventos?local_id={$this->a->localId}", [], $quien)->assertOk()->json();
+
+    expect(array_column($lista('Ana'), 'margen_real_bp', 'id'))->toBe([$otro => 4000, $id => 2500])->and(array_column($lista('Ana'), 'margen_cotizado_bp'))->toBe([4000, 4000])
+        ->and(array_column($reporte('Ana')['por_tipo'], 'margen_real_bp', 'tipo'))->toEqualCanonicalizing(['Boda' => 2500, 'Cumpleaños' => 4000])
+        ->and($reporte('Ana')['sobre_costo'])->toHaveCount(1)
+        ->and($reporte('Ana')['sobre_costo'][0])->toMatchArray(['id' => $id, 'proyectado_cent' => 60000, 'real_cent' => 75000, 'exceso_bp' => 2500]);
+
+    Entrada::persona($this->a->id, 'Rita', RolDeFabrica::Administrador, $this->a->localId);
+    Tenancy::ejecutarComo($this->a->id, fn () => DB::table('rol_capacidad')->where('capacidad', 'receta.ver_costo')->update(['retirada_en' => now(), 'retirada_motivo' => 'Prueba']));
+    expect(array_column($lista('Rita'), 'margen_real_bp'))->toBe([null, null])->and(array_column($lista('Rita'), 'margen_cotizado_bp'))->toBe([null, null])
+        ->and($reporte('Rita'))->toMatchArray(['margen_real_bp' => null, 'sobre_costo' => []])->and(array_column($reporte('Rita')['por_tipo'], 'margen_real_bp'))->toBe([null, null]);
+});
+
+it('filtra las cotizaciones por fecha del evento, tipo, ambiente e importe', function () {
+    $boda = eventoConfirmado();
+    $cumple = Clientes::pedir('POST', 'cotizaciones', eventoNuevo(['tipo_evento' => 'Cumpleaños', 'fecha_evento' => '2027-03-10T20:00:00-05:00', 'ambiente_id' => null]))->json('id');
+    $ids = fn (string $filtro) => Clientes::pedir('GET', "cotizaciones?$filtro")->assertOk()->json('datos.*.id');
+
+    expect($ids('desde=2027-02-20&hasta=2027-02-20'))->toBe([$boda])->and($ids('desde=2027-02-21'))->toBe([$cumple])
+        ->and($ids('tipo_evento=boda'))->toBe([$boda])->and($ids("ambiente_id={$this->a->ambienteId}"))->toBe([$boda])
+        ->and($ids('importe_desde=100000'))->toBe([$boda])->and($ids('importe_hasta=100000'))->toBe([$cumple]);
+    Clientes::pedir('GET', 'cotizaciones?desde=x')->assertUnprocessable();
+});
+
 it('vence sola y vuelve a borrador', function () {
     $id = Clientes::pedir('POST', 'cotizaciones', eventoNuevo())->json('id');
     Clientes::pedir('POST', "cotizaciones/$id/cargos", ['concepto' => 'otro', 'monto_cent' => 1000]);

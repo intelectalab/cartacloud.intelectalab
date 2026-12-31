@@ -2,13 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Core\Auth\Acceso\Accesos;
-use Core\Auth\Empresas\AltaDeEmpresa;
 use Illuminate\Console\Command;
-use Pos\Domain\Permisos\RolDeFabrica;
-use Pos\Infrastructure\Permisos\AsignacionDeRol;
-use Pos\Infrastructure\Permisos\Persona;
-use Pos\Infrastructure\Permisos\Rol;
+use Pos\Application\Empresas\AbrirEmpresa;
 
 class CrearEmpresa extends Command
 {
@@ -27,16 +22,10 @@ class CrearEmpresa extends Command
             return self::FAILURE;
         }
 
-        $enlace = AltaDeEmpresa::crear($ruc, (string) $this->argument('razon_social'), $plan, function () use ($correo): string {
-            $persona = Persona::query()->create(['nombre' => (string) $this->argument('nombre_del_dueno'), 'usuario_pos' => 'principal', 'puesto' => 'Dueño']);
-            $rol = Rol::query()->where('de_fabrica', true)->where('nombre', RolDeFabrica::Dueno->value)->valueOrFail('id');
-            AsignacionDeRol::query()->create(['usuario_id' => $persona->id, 'rol_id' => $rol]);
-
-            return Accesos::crearEnlace($persona->id, $correo);
-        });
+        $empresa = AbrirEmpresa::crear($ruc, (string) $this->argument('razon_social'), $plan, (string) $this->argument('nombre_del_dueno'), $correo, 'Consola');
 
         $this->info('Empresa creada. Comparte este enlace con el dueño; vence en '.config()->integer('acceso.horas_de_enlace').' horas:');
-        $this->line(config()->string('acceso.direccion_del_panel')."/crear-contrasena#$enlace");
+        $this->line($empresa->direccion);
 
         return self::SUCCESS;
     }

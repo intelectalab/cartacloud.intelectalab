@@ -1,12 +1,20 @@
 import {
+  calcularCombo,
   calcularLinea,
   cocienteEntero,
   dividirRedondeando,
   multiplicar,
   sumar,
 } from '@cartacloud/dominio-ts';
-import type { Cuenta, Descuento, Linea, LineaDeComprobante } from '../datos/tipos';
+import type {
+  Cuenta,
+  Descuento,
+  Linea,
+  LineaDeComprobante,
+  PromocionAplicada,
+} from '../datos/tipos';
 import type { Parametros } from '../parametros';
+import { promocionesPara, type Ofertas } from './promociones';
 
 const PUNTOS_BASICOS = 10_000;
 const GRAVADO = '10';
@@ -24,13 +32,32 @@ export interface Totales {
   brutoCent: number;
   descuentoCent: number;
   consumoCent: number;
+  promociones: PromocionAplicada[];
 }
+
+type ConOpciones = Pick<Linea, 'precioCent' | 'modificadores' | 'componentes'>;
 
 export const precioConOpciones = ({
   precioCent,
   modificadores,
-}: Pick<Linea, 'precioCent' | 'modificadores'>): number =>
-  sumar(precioCent, ...modificadores.map((elegido) => elegido.precioCent));
+  componentes,
+}: ConOpciones): number => {
+  const opciones = (componenteId?: string) =>
+    modificadores
+      .filter(({ lineaComponenteId }) => lineaComponenteId === componenteId)
+      .map((elegido) => elegido.precioCent);
+  return componentes.length === 0
+    ? sumar(precioCent, ...opciones())
+    : calcularCombo(
+        precioCent,
+        opciones(),
+        componentes.map(({ id, cantidadMil, recargoCent }) => ({
+          cantidadMil,
+          recargoCent,
+          opcionesCent: opciones(id),
+        })),
+      ).precioUnitCent;
+};
 
 const importeDe = (precioUnitCent: number, cantidadMil: number): number =>
   calcularLinea({
@@ -66,15 +93,38 @@ export function repartir(totalCent: number, pesos: readonly number[]): number[] 
   return partes;
 }
 
-export function totalesDe({ lineas, descuento }: Pick<Cuenta, 'lineas' | 'descuento'>): Totales {
+export type CuentaPorSumar = Pick<Cuenta, 'lineas' | 'descuento'> &
+  Partial<Pick<Cuenta, 'canal' | 'cupones'>>;
+
+export function totalesDe(cuenta: CuentaPorSumar, ofertas?: Ofertas): Totales {
+  const { lineas, descuento } = cuenta;
   const propias = lineas.map((linea) => {
     const importeCent = importeDeLinea(linea);
-    return { linea, importeCent, propio: montoDelDescuento(linea.descuento, importeCent) };
+    return {
+      linea,
+      importeCent,
+      propio:
+        linea.cortesia === null ? montoDelDescuento(linea.descuento, importeCent) : importeCent,
+    };
   });
   const netos = propias.map(({ importeCent, propio }) => importeCent - propio);
   const deLaCuenta = repartir(montoDelDescuento(descuento, sumar(...netos)), netos);
-  const conTotal = propias.map(({ linea, importeCent, propio }, i) => {
-    const descuentoCent = propio + (deLaCuenta[i] ?? 0);
+  const manuales = propias.map(({ propio }, i) => propio + (deLaCuenta[i] ?? 0));
+  const { promociones, porLinea } = promocionesPara(
+    cuenta,
+    propias.map(({ linea }, i) => {
+      const precioUnitCent = precioConOpciones(linea);
+      return {
+        linea,
+        precioUnitCent,
+        extrasCent: precioUnitCent - linea.precioCent,
+        descuentoManualCent: manuales[i] ?? 0,
+      };
+    }),
+    ofertas,
+  );
+  const conTotal = propias.map(({ linea, importeCent }, i) => {
+    const descuentoCent = (manuales[i] ?? 0) + (porLinea[i] ?? 0);
     return { linea, importeCent, descuentoCent, totalCent: importeCent - descuentoCent };
   });
   const brutoCent = sumar(...conTotal.map(({ importeCent }) => importeCent));
@@ -84,6 +134,7 @@ export function totalesDe({ lineas, descuento }: Pick<Cuenta, 'lineas' | 'descue
     brutoCent,
     descuentoCent,
     consumoCent: brutoCent - descuentoCent,
+    promociones,
   };
 }
 
@@ -110,7 +161,7 @@ export function lineasParaComprobante(
 ): LineaDeComprobante[] {
   return lineas.flatMap(({ linea, descuentoCent }) => {
     const { nombre, cantidadMil, afectacionIgv, precioCent, modificadores } = linea;
-    if (modo === 'sumado') {
+    if (modo === 'sumado' || linea.componentes.length > 0) {
       const precioUnitCent = precioConOpciones(linea);
       return [
         calcularConTasa(

@@ -27,7 +27,8 @@ final class ProductosController
     public function listar(Request $peticion): JsonResponse
     {
         $consulta = Producto::query()
-            ->when($peticion->filled('categoria_id'), fn ($productos) => $productos->where('categoria_id', $peticion->integer('categoria_id')));
+            ->when($peticion->filled('categoria_id'), fn ($productos) => $productos->where('categoria_id', $peticion->integer('categoria_id')))
+            ->when($peticion->filled('tipo'), fn ($productos) => $productos->where('tipo', $peticion->string('tipo')->value()));
         Busqueda::aplicar($peticion, $consulta, ['nombre', 'descripcion']);
 
         return Pagina::de($peticion, $consulta, new Orden('productos', ['nombre' => 'asc']), self::presentar(...));

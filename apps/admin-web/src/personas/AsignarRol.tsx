@@ -36,7 +36,9 @@ export function AsignarRol({
     persona.asignaciones.map(({ local_id }) => (local_id === null ? EMPRESA : String(local_id))),
   );
   const lugares = [
-    { valor: EMPRESA, nombre: 'Toda la empresa' },
+    ...(sesion.capacidadesDeEmpresa.has('usuario.gestionar')
+      ? [{ valor: EMPRESA, nombre: 'Toda la empresa' }]
+      : []),
     ...sesion.locales.map(({ id, nombre }) => ({ valor: id, nombre })),
   ].filter(({ valor }) => !ocupados.has(valor));
   const [rol, setRol] = useState('');

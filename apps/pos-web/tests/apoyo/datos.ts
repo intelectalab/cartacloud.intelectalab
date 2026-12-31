@@ -14,12 +14,17 @@ export function linea(cambios: Partial<Linea> = {}): Linea {
     nota: '',
     cantidadMil: 1000,
     descuento: null,
+    cortesia: null,
     afectacionIgv: '10',
     areaPreparacionId: null,
     aplicaIcbper: false,
     agregadoPor: 1,
     agregadoEn: '2026-12-31T18:00:00.000Z',
     enviadoCocinaEn: null,
+    tanda: null,
+    parteDe: null,
+    autorizaciones: [],
+    componentes: [],
     ...cambios,
   };
 }
@@ -52,8 +57,14 @@ const VENDER = [
   'turno.abrir',
   'turno.cerrar',
   'caja.movimiento',
+  'agotado.marcar',
 ];
-const APROBAR = ['descuento.sobre_tope', 'turno.cerrar_con_faltante'];
+const APROBAR = [
+  'descuento.sobre_tope',
+  'turno.cerrar_con_faltante',
+  'comprobante.anular',
+  'cortesia.aplicar',
+];
 
 export const CAJERO = 1;
 export const SUPERVISOR = 2;
@@ -132,7 +143,7 @@ export async function maestrosDePrueba(cajaId = 1): Promise<Maestro[]> {
         horasSinSubir: 12,
       },
     ],
-    caja: [{ id: cajaId, nombre: `Caja ${String(cajaId)}` }],
+    caja: [{ id: cajaId, nombre: `Caja ${String(cajaId)}`, orden: cajaId }],
     ambiente: [{ id: 1, nombre: 'Salón', orden: 1, cajaId }],
     mesa: [mesa(1, 1), mesa(2, 2), mesa(3, 3)],
     categoria: [{ id: 1, nombre: 'Fondos', orden: 1 }],
@@ -151,6 +162,15 @@ export async function maestrosDePrueba(cajaId = 1): Promise<Maestro[]> {
     ],
     producto_modificador_grupo: [{ productoId: 1, grupoId: 1, orden: 1 }],
     combo_componente: [],
+    combo_sustituto: [],
+    area_preparacion: [],
+    impresora: [],
+    personalizacion: [],
+    ultima_marca: [],
+    pedido_del_dia: [],
+    nodo_local: [],
+    promocion: [],
+    cupon: [],
     lista_precio: [
       { id: 1, canal: null, localId: null },
       { id: 2, canal: 'para_llevar', localId: null },

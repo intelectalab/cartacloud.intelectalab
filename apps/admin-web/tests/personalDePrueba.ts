@@ -178,6 +178,8 @@ export function crearPersonalDePrueba() {
             turno_id: TURNO_DE_CAJA,
             abierto_en: '2026-12-30T15:00:00Z',
             abrio: 'Beto Prueba',
+            sin_subir: 3,
+            sin_subir_en: '2026-12-30T20:00:00Z',
           },
           {
             id: 2,

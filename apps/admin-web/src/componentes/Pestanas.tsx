@@ -7,7 +7,15 @@ export interface Pestana {
   contenido: ReactNode;
 }
 
-export function Pestanas({ nombre, pestanas }: { nombre: string; pestanas: readonly Pestana[] }) {
+export function Pestanas({
+  nombre,
+  pestanas,
+  accion,
+}: {
+  nombre: string;
+  pestanas: readonly Pestana[];
+  accion?: ReactNode;
+}) {
   const [parametros, setParametros] = useSearchParams();
   const pedida = parametros.get('ver');
   const actual = pestanas.find(({ id }) => id === pedida) ?? pestanas[0];
@@ -62,6 +70,7 @@ export function Pestanas({ nombre, pestanas }: { nombre: string; pestanas: reado
         aria-labelledby={`pestana-${actual.id}`}
         className="tarjeta-cuerpo"
       >
+        {accion !== undefined && <div className="pestanas-accion">{accion}</div>}
         {actual.contenido}
       </div>
     </section>

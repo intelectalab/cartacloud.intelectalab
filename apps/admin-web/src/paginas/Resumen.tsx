@@ -8,6 +8,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useConsulta } from '../api/contexto';
+import { Descargar } from '../componentes/Descargar';
 import { SegunConsulta, Vacio } from '../componentes/Estados';
 import { Cifras, Tarjeta } from '../componentes/Tarjeta';
 import { AvisosVigentes, type RespuestaDeAvisos } from '../estructura/AvisosVigentes';
@@ -18,6 +19,7 @@ import { Barras } from '../graficos/Barras';
 import { VentaPorHora } from '../graficos/VentaPorHora';
 import { numero, porcentaje, soles } from '../util/formato';
 import { contar } from './contar';
+import { comparadoCon, VentaConCambio } from './VentaConCambio';
 import type { ReporteDeFormasDePago, ReporteDeResumen } from './reportes';
 
 const conMeta = (meta: number | null | undefined) =>
@@ -43,11 +45,12 @@ export function Resumen() {
         cifras={[
           {
             nombre: 'Venta neta',
-            explica:
-              'Lo vendido sin IGV, recargo al consumo, propina, bolsas, envío ni venta de tarjetas de regalo.',
+            explica: `Lo vendido sin IGV, recargo al consumo, propina, bolsas, envío ni venta de tarjetas de regalo.${datos ? ` ${comparadoCon(datos.anterior)}` : ''}`,
             destino: '/ventas',
             icono: HandCoins,
-            valor: contar(datos?.venta_neta_cent, soles),
+            valor: datos && (
+              <VentaConCambio venta={datos.venta_neta_cent} anterior={datos.anterior} />
+            ),
           },
           {
             nombre: 'Cuentas',
@@ -143,6 +146,7 @@ export function Resumen() {
         <Tarjeta
           titulo="Formas de pago"
           explica="Lo cobrado en efectivo, tarjeta, Yape, Plin y otros medios."
+          accion={<Descargar reporte="formas_pago" parametros={parametros} />}
         >
           <SegunConsulta
             consulta={pagos}

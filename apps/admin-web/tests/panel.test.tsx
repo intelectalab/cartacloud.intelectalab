@@ -36,7 +36,7 @@ function abrir(
 
 const sinReportes = { listas: RUTAS_LISTAS };
 const CONECTADAS =
-  /^\/v1\/(sesion|usuarios|roles|capacidades|productos|insumos|proveedores|alergenos|existencias|recepciones|producciones|mermas|conteos|categorias|areas-preparacion|modificador-grupos|listas-precio|agotados|locales|cajas|ambientes|mesas|impresoras|suscripcion|configuracion|personalizacion|auditoria|tasas-impuesto|personal|turnos-personal|equipos|marcaciones|liquidaciones|turnos|avisos|reportes\/(?:resumen|ventas|formas-pago|anulaciones|causas-anulacion|red|impacto|existencias|mermas|margen-carta|ingenieria-menu)|reportes\/costo-laboral|reportes\/cajas|clientes|cotizaciones|tarjetas-regalo|reportes\/eventos|reportes\/pasivo-tarjetas-regalo)\b/;
+  /^\/v1\/(sesion|comprobantes|combos|promociones|cupones|reglas-maridaje|programa-puntos|reportes\/(?:promociones|sugerencias)|usuarios|roles|capacidades|productos|insumos|proveedores|alergenos|existencias|recepciones|producciones|mermas|conteos|categorias|areas-preparacion|modificador-grupos|listas-precio|agotados|locales|cajas|ambientes|mesas|impresoras|suscripcion|configuracion|personalizacion|auditoria|tasas-impuesto|personal|turnos-personal|equipos|nodos|marcaciones|liquidaciones|turnos|avisos|reportes\/(?:resumen|ventas|formas-pago|anulaciones|causas-anulacion|red|impacto|existencias|mermas|margen-carta|ingenieria-menu)|reportes\/costo-laboral|reportes\/cajas|revisiones|ordenes-compra|cuentas-por-pagar|reportes\/revisiones|reportes\/cuentas-por-pagar|clientes|cotizaciones|tarjetas-regalo|reportes\/eventos|reportes\/pasivo-tarjetas-regalo|pedidos-en-linea|reservas|fila|reportes\/fila|enlaces-publicos|zonas-reparto|pronostico|anomalias|resumen-diario|listas-control|listas-llenadas|incidencias|franquicias|regalias|carta-maestra|mi-marca|lotes|pedidos-central|reportes\/(?:listas-control|auditorias|franquicias|cocina-central))\b/;
 const cuerpoDeTabla = () => screen.getAllByRole('rowgroup')[1] as HTMLElement;
 const filas = () => within(cuerpoDeTabla()).queryAllByRole('row');
 
@@ -65,6 +65,7 @@ describe('con lo que ya está conectado', () => {
       ![
         '/',
         '/ventas',
+        '/pronostico',
         '/anulaciones',
         '/red',
         '/configuracion/roles',
@@ -72,6 +73,7 @@ describe('con lo que ya está conectado', () => {
         '/personal',
         '/caja',
         '/eventos',
+        '/configuracion/zonas-reparto',
         '/clientes',
       ].includes(ruta)
     ) {
@@ -116,20 +118,30 @@ describe('acceso', () => {
       expect(document.title).toMatch(/^Carta y margen/);
     });
     cleanup();
-    abrir('/', { sesion: { ...SESION, capacidades: ['mesa.abrir'] } });
+    abrir('/', { sesion: { ...SESION, capacidades: ['venta.cobrar'] } });
     await waitFor(() => {
       expect(document.title).toMatch(/^Mi cuenta/);
     });
     expect(screen.queryByText('No tienes acceso a esta pantalla')).toBeNull();
   });
 
-  it('una dirección no permitida no muestra su contenido ni pide datos', async () => {
-    const { peticiones } = abrir('/anulaciones?local=1', {
-      sesion: { ...SESION, capacidades: ['reporte.financiero'] },
-    });
-    expect(await screen.findByText('No tienes acceso a esta pantalla')).toBeTruthy();
-    expect(peticiones.map(({ ruta }) => ruta)).toEqual(['/v1/sesion', '/v1/avisos']);
-  });
+  it.each(['/anulaciones?local=1', '/configuracion/roles', '/carta/platos'])(
+    'una dirección no permitida (%s) lleva a su inicio sin pedir sus datos',
+    async (ruta) => {
+      const { peticiones } = abrir(ruta, {
+        sesion: {
+          ...SESION,
+          capacidades: ['personal.programar', 'dispositivo.registrar', 'agotado.marcar'],
+        },
+      });
+      await waitFor(() => {
+        expect(document.title).toMatch(/^Caja y SUNAT/);
+      });
+      expect(
+        peticiones.filter(({ ruta: una }) => /anulacion|\/roles|\/productos/.test(una)),
+      ).toEqual([]);
+    },
+  );
 });
 
 describe('tabla por cursor', () => {
@@ -171,13 +183,14 @@ describe('tabla por cursor', () => {
     expect(peticiones.at(-1)?.parametros['estado']).toBe('rechazado');
   });
 
-  it('la fila abre el detalle y un enlace peligroso no se muestra', async () => {
+  it('la fila abre el detalle con lo que pasó y lo que toca hacer', async () => {
     const { usuario, enrutador } = abrir('/caja?ver=comprobantes');
-    await usuario.click(await screen.findByText('Rechazado'));
+    const tabla = await screen.findByRole('table', { name: 'comprobantes' });
+    await usuario.click(await within(tabla).findByText('Rechazado'));
     expect(await screen.findByRole('heading', { name: 'Factura F001-00000002' })).toBeTruthy();
     expect(enrutador.state.location.pathname).toContain('/caja/comprobantes/');
-    expect(screen.getByRole('link', { name: 'PDF' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'XML' })).toBeNull();
+    expect(screen.getByText('Qué hacer ahora.')).toBeTruthy();
+    expect(screen.getByText(/Código 2329/)).toBeTruthy();
   });
 
   it('muestra el problema y permite reintentar', async () => {
@@ -227,7 +240,7 @@ describe('formularios', () => {
 
   it('al reintentar envía la misma clave, y otra si cambian los datos', async () => {
     let intentos = 0;
-    const { usuario, peticiones } = abrir('/insumos?ver=proveedores', {
+    const { usuario, peticiones } = abrir('/compras?ver=proveedores', {
       intervenir: ({ metodo }) =>
         metodo === 'POST' && ++intentos < 3
           ? new Response(
@@ -437,10 +450,14 @@ describe('quien administra un solo local', () => {
     ).toEqual([
       'Salón y mesas',
       'Cocina e impresión',
-      'Pedido desde la mesa',
+      'Carta y pedidos',
+      'Reservas y fila',
+      'Códigos QR',
+      'Zonas de reparto',
       'Cajas',
       'Recargo al consumo',
       'Metas y alertas',
+      'Personas',
     ]);
     expect(screen.queryByRole('link', { name: 'Personalización' })).toBeNull();
     expect(screen.queryByText('Toda la red')).toBeNull();

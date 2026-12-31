@@ -1,0 +1,90 @@
+.codigos {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  margin-top: 22px;
+}
+
+.codigos li {
+  align-items: start;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 116px minmax(0, 1fr);
+}
+
+.codigos .codigo-qr {
+  width: 116px;
+}
+
+.codigos li > div {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+
+.codigos p {
+  color: var(--tinta-3);
+}
+
+.codigos .para-copiar {
+  width: 100%;
+}
+
+.placas {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+
+.placas li {
+  align-items: center;
+  border: 1px dashed #b7c2d0;
+  break-inside: avoid;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+}
+
+.placas .codigo-qr {
+  border: 0;
+  width: 170px;
+}
+
+.placas strong {
+  font-family: var(--letra-titulos);
+  font-size: 17px;
+}
+
+.placas span {
+  font-family: var(--letra-titulos);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.lineas-de-pedido {
+  margin-bottom: 18px;
+}
+
+.lineas-de-pedido li {
+  border-bottom: 1px solid var(--borde);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  padding: 10px 0;
+}
+
+.lineas-de-pedido div {
+  display: grid;
+}
+
+.lineas-de-pedido small {
+  color: var(--tinta-3);
+}
+
+.lineas-de-pedido span {
+  font-variant-numeric: tabular-nums;
+}

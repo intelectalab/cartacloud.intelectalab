@@ -2,10 +2,16 @@ import { sumar } from '@cartacloud/dominio-ts';
 import { ErrorDelPos } from '../datos/error-del-pos';
 import type { DiferenciaPorForma, FormaDePago, TipoDeMovimiento } from '../datos/tipos';
 
+export interface TarjetaDePago {
+  codigo: string;
+  sinRed: boolean;
+}
+
 export interface PagoPedido {
   forma: FormaDePago;
   montoCent: number;
   esPropina: boolean;
+  tarjeta?: TarjetaDePago;
 }
 
 export const FORMAS_DEL_ARQUEO = [
@@ -40,7 +46,11 @@ export function calcularCobro(
   if (pagos.some(({ montoCent }) => !esMonto(montoCent) || montoCent === 0)) {
     throw new ErrorDelPos('monto_invalido');
   }
-  if (pagos.some(({ forma }) => !FORMAS_DE_COBRO.some((admitida) => admitida === forma))) {
+  const seAdmite = ({ forma, esPropina, tarjeta }: PagoPedido) =>
+    forma === 'tarjeta_regalo'
+      ? tarjeta !== undefined && !esPropina
+      : FORMAS_DE_COBRO.some((admitida) => admitida === forma);
+  if (!pagos.every(seAdmite)) {
     throw new ErrorDelPos('forma_no_disponible');
   }
   if (sumarPagos(pagos, ({ esPropina }) => !esPropina) !== cuentaCent) {

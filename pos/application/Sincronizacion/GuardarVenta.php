@@ -6,6 +6,10 @@ use Core\Auth\Tenancy\Tenancy;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Pos\Application\Comercial\ConsultarConsumos;
+use Pos\Application\Comercial\ConsumosDeLaVenta;
+use Pos\Application\Comercial\LoComercialDeLaVenta;
+use Pos\Application\Comercial\VentaComercial;
 use Pos\Domain\Caja\DiaOperativo;
 use Pos\Domain\Caja\FormaDePago;
 use Pos\Domain\Caja\Pago;
@@ -23,6 +27,7 @@ use Pos\Domain\Permisos\Capacidad;
 use Pos\Domain\Reportes\CanalDeVenta;
 use Pos\Domain\Sincronizacion\LineaDeclarada;
 use Pos\Domain\Sincronizacion\MotivoDeRechazo;
+use Pos\Domain\Sincronizacion\TipoDeOperacion;
 use Pos\Domain\Sincronizacion\TotalesDeclarados;
 use Pos\Domain\Sincronizacion\VentaDeclarada;
 use Pos\Domain\Sincronizacion\VerificacionDeVenta;
@@ -37,7 +42,7 @@ use Pos\Infrastructure\Permisos\AsignacionesGuardadas;
 use Pos\Infrastructure\Sincronizacion\BandejaDeRevision;
 use Pos\Infrastructure\Sincronizacion\DescargaDeInsumos;
 use Pos\Infrastructure\Sincronizacion\LineaRecibida;
-use Pos\Infrastructure\Sincronizacion\RecetasDeLaVenta;
+use Pos\Infrastructure\Sincronizacion\OperacionRecibida;
 use Pos\Infrastructure\Sincronizacion\TipoDeRevision;
 use Pos\Infrastructure\Sincronizacion\VentaRecibida;
 
@@ -49,11 +54,14 @@ final readonly class GuardarVenta implements Manejador
         private TurnosDelEquipo $turnos,
         private DescargaDeInsumos $insumos,
         private AsignacionesGuardadas $asignaciones,
+        private LoComercialDeLaVenta $comercial,
+        private ConsultarConsumos $consumos,
+        private PagosConTarjeta $tarjetas,
     ) {}
 
     public function guardar(OperacionDelEquipo $operacion): array
     {
-        $datos = self::leer($operacion);
+        $datos = self::conCliente(self::leer($operacion));
         $equipo = $operacion->dispositivo;
         $ventaId = $datos['venta_id'];
         $dia = $datos['dia_operativo'];
@@ -64,8 +72,9 @@ final readonly class GuardarVenta implements Manejador
         $this->exigirRelaciones($equipo->local_id, $datos);
 
         $vigentes = array_values(array_filter($datos['lineas'], fn (array $linea): bool => ! isset($linea['anulado_en'])));
-        $recetas = $this->insumos->recetasDe($equipo->local_id, self::productosDe($datos['lineas']), $datos['cobrada_en']);
-        $diferencias = self::verificar($datos, $vigentes);
+        $loComercial = $this->comercial->leer($operacion, $datos['cliente_id'] ?? null);
+        $consumos = $this->consumos->de($equipo->local_id, $loComercial->lineas, $datos['cobrada_en']);
+        $diferencias = array_values(array_unique([...self::verificar($datos, $vigentes), ...$this->comercial->diferencias($loComercial)]));
         $verificacion = $diferencias === [] ? 'coincide' : 'difiere';
         $totales = $datos['totales'];
 
@@ -80,17 +89,20 @@ final readonly class GuardarVenta implements Manejador
                 fn (array $linea): ImporteDeVenta => new ImporteDeVenta(ConceptoDeVenta::Consumo, $linea['total_cent'], $linea['igv_cent']), $vigentes,
             )),
             'costo_cent' => Costo::enCentimos(EnteroExacto::sumar(...array_map(
-                fn (array $linea): int => Costo::deCantidad($linea['cantidad_mil'], $recetas->costoUnitMc($linea['producto_id'] ?? null)), $vigentes,
+                fn (array $linea): int => Costo::deCantidad($linea['cantidad_mil'], $consumos->costoUnitMc($linea['id'])), $vigentes,
             ))),
             'estado' => 'cobrada', 'verificacion' => $verificacion, 'hora_dispositivo' => $operacion->hora()?->format('Y-m-d H:i:s.uP'),
         ]);
-        $this->guardarLineas($ventaId, $dia, $datos['lineas'], $recetas);
+        $this->guardarLineas($ventaId, $dia, $datos['lineas'], $consumos);
+        $this->comercial->registrar($loComercial, $ventaId, $dia, $equipo->local_id, $consumos);
         $this->guardarPagos($ventaId, $dia, $datos['pagos']);
-        $this->insumos->descontar($equipo->local_id, $recetas, array_map(
-            fn (array $linea): array => ['producto_id' => $linea['producto_id'] ?? null, 'cantidad_mil' => $linea['cantidad_mil']], $vigentes,
-        ), TipoDeMovimientoDeStock::Venta, new Origen('venta', $ventaId), $dia);
+        $this->tarjetas->consumir($equipo->local_id, $ventaId, $datos['pagos']);
+        $this->insumos->descontar(
+            $equipo->local_id, $consumos->insumos(array_column($vigentes, 'cantidad_mil', 'id')),
+            TipoDeMovimientoDeStock::Venta, new Origen('venta', $ventaId), $dia,
+        );
 
-        $this->revisar($operacion, $turno, $datos, $vigentes, $diferencias);
+        $this->revisar($operacion, $turno, $datos, $vigentes, $diferencias, $loComercial);
 
         return ['venta_id' => $ventaId, 'verificacion' => $verificacion, 'diferencias' => $diferencias];
     }
@@ -100,27 +112,22 @@ final readonly class GuardarVenta implements Manejador
      * @param  list<array<string, mixed>>  $vigentes
      * @param  list<string>  $diferencias
      */
-    private function revisar(OperacionDelEquipo $operacion, TurnoDeCaja $turno, array $datos, array $vigentes, array $diferencias): void
+    private function revisar(OperacionDelEquipo $operacion, TurnoDeCaja $turno, array $datos, array $vigentes, array $diferencias, VentaComercial $loComercial): void
     {
         $localId = $operacion->dispositivo->local_id;
         $ventaId = $datos['venta_id'];
         if ($diferencias !== []) {
             BandejaDeRevision::anotar(TipoDeRevision::CalculoDifiere, $localId, 'venta', $ventaId, ['diferencias' => $diferencias]);
         }
-        if (in_array(FormaDePago::TarjetaRegalo->value, array_column($datos['pagos'], 'forma'), true)) {
-            BandejaDeRevision::anotar(TipoDeRevision::TarjetaDeRegalo, $localId, 'venta', $ventaId, ['pagos' => array_values(array_filter(
-                $datos['pagos'], fn (array $pago): bool => $pago['forma'] === FormaDePago::TarjetaRegalo->value,
-            ))]);
-        }
         if (TurnosDelEquipo::estaCerrado($turno) || $turno->getAttribute('dia_operativo') !== $datos['dia_operativo']) {
             BandejaDeRevision::anotar(TipoDeRevision::FueraDeTurno, $localId, 'venta', $ventaId, ['turno_id' => $turno->id, 'dia_operativo' => $datos['dia_operativo']]);
         }
         $this->turnos->revisarPermiso($operacion, Capacidad::VentaCobrar, 'venta', $ventaId);
-        $this->revisarTopes($operacion, $ventaId, $vigentes);
+        $this->revisarTopes($operacion, $ventaId, $vigentes, $loComercial);
     }
 
     /** @param  list<array<string, mixed>>  $lineas */
-    private function revisarTopes(OperacionDelEquipo $operacion, string $ventaId, array $lineas): void
+    private function revisarTopes(OperacionDelEquipo $operacion, string $ventaId, array $lineas, VentaComercial $loComercial): void
     {
         $localId = $operacion->dispositivo->local_id;
         $permisos = $this->asignaciones->permisosDe($operacion->personaId());
@@ -132,8 +139,8 @@ final readonly class GuardarVenta implements Manejador
         $excedidas = [];
         foreach ($lineas as $linea) {
             $autorizacionId = $linea['autorizacion_id'] ?? null;
-            $descuento = $linea['descuento_cent'] ?? 0;
-            $importe = EnteroExacto::sumar($linea['total_cent'], $descuento);
+            $descuento = max(0, ($linea['descuento_cent'] ?? 0) - $loComercial->descuentoAutomatico($linea['id']));
+            $importe = EnteroExacto::sumar($linea['total_cent'], $linea['descuento_cent'] ?? 0);
             if ($linea['es_cortesia'] ?? false) {
                 if (! $conPermiso(Capacidad::CortesiaAplicar, $autorizacionId)) {
                     $cortesias[] = $linea['id'];
@@ -202,19 +209,19 @@ final readonly class GuardarVenta implements Manejador
     }
 
     /** @param  list<array<string, mixed>>  $lineas */
-    private function guardarLineas(string $ventaId, string $dia, array $lineas, RecetasDeLaVenta $recetas): void
+    private function guardarLineas(string $ventaId, string $dia, array $lineas, ConsumosDeLaVenta $consumos): void
     {
         $modificadores = [];
         foreach ($lineas as $linea) {
-            $productoId = $linea['producto_id'] ?? null;
             LineaRecibida::query()->create([
-                'id' => $linea['id'], 'venta_id' => $ventaId, 'dia_operativo' => $dia, 'producto_id' => $productoId, 'nombre' => $linea['nombre'],
+                'id' => $linea['id'], 'venta_id' => $ventaId, 'dia_operativo' => $dia, 'producto_id' => $linea['producto_id'] ?? null, 'nombre' => $linea['nombre'],
                 'cantidad_mil' => $linea['cantidad_mil'], 'precio_unit_cent' => $linea['precio_unit_cent'], 'descuento_cent' => $linea['descuento_cent'] ?? 0,
                 'total_cent' => $linea['total_cent'], 'afectacion_igv' => $linea['afectacion_igv'], 'tasa_bp' => $linea['tasa_bp'],
                 'valor_venta_cent' => $linea['valor_venta_cent'], 'igv_cent' => $linea['igv_cent'],
-                'costo_unit_mc' => $recetas->costoUnitMc($productoId), 'receta_version_id' => $recetas->versionDe($productoId),
+                'costo_unit_mc' => $consumos->costoUnitMc($linea['id']), 'receta_version_id' => $consumos->versionDe($linea['id']),
                 'area_preparacion_id' => $linea['area_preparacion_id'] ?? null, 'tanda' => $linea['tanda'] ?? null,
                 'es_cortesia' => (bool) ($linea['es_cortesia'] ?? false), 'autorizacion_id' => $linea['autorizacion_id'] ?? null,
+                'cortesia_causa' => ($linea['es_cortesia'] ?? false) ? $linea['cortesia_causa'] ?? null : null,
                 'agregado_por' => $linea['agregado_por'] ?? null, 'agregado_en' => $linea['agregado_en'],
                 'enviado_cocina_en' => $linea['enviado_cocina_en'] ?? null, 'anulado_en' => $linea['anulado_en'] ?? null,
             ]);
@@ -240,12 +247,18 @@ final readonly class GuardarVenta implements Manejador
     }
 
     /**
-     * @param  list<array<string, mixed>>  $lineas
-     * @return list<int>
+     * @param  array<string, mixed>  $datos
+     * @return array<string, mixed>
      */
-    private static function productosDe(array $lineas): array
+    private static function conCliente(array $datos): array
     {
-        return array_values(array_unique(array_filter(array_column($lineas, 'producto_id'), is_int(...))));
+        if (isset($datos['cliente_id']) || ! isset($datos['cliente_operacion'])) {
+            return $datos;
+        }
+        $registro = OperacionRecibida::query()->where('operacion_uuid', strtolower($datos['cliente_operacion']))
+            ->where('tipo', TipoDeOperacion::RegistrarCliente->value)->where('resultado', 'aceptada')->first();
+
+        return [...$datos, 'cliente_id' => $registro?->respuesta['cliente_id'] ?? null];
     }
 
     /** @return array<string, mixed> */
@@ -264,6 +277,7 @@ final readonly class GuardarVenta implements Manejador
             'mozo_id' => ['nullable', 'integer:strict', 'min:1'],
             'cajero_id' => ['nullable', 'integer:strict', 'min:1'],
             'cliente_id' => ['nullable', 'integer:strict', 'min:1'],
+            'cliente_operacion' => ['nullable', 'uuid'],
             'abierta_en' => ['required', 'date_format:'.OperacionDelEquipo::INSTANTE],
             'cobrada_en' => ['required', 'date_format:'.OperacionDelEquipo::INSTANTE],
             'bolsas' => ['nullable', 'integer:strict', 'min:0', 'max:1000'],
@@ -289,6 +303,7 @@ final readonly class GuardarVenta implements Manejador
             'lineas.*.area_preparacion_id' => ['nullable', 'integer:strict', 'min:1'],
             'lineas.*.tanda' => ['nullable', 'integer:strict', 'min:1'],
             'lineas.*.es_cortesia' => ['nullable', 'boolean'],
+            'lineas.*.cortesia_causa' => ['nullable', 'string', 'max:200'],
             'lineas.*.autorizacion_id' => ['nullable', 'uuid'],
             'lineas.*.agregado_por' => ['nullable', 'integer:strict', 'min:1'],
             'lineas.*.agregado_en' => ['required', 'date_format:'.OperacionDelEquipo::INSTANTE],
@@ -304,6 +319,8 @@ final readonly class GuardarVenta implements Manejador
             'pagos.*.marca_tarjeta' => ['nullable', 'string', 'max:40'],
             'pagos.*.ultimos4' => ['nullable', 'string', 'regex:/\A[0-9]{4}\z/'],
             'pagos.*.referencia' => ['nullable', 'string', 'max:80'],
+            'pagos.*.tarjeta_codigo' => ['nullable', 'string', 'max:40'],
+            'pagos.*.tarjeta_sin_red' => ['nullable', 'boolean'],
             'totales' => ['required', 'array'],
             'totales.consumo_cent' => ['required', 'integer:strict', 'min:0', 'max:100000000000'],
             'totales.descuento_cent' => ['required', 'integer:strict', 'min:0', 'max:100000000000'],

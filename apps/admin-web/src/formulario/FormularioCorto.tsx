@@ -11,6 +11,7 @@ import { Campo } from './Campo';
 import {
   aBorrador,
   desdeBorrador,
+  errorDelCampo,
   type Borrador,
   type DefinicionDeCampo,
   type Errores,
@@ -44,7 +45,7 @@ export function FormularioCorto({
   alElegir?: (clave: string, valor: string | boolean) => Borrador;
   children?: ReactNode;
   alCerrar: () => void;
-  alTerminar: () => void;
+  alTerminar: (respuesta: unknown) => void;
 }) {
   const { enviar, enviando, problema } = useEnvio();
   const avisar = useAvisar();
@@ -65,9 +66,10 @@ export function FormularioCorto({
     const leido = desdeBorrador(campos, borrador);
     setErrores(leido.errores);
     if (Object.keys(leido.errores).length > 0) return;
-    if ((await enviar(metodo, ruta, cuerpoDe(leido.valores))) === null) return;
+    const enviado = await enviar(metodo, ruta, cuerpoDe(leido.valores));
+    if (enviado === null) return;
     avisar('bien', hecho);
-    alTerminar();
+    alTerminar(enviado.respuesta);
   };
   const cerrar = () => {
     if (cambio) setDescartar(true);
@@ -107,7 +109,7 @@ export function FormularioCorto({
           {children}
           {campos.map((campo) => {
             const valor = borrador[campo.clave] ?? '';
-            const error = errores[campo.clave] ?? problema?.campos[campo.clave];
+            const error = errores[campo.clave] ?? errorDelCampo(problema?.campos, campo.clave);
             const alCambiar = (nuevo: string | boolean) => {
               setBorrador((antes) => ({
                 ...antes,

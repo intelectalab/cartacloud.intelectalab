@@ -5,6 +5,7 @@ namespace Core\Auth\Acceso;
 use Closure;
 use Core\Auth\PersonaActual;
 use Core\Auth\Tenancy\Tenancy;
+use Core\Billing\Suscripcion;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ final readonly class ExigirSesion implements AuthenticatesRequests
         $membresia = $this->sesiones->membresiaDe((string) $peticion->bearerToken()) ?? throw new AuthenticationException;
         Tenancy::fijar($membresia->tenant_id);
         PersonaActual::fijar($membresia->usuario_id);
+        Suscripcion::revisar($peticion);
 
         return $siguiente($peticion);
     }

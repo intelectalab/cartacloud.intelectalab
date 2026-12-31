@@ -45,6 +45,7 @@ const soloOperativo: DatosDeSesion = {
 const SIN_NADA = {
   '/v1/reportes/resumen': {
     venta_neta_cent: 0,
+    anterior: null,
     cuentas: 0,
     ve_costos: true,
     costo_insumos_bp: null,
@@ -125,7 +126,7 @@ describe('reportes', () => {
     await waitFor(async () => {
       expect((await cifra('Mejor ticket')).textContent).toContain('Local de prueba A');
     }, CON_CALMA);
-    expect((await cifra('Regalías')).textContent).toContain('Sin datos todavía');
+    expect(screen.queryByRole('link', { name: 'Regalías' })).toBeNull();
     const fila = screen
       .getAllByRole('row')
       .find((una) => una.textContent.includes('Local de prueba B')) as HTMLElement;
@@ -149,6 +150,72 @@ describe('reportes', () => {
       },
     });
     expect(await screen.findByText(/Vas en el día 12 de 30/)).toBeTruthy();
+  });
+
+  it('compara la venta neta del resumen con el periodo anterior', async () => {
+    abrir('/');
+    expect(await screen.findByText('frente al periodo anterior')).toBeTruthy();
+    expect((await cifra('Venta neta')).textContent).toContain('+25\u00a0%');
+  });
+
+  it('compara cada día con el promedio y deja ver solo los flojos', async () => {
+    abrir('/ventas?ver=dias&dias=bajo');
+    const titulo = await screen.findByText(/^Cada día frente a tu promedio de/);
+    const tabla = within(titulo.closest('section') as HTMLElement).getByRole('table');
+    expect(tabla.textContent).toContain('15/12/2026');
+    expect(tabla.textContent).not.toContain('20/12/2026');
+    expect(tabla.textContent).toContain('-47.4\u00a0%');
+  });
+
+  it('explica el costo laboral, el plato con menos margen y el cambio de tasa', async () => {
+    abrir('/', SESION, {
+      '/v1/avisos': {
+        datos: [
+          {
+            tipo: 'costo_laboral_alto',
+            local_id: 1,
+            local: 'Local de prueba A',
+            cantidad: 1,
+            nombres: [],
+            datos: {
+              valor_bp: 1940,
+              referencia_bp: 1900,
+              desde: '2026-12-23',
+              hasta: '2026-12-29',
+            },
+          },
+          {
+            tipo: 'margen_bajo',
+            local_id: 1,
+            local: 'Local de prueba A',
+            cantidad: 1,
+            nombres: ['Ceviche'],
+            datos: { valor_bp: 4100, referencia_bp: 5800, producto_id: 9 },
+          },
+          {
+            tipo: 'cambio_de_tasa',
+            local_id: null,
+            local: null,
+            cantidad: 1,
+            nombres: [],
+            datos: {
+              fecha: '2027-01-01',
+              regimen: 'restaurante_mype',
+              tasa_antes_bp: 1050,
+              tasa_despues_bp: 1500,
+              confirmada: false,
+            },
+          },
+        ],
+      },
+    });
+    const enlace = async (name: RegExp) =>
+      (await screen.findByRole('link', { name })).getAttribute('href');
+    expect(await enlace(/^Costo laboral sobre la meta/)).toBe('/personal?ver=equipo&local=1');
+    expect(await enlace(/^Ceviche es tu plato/)).toBe('/carta/platos/9?local=1');
+    expect(await enlace(/cambia el 01\/01\/2027$/)).toBe('/configuracion/impuestos');
+    expect(principal()).toContain('Pasa de 10.5\u00a0% a 15\u00a0%');
+    expect(principal()).toContain('Confírmalo con tu contador');
   });
 
   it('la campana cuenta los avisos y lleva a donde se resuelven', async () => {

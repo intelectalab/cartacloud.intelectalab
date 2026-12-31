@@ -40,6 +40,7 @@ export function Producciones({ local, conCostos }: { local: string; conCostos: b
         key={local}
         nombre="producciones"
         ruta="producciones"
+        exportar="producciones"
         parametros={{ local_id: local }}
         version={version}
         sinBusqueda="De la más reciente a la más antigua"

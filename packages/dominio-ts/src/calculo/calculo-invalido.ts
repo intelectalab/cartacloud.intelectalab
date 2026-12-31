@@ -6,7 +6,9 @@ export type CodigoDeRechazo =
   | 'afectacion_desconocida'
   | 'sin_lineas'
   | 'partes_invalidas'
-  | 'fuera_de_rango';
+  | 'fuera_de_rango'
+  | 'promocion_invalida'
+  | 'puntos_invalidos';
 
 export class CalculoInvalido extends Error {
   readonly codigo: CodigoDeRechazo;

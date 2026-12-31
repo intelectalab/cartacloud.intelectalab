@@ -60,6 +60,10 @@ function Platos({ local }: { local: string }) {
           <TablaCompleta<PlatoConMargen>
             nombre="margen de los platos"
             consulta={consulta}
+            exportar={{
+              reporte: 'margen_carta',
+              parametros: { local_id: local, lista_precio_id: lista },
+            }}
             filasDe={datos.platos}
             icono={Percent}
             vacia="Esta lista no tiene platos con precio"

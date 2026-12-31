@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $cuenta_id
  * @property string $nombre
  * @property string|null $suspendido_en
+ * @property string|null $suspendido_motivo
+ * @property string $creado_en
  */
 final class Operador extends Model
 {

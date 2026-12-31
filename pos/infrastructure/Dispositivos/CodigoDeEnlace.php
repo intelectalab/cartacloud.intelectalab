@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
- * @property int $caja_id
+ * @property int|null $caja_id
+ * @property int|null $local_id
+ * @property string $modo
  * @property int $creado_por
  * @property string $vence_en
  */

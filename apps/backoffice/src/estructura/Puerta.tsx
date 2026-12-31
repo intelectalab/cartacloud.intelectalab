@@ -1,14 +1,20 @@
 import { useAlmacenDeToken, useToken } from '@panel/acceso/contexto';
 import { Entrar } from '@panel/acceso/Entrar';
 import { MarcoDeAcceso } from '@panel/acceso/MarcoDeAcceso';
+import { HaciaElSitio } from '@panel/acceso/SinSesion';
 import { useConsulta } from '@panel/api/contexto';
 import { Boton } from '@panel/componentes/Boton';
 import { ErrorDeCarga, SegunConsulta } from '@panel/componentes/Estados';
 import { ContextoDeSesion, type Sesion } from '@panel/estructura/sesion';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { Navigate, useLocation } from 'react-router';
+import { ActivarPaso } from './ActivarPaso';
 import { Estructura } from './Estructura';
 
-type Persona = Pick<Sesion, 'id' | 'nombre' | 'correo'>;
+type Persona = Pick<Sesion, 'id' | 'nombre' | 'correo'> & {
+  segundo_factor: boolean;
+  exige_segundo_factor: boolean;
+};
 
 const NADA: ReadonlySet<string> = new Set();
 const RECARGAR = () => undefined;
@@ -17,7 +23,7 @@ function ConPersona({ persona }: { persona: Persona }) {
   const sesion = useMemo<Sesion>(
     () => ({
       ...persona,
-      segundoFactor: false,
+      segundoFactor: persona.segundo_factor,
       rol: null,
       capacidades: NADA,
       capacidadesDeEmpresa: NADA,
@@ -55,12 +61,24 @@ function ConToken() {
   }
   return (
     <SegunConsulta consulta={consulta} espera="Estamos preparando tu acceso">
-      {(persona) => <ConPersona persona={persona} />}
+      {(persona) =>
+        persona.exige_segundo_factor && !persona.segundo_factor ? (
+          <ActivarPaso
+            alTerminar={consulta.tipo === 'lista' ? consulta.recargar : () => undefined}
+          />
+        ) : (
+          <ConPersona persona={persona} />
+        )
+      }
     </SegunConsulta>
   );
 }
 
 export function Puerta() {
   const token = useToken();
-  return token === null ? <Entrar /> : <ConToken key={token} />;
+  const { pathname } = useLocation();
+  const [llegoConSesion] = useState(token !== null);
+  if (token !== null) return <ConToken key={token} />;
+  if (llegoConSesion) return <Entrar />;
+  return pathname === '/' ? <Navigate to="/ingresar" replace /> : <HaciaElSitio />;
 }

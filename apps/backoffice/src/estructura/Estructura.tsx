@@ -4,6 +4,8 @@ import { ContextoDeAyuda } from '@panel/ayuda/contexto';
 import { Guia } from '@panel/ayuda/Guia';
 import { Boton } from '@panel/componentes/Boton';
 import { PanelLateral } from '@panel/componentes/Dialogo';
+import { Globo } from '@panel/componentes/Globo';
+import { AnchoDelMenu, useMenuContraido } from '@panel/estructura/AnchoDelMenu';
 import { useSesion } from '@panel/estructura/sesion';
 import { useMarca } from '@panel/marca/contexto';
 import { clases } from '@panel/util/clases';
@@ -18,6 +20,7 @@ export function Estructura() {
   const sesion = useSesion();
   const { salir, saliendo } = useSalir();
   const [menu, setMenu] = useState(false);
+  const { contraido, cambiarAncho } = useMenuContraido();
   const [ayuda, setAyuda] = useState(false);
   const pantalla = pantallaDe(pathname);
   const guia = pantalla?.guia;
@@ -39,21 +42,25 @@ export function Estructura() {
       </a>
       <div className="estructura">
         <div className={clases('velo', menu && 'visible')} onClick={cerrarMenu} aria-hidden />
-        <aside className={clases('menu', menu && 'abierto')}>
+        <aside className={clases('menu', menu && 'abierto', contraido && 'contraido')}>
           <div className="menu-marca">
             <img className="menu-logo" src={logoDelMenu} alt={marca.nombre} />
+            <img className="menu-icono" src={marca.favicon} alt="" />
             <span className="solo-celular">
               <Boton icono={X} nombre="Cerrar el menú" variante="tenue" onClick={cerrarMenu} />
             </span>
           </div>
+          <AnchoDelMenu contraido={contraido} alCambiar={cambiarAncho} />
           <nav aria-label="Principal">
             <div className="menu-grupo" role="group" aria-label="Equipo CartaCloud">
               <span aria-hidden>Equipo CartaCloud</span>
               {PANTALLAS.map(({ id, ruta, nombre, icono: Icono }) => (
-                <NavLink key={id} to={ruta} onClick={cerrarMenu}>
-                  <Icono size={18} aria-hidden />
-                  <span className="menu-texto">{nombre}</span>
-                </NavLink>
+                <Globo key={id} texto={contraido ? nombre : undefined}>
+                  <NavLink to={ruta} onClick={cerrarMenu}>
+                    <Icono size={18} aria-hidden />
+                    <span className="menu-texto">{nombre}</span>
+                  </NavLink>
+                </Globo>
               ))}
             </div>
           </nav>

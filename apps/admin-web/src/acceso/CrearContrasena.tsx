@@ -41,7 +41,7 @@ function Formulario({ enlace }: { enlace: string }) {
       : 'Cumple las dos condiciones';
   const salir = () => {
     almacen.olvidar();
-    void navegar('/', { replace: true });
+    void navegar('/ingresar', { replace: true });
   };
 
   if (lista) {

@@ -396,6 +396,7 @@ main > * {
   }
 
   .contraido .menu-texto,
+  .contraido .menu-equipo strong,
   .contraido .menu-persona a > span:last-child {
     clip-path: inset(50%);
     height: 1px;

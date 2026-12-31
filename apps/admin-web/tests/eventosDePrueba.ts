@@ -81,7 +81,10 @@ const TARJETA = {
 const { costos: _costos, adelantado_cent, saldo_cent, ...documento } = COTIZACION;
 
 const LECTURAS: Record<string, unknown> = {
-  '/v1/cotizaciones': { datos: [COTIZACION], siguiente_cursor: null },
+  '/v1/cotizaciones': {
+    datos: [{ ...COTIZACION, margen_cotizado_bp: 5667, margen_real_bp: null }],
+    siguiente_cursor: null,
+  },
   '/v1/cotizaciones/7': COTIZACION,
   '/v1/cotizaciones/7/platos': {
     datos: [{ producto_id: 11, nombre: 'Lomo saltado', precio_cent: 3500, costo_unit_mc: null }],
@@ -111,7 +114,19 @@ const LECTURAS: Record<string, unknown> = {
     confirmado_cent: 1200000,
     tasa_cierre_bp: 6250,
     margen_real_bp: null,
-    por_tipo: [{ tipo: 'Boda', eventos: 2, personas: 180, total_cent: 1200000 }],
+    por_tipo: [
+      { tipo: 'Boda', eventos: 2, personas: 180, total_cent: 1200000, margen_real_bp: 3850 },
+    ],
+    sobre_costo: [
+      {
+        id: 7,
+        cliente_nombre: 'Rosa Quispe',
+        fecha_evento: '2026-12-20T20:00:00-05:00',
+        proyectado_cent: 260000,
+        real_cent: 291200,
+        exceso_bp: 1200,
+      },
+    ],
   },
 };
 

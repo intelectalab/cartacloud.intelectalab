@@ -1,47 +1,46 @@
-import { Boxes, ClipboardCheck, PackageMinus, Trash2, Truck, Wallet } from 'lucide-react';
+import { Boxes, ClipboardCheck, PackageMinus, Trash2, Wallet } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { usePeticion } from '../api/contexto';
 import { RUTAS } from '../api/rutas';
+import { Pedidos, type Central } from '../cadena/Pedidos';
+import { Grupos } from '../componentes/Grupos';
 import { Pestanas } from '../componentes/Pestanas';
 import { Cifras } from '../componentes/Tarjeta';
 import { useFiltros } from '../estructura/filtros';
 import { useSesion } from '../estructura/sesion';
-import { Compras } from '../insumos/Compras';
 import { useConsultaSi } from '../insumos/consultas';
 import { Conteos } from '../insumos/Conteos';
-import { Existencias } from '../insumos/Existencias';
+import { Existencias, POR_DESCARGA } from '../insumos/Existencias';
 import { Mermas } from '../insumos/Mermas';
 import { Producciones } from '../insumos/Producciones';
-import type { Conteo, ResumenDeExistencias } from '../insumos/tipos';
+import type { Conteo, ResumenDeExistencias, ResumenDeMermas } from '../insumos/tipos';
 import { ElegirLocal } from '../personal/ElegirLocal';
 import { ListaDeRecurso } from '../recursos/ListaDeRecurso';
+import { DESCARGAS } from '../recursos/recursos';
 import { fechaCorta, soles } from '../util/formato';
 import { contar } from './contar';
 
 const MOVER = 'inventario.mover';
 const CONTAR = 'inventario.contar';
-const COMPRAR = 'compra.registrar';
+const EN_LA_LISTA = {
+  id: 'activo',
+  nombre: 'Estado',
+  opciones: [
+    { valor: 'true', nombre: 'En uso' },
+    { valor: 'false', nombre: 'Archivados' },
+  ],
+};
 
-function CifrasDeInsumos({ version }: { version: number }) {
+function CifrasDeInsumos({
+  existencias,
+  perdido,
+}: {
+  existencias: ResumenDeExistencias | null;
+  perdido: ResumenDeMermas | null;
+}) {
   const { capacidades } = useSesion();
-  const { local, desde, hasta } = useFiltros();
-  const mueve = local !== null && capacidades.has(MOVER);
+  const { local } = useFiltros();
   const cuenta = local !== null && capacidades.has(CONTAR);
-  const stock = useConsultaSi<ResumenDeExistencias>(mueve, 'resumenDeExistencias', {
-    local_id: local,
-  });
-  const mermas = usePeticion(
-    'resumenDeMermas',
-    JSON.stringify([mueve, local, desde, hasta, version]),
-    (cliente, senal) =>
-      mueve
-        ? cliente.leer<{ registros: number; costo_cent: number | null }>(
-            RUTAS.resumenDeMermas.ruta,
-            { local_id: local, desde, hasta },
-            senal,
-          )
-        : Promise.resolve(null),
-  );
   const conteos = usePeticion('conteos', JSON.stringify([cuenta, local]), async (cliente, senal) =>
     cuenta
       ? cliente.listar<Conteo>(
@@ -52,8 +51,6 @@ function CifrasDeInsumos({ version }: { version: number }) {
         )
       : Promise.resolve(null),
   );
-  const existencias = stock.tipo === 'lista' ? stock.datos : null;
-  const perdido = mermas.tipo === 'lista' ? mermas.datos : null;
   const ultimo = conteos.tipo === 'lista' ? conteos.datos?.datos[0] : undefined;
   const verCostos = capacidades.has('receta.ver_costo');
   const deStock = capacidades.has(MOVER)
@@ -101,11 +98,39 @@ function CifrasDeInsumos({ version }: { version: number }) {
   return <Cifras cifras={[...deStock, ...deConteo]} />;
 }
 
+function useCentrales(pide: boolean): readonly Central[] {
+  const consulta = usePeticion('pedidosCentral', `centrales:${String(pide)}`, (cliente, senal) =>
+    pide
+      ? cliente.leer<{ datos: Central[] }>(`${RUTAS.pedidosCentral.ruta}/centrales`, {}, senal)
+      : Promise.resolve({ datos: [] }),
+  );
+  return consulta.tipo === 'lista' ? consulta.datos.datos : [];
+}
+
 export function Insumos() {
   const { capacidades } = useSesion();
-  const { local } = useFiltros();
+  const { local, desde, hasta } = useFiltros();
   const [version, setVersion] = useState(0);
+  const mueve = local !== null && capacidades.has(MOVER);
+  const stock = useConsultaSi<ResumenDeExistencias>(mueve, 'resumenDeExistencias', {
+    local_id: local,
+  });
+  const mermas = usePeticion(
+    'resumenDeMermas',
+    JSON.stringify([mueve, local, desde, hasta, version]),
+    (cliente, senal) =>
+      mueve
+        ? cliente.leer<ResumenDeMermas>(
+            RUTAS.resumenDeMermas.ruta,
+            { local_id: local, desde, hasta },
+            senal,
+          )
+        : Promise.resolve(null),
+  );
+  const existencias = stock.tipo === 'lista' ? stock.datos : null;
+  const perdido = mermas.tipo === 'lista' ? mermas.datos : null;
   const conCostos = capacidades.has('receta.ver_costo');
+  const centrales = useCentrales(capacidades.has(MOVER));
   const delLocal = (
     permiso: string,
     id: string,
@@ -124,14 +149,33 @@ export function Insumos() {
       : [];
   return (
     <>
-      <CifrasDeInsumos version={version} />
+      <CifrasDeInsumos existencias={existencias} perdido={perdido} />
       <Pestanas
         nombre="Insumos"
         pestanas={[
           {
             id: 'insumos',
             nombre: 'Insumos',
-            contenido: <ListaDeRecurso recurso="insumos" icono={Boxes} />,
+            contenido: (
+              <>
+                {existencias !== null && (
+                  <Grupos
+                    nombre="Cómo se descuentan tus insumos"
+                    grupos={existencias.por_modo.map(({ modo, insumos, ejemplos }) => ({
+                      nombre: DESCARGAS.find(({ valor }) => valor === modo)?.nombre ?? 'Otro',
+                      valor: String(insumos),
+                      detalle: ejemplos.length === 0 ? 'Ninguno por ahora' : ejemplos.join(', '),
+                      destino: `/insumos?ver=insumos&modo_descarga=${modo}`,
+                    }))}
+                  />
+                )}
+                <ListaDeRecurso
+                  recurso="insumos"
+                  icono={Boxes}
+                  filtros={[POR_DESCARGA, EN_LA_LISTA]}
+                />
+              </>
+            ),
           },
           ...delLocal(MOVER, 'stock', 'Stock', 'ver su stock', (id) => (
             <Existencias local={id} conCostos={conCostos} />
@@ -139,15 +183,13 @@ export function Insumos() {
           ...delLocal(MOVER, 'comprar', 'Por comprar', 'ver qué le falta', (id) => (
             <Existencias local={id} conCostos={conCostos} porComprar />
           )),
-          ...delLocal(COMPRAR, 'compras', 'Compras', 'ver sus compras', (id) => (
-            <Compras local={id} />
-          )),
           ...delLocal(MOVER, 'producciones', 'Producción', 'ver qué produjo', (id) => (
             <Producciones local={id} conCostos={conCostos} />
           )),
           ...delLocal(MOVER, 'mermas', 'Mermas', 'ver sus mermas', (id) => (
             <Mermas
               local={id}
+              resumen={perdido}
               conCostos={conCostos}
               alCambiar={() => {
                 setVersion(version + 1);
@@ -157,15 +199,11 @@ export function Insumos() {
           ...delLocal(CONTAR, 'conteos', 'Conteo', 'contar su stock', (id) => (
             <Conteos local={id} />
           )),
-          ...(capacidades.has(COMPRAR)
-            ? [
-                {
-                  id: 'proveedores',
-                  nombre: 'Proveedores',
-                  contenido: <ListaDeRecurso recurso="proveedores" icono={Truck} />,
-                },
-              ]
-            : []),
+          ...(centrales.length === 0
+            ? []
+            : delLocal(MOVER, 'central', 'Cocina central', 'pedir a la cocina central', (id) => (
+                <Pedidos key={id} local={id} base="/insumos" centrales={centrales} />
+              ))),
         ]}
       />
     </>

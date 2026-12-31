@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { useConsulta } from '../api/contexto';
 import { Boton } from '../componentes/Boton';
 import { ErrorDeCarga } from '../componentes/Estados';
@@ -11,6 +11,7 @@ import { MARCA_DE_FABRICA } from '../marca/marca';
 import { useAlmacenDeToken, useToken } from './contexto';
 import { Entrar } from './Entrar';
 import { MarcoDeAcceso } from './MarcoDeAcceso';
+import { HaciaElSitio } from './SinSesion';
 
 export interface DatosDeSesion {
   id: number;
@@ -21,7 +22,7 @@ export interface DatosDeSesion {
   capacidades: string[];
   capacidades_de_empresa?: string[];
   toda_la_empresa?: boolean;
-  locales: { id: number; nombre: string }[];
+  locales: { id: number; nombre: string; hora_corte?: string }[];
   ayuda_encendida?: boolean;
   marca?: Record<string, string | null>;
 }
@@ -47,7 +48,11 @@ function DentroDelPanel({ datos, recargar }: { datos: DatosDeSesion; recargar: (
       capacidades: new Set(datos.capacidades),
       capacidadesDeEmpresa: new Set(datos.capacidades_de_empresa ?? datos.capacidades),
       todaLaEmpresa: datos.toda_la_empresa ?? true,
-      locales: datos.locales.map(({ id, nombre }) => ({ id: String(id), nombre })),
+      locales: datos.locales.map(({ id, nombre, hora_corte }) => ({
+        id: String(id),
+        nombre,
+        horaCorte: hora_corte ?? '00:00',
+      })),
       ayudaEncendida: datos.ayuda_encendida ?? true,
       recargar,
     }),
@@ -98,5 +103,7 @@ function ConSesion() {
 
 export function Puerta() {
   const token = useToken();
-  return token === null ? <Entrar /> : <ConSesion key={token} />;
+  const [llegoConSesion] = useState(token !== null);
+  if (token !== null) return <ConSesion key={token} />;
+  return llegoConSesion ? <Entrar /> : <HaciaElSitio />;
 }

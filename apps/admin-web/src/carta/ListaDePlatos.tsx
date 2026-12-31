@@ -8,6 +8,7 @@ export function ListaDePlatos() {
     <ListaDeRecurso
       recurso="productos"
       icono={BookOpen}
+      parametros={{ tipo: 'simple' }}
       filtros={[
         {
           id: 'categoria_id',

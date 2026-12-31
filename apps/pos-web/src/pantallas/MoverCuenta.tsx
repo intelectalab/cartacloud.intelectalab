@@ -4,9 +4,8 @@ import { Boton } from '../componentes/Boton';
 import { Hoja } from '../componentes/Hoja';
 import { Vacio } from '../componentes/Vacio';
 import type { Cuenta } from '../datos/tipos';
-import { nombreDeCuenta } from '../estado/calculos';
-import { useFoto, useHacer, usePersona } from '../estado/contexto';
-import { totalesDe } from '../dominio/totales';
+import { nombreDeCuenta, totalesConOfertas } from '../estado/calculos';
+import { useAmbientes, useFoto, useHacer, usePersona } from '../estado/contexto';
 import { transferir, unir } from '../operaciones/cuentas';
 import { soles } from '../util/dinero';
 
@@ -22,6 +21,7 @@ export function MoverCuenta({
   alCerrar: () => void;
 }) {
   const foto = useFoto();
+  const ambientes = useAmbientes();
   const persona = usePersona();
   const { hacer, ocupado } = useHacer();
   const [elegidas, setElegidas] = useState<string[]>([]);
@@ -30,7 +30,6 @@ export function MoverCuenta({
   };
 
   if (modo === 'transferir') {
-    const ambientes = foto.carta.ambiente.filter(({ cajaId }) => cajaId === foto.equipo?.cajaId);
     const libres = foto.carta.mesa
       .filter(({ ambienteId }) => ambientes.some(({ id }) => id === ambienteId))
       .filter(({ id }) => !foto.cuentas.some(({ mesaId }) => mesaId === id))
@@ -109,7 +108,7 @@ export function MoverCuenta({
               }}
             >
               <span>{nombreDeCuenta(foto, otra)}</span>
-              <em>{soles(totalesDe(otra).consumoCent)}</em>
+              <em>{soles(totalesConOfertas(foto, otra).consumoCent)}</em>
             </button>
           ))}
         </div>

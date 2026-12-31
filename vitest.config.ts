@@ -10,6 +10,13 @@ export default defineConfig({
       { test: { name: 'dominio', include: ['packages/*/tests/**/*.test.ts'] } },
       {
         test: {
+          name: 'nodo',
+          include: ['apps/nodo-local/tests/**/*.test.ts'],
+          testTimeout: 20000,
+        },
+      },
+      {
+        test: {
           name: 'panel',
           include: ['apps/admin-web/tests/**/*.test.{ts,tsx}'],
           environment: 'jsdom',
@@ -18,9 +25,11 @@ export default defineConfig({
         },
       },
       {
+        resolve: { alias },
         test: {
           name: 'pos',
           include: ['apps/pos-web/tests/**/*.test.{ts,tsx}'],
+          exclude: ['apps/pos-web/tests/con-nodo/**'],
           environment: 'jsdom',
           testTimeout: 20000,
           setupFiles: ['apps/pos-web/tests/preparar.ts'],
@@ -29,8 +38,27 @@ export default defineConfig({
       {
         resolve: { alias },
         test: {
+          name: 'pos-con-nodo',
+          include: ['apps/pos-web/tests/con-nodo/**/*.test.ts'],
+          testTimeout: 20000,
+          setupFiles: ['fake-indexeddb/auto'],
+        },
+      },
+      {
+        resolve: { alias },
+        test: {
           name: 'sitio',
           include: ['apps/sitio-web/tests/**/*.test.{ts,tsx}'],
+          environment: 'jsdom',
+          testTimeout: 20000,
+          setupFiles: ['apps/admin-web/tests/preparar.ts'],
+        },
+      },
+      {
+        resolve: { alias },
+        test: {
+          name: 'carta',
+          include: ['apps/carta-web/tests/**/*.test.{ts,tsx}'],
           environment: 'jsdom',
           testTimeout: 20000,
           setupFiles: ['apps/admin-web/tests/preparar.ts'],

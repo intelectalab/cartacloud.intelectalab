@@ -1,0 +1,10 @@
+{
+  "name": "@cartacloud/nodo-local",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "iniciar": "node src/principal.ts iniciar",
+    "tipos": "tsc"
+  }
+}

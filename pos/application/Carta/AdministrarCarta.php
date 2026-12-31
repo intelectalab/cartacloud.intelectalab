@@ -6,6 +6,7 @@ use Core\Api\CodigoDeError;
 use Core\Api\Problema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Pos\Application\Comercial\AdministrarCombos;
 use Pos\Infrastructure\Carta\Area;
 use Pos\Infrastructure\Carta\Categoria;
 use Pos\Infrastructure\Carta\GrupoDeModificadores;
@@ -39,7 +40,12 @@ final class AdministrarCarta
 
     public static function archivarProducto(int $id, string $motivo): void
     {
-        Maestros::archivar(Producto::class, $id, $motivo, 'activo', fn () => self::exigirSinUso('variante_de_id', $id, ErrorDeCarta::TieneVariantes));
+        Maestros::archivar(Producto::class, $id, $motivo, 'activo', function () use ($id): void {
+            self::exigirSinUso('variante_de_id', $id, ErrorDeCarta::TieneVariantes);
+            if (AdministrarCombos::usan($id)) {
+                throw ErrorDeCarta::EstaEnCombo->problema();
+            }
+        });
     }
 
     public static function reactivarProducto(int $id): void

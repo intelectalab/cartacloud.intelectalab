@@ -1,5 +1,5 @@
-import { ChevronLeft, LogOut, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { LogOut, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { Iniciales } from '../acceso/Iniciales';
 import { useSalir } from '../acceso/salir';
@@ -7,12 +7,10 @@ import { Boton } from '../componentes/Boton';
 import { Globo } from '../componentes/Globo';
 import { useMarca } from '../marca/contexto';
 import { clases } from '../util/clases';
+import { AnchoDelMenu, useMenuContraido } from './AnchoDelMenu';
 import { useConFiltros } from './filtros';
 import { PANTALLAS, porGrupo } from './pantallas';
 import { puedeVer, useSesion } from './sesion';
-
-const CLAVE = 'cartacloud.menu';
-const CONTRAIDO = 'contraido';
 
 export function Menu({ abierto, alCerrar }: { abierto: boolean; alCerrar: () => void }) {
   const { marca, logoDelMenu } = useMarca();
@@ -20,12 +18,7 @@ export function Menu({ abierto, alCerrar }: { abierto: boolean; alCerrar: () => 
   const { salir, saliendo } = useSalir();
   const conFiltros = useConFiltros();
   const lista = useRef<HTMLElement>(null);
-  const [contraido, setContraido] = useState(() => localStorage.getItem(CLAVE) === CONTRAIDO);
-  const cambiarAncho = () => {
-    localStorage.setItem(CLAVE, contraido ? 'abierto' : CONTRAIDO);
-    setContraido(!contraido);
-  };
-  const accion = contraido ? 'Expandir el menú' : 'Contraer el menú';
+  const { contraido, cambiarAncho } = useMenuContraido();
   const { pathname } = useLocation();
   useEffect(() => {
     lista.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
@@ -39,7 +32,7 @@ export function Menu({ abierto, alCerrar }: { abierto: boolean; alCerrar: () => 
   return (
     <>
       <div className={clases('velo', abierto && 'visible')} onClick={alCerrar} aria-hidden />
-      <aside className={clases('menu', abierto && 'abierto', contraido && CONTRAIDO)}>
+      <aside className={clases('menu', abierto && 'abierto', contraido && 'contraido')}>
         <div className="menu-marca">
           <img className="menu-logo" src={logoDelMenu} alt={marca.nombre} />
           <img className="menu-icono" src={marca.favicon} alt="" />
@@ -47,18 +40,7 @@ export function Menu({ abierto, alCerrar }: { abierto: boolean; alCerrar: () => 
             <Boton icono={X} nombre="Cerrar el menú" variante="tenue" onClick={alCerrar} />
           </span>
         </div>
-        <div className="menu-ancho">
-          <Globo texto={accion}>
-            <button
-              type="button"
-              aria-label={accion}
-              aria-expanded={!contraido}
-              onClick={cambiarAncho}
-            >
-              <ChevronLeft size={15} aria-hidden />
-            </button>
-          </Globo>
-        </div>
+        <AnchoDelMenu contraido={contraido} alCambiar={cambiarAncho} />
         <nav aria-label="Principal" ref={lista}>
           {porGrupo(visibles).map(([grupo, pantallas]) => (
             <div key={grupo} className="menu-grupo" role="group" aria-label={grupo}>

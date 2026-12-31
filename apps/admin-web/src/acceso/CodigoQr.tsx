@@ -1,9 +1,17 @@
 import encodeQR from 'qr';
 import { useMemo } from 'react';
 
-export function CodigoQr({ texto, nombre }: { texto: string; nombre: string }) {
+export function CodigoQr({
+  texto,
+  nombre,
+  correccion = 'medium',
+}: {
+  texto: string;
+  nombre: string;
+  correccion?: 'medium' | 'quartile';
+}) {
   const { lado, camino } = useMemo(() => {
-    const filas = encodeQR(texto, 'raw', { border: 4 });
+    const filas = encodeQR(texto, 'raw', { border: 4, ecc: correccion });
     return {
       lado: filas.length,
       camino: filas
@@ -12,7 +20,7 @@ export function CodigoQr({ texto, nombre }: { texto: string; nombre: string }) {
         )
         .join(''),
     };
-  }, [texto]);
+  }, [texto, correccion]);
   return (
     <svg
       className="codigo-qr"

@@ -37,9 +37,11 @@ export class ServidorDePrueba {
     { id: 2, tipo: '03', serie: 'B001', ultimo_correlativo_recibido: 0, estado: 'activa' },
   ];
   turnoAbierto: Record<string, unknown>[] = [];
+  pedidos: Record<string, unknown>[] = [];
   readonly resultados = new Map<string, Resultado>();
   readonly recibidas: OperacionRecibida[] = [];
   readonly lotes: number[] = [];
+  readonly enCola: number[] = [];
 
   aplicadas = (tipo: string) => this.recibidas.filter((operacion) => operacion.tipo === tipo);
 
@@ -88,10 +90,12 @@ export class ServidorDePrueba {
   }
 
   private recibir(opciones: RequestInit): Response {
-    const { operaciones } = JSON.parse(opciones.body as string) as {
+    const { operaciones, en_cola: enCola } = JSON.parse(opciones.body as string) as {
+      en_cola: number;
       operaciones: OperacionRecibida[];
     };
     this.lotes.push(operaciones.length);
+    this.enCola.push(enCola);
     const secuencias = operaciones.map((operacion) => operacion.secuencia_local);
     if (
       operaciones.length > 200 ||
@@ -161,6 +165,7 @@ export class ServidorDePrueba {
     const entidades: Record<string, unknown[]> = {
       serie_comprobante: this.series,
       turno_caja: this.turnoAbierto,
+      pedido_del_dia: this.pedidos,
     };
     for (const { entidad, datos } of await maestrosDePrueba(this.cajaId)) {
       (entidades[entidad] ??= []).push(this.enSerpiente(datos));

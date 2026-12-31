@@ -21,11 +21,27 @@ final class RecorridoDeRutas
         'v1/producciones',
         'v1/recepciones',
         'v1/conteos',
+        'v1/ordenes-compra',
+        'v1/cuentas-por-pagar',
+        'v1/cuentas-por-pagar/cajas',
+        'v1/reportes/cuentas-por-pagar',
         'v1/reportes/margen-carta',
         'v1/reportes/ingenieria-menu',
+        'v1/enlaces-publicos',
+        'v1/pedidos-en-linea',
+        'v1/pedidos-en-linea/repartidores',
+        'v1/reservas',
+        'v1/reservas/horarios',
+        'v1/fila',
+        'v1/reportes/fila',
+        'v1/pronostico',
+        'v1/personal/dotacion',
+        'v1/anomalias',
     ];
 
     private const array PUBLICAS = ['v1/sitio', 'v1/sitio/articulos/{articulo}'];
+
+    private const string DE_LOS_CANALES = 'v1/publico/';
 
     private const string INTERNAS = 'v1/backoffice/';
 
@@ -45,7 +61,7 @@ final class RecorridoDeRutas
         self::$localId = $propia->localId;
         $fugas = [];
         foreach (Rutas::getRoutes()->getRoutes() as $ruta) {
-            if (in_array('GET', $ruta->methods(), true) && str_starts_with($ruta->uri(), 'v1/') && ! in_array($ruta->uri(), self::PUBLICAS, true)) {
+            if (in_array('GET', $ruta->methods(), true) && str_starts_with($ruta->uri(), 'v1/') && ! str_starts_with($ruta->uri(), self::DE_LOS_CANALES) && ! in_array($ruta->uri(), self::PUBLICAS, true)) {
                 foreach (self::revisar($ruta, $propia, $ajena) as $motivo) {
                     $fugas[] = $ruta->uri().": $motivo";
                 }

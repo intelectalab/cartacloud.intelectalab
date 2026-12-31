@@ -6,12 +6,7 @@ import type { Categoria } from '../datos/tipos';
 import type { PlatoDeCarta } from '../estado/calculos';
 import { clases } from '../util/clases';
 import { soles } from '../util/dinero';
-
-const sinTildes = (texto: string): string =>
-  texto
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
+import { contieneTexto } from '../util/texto';
 
 function precioDe({ precioCent, presentaciones }: PlatoDeCarta): string {
   if (presentaciones.length === 0) return soles(precioCent ?? 0);
@@ -39,11 +34,9 @@ export function CartaParaPedir({
     .filter(({ id }) => platos.some(({ producto }) => producto.categoriaId === id))
     .sort((a, b) => a.orden - b.orden);
   const categoriaId = elegida ?? conPlatos[0]?.id;
-  const texto = sinTildes(busca.trim());
+  const texto = busca.trim();
   const visibles = platos.filter(({ producto }) =>
-    texto === ''
-      ? producto.categoriaId === categoriaId
-      : sinTildes(producto.nombre).includes(texto),
+    texto === '' ? producto.categoriaId === categoriaId : contieneTexto(producto.nombre, texto),
   );
   return (
     <section className="carta" aria-label="Carta">

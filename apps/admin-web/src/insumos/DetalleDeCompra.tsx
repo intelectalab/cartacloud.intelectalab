@@ -68,6 +68,7 @@ function Alertas({ alertas }: { alertas: readonly AlertaDePrecio[] }) {
 
 export function DetalleDeCompra() {
   const { id = '' } = useParams();
+  const conFiltros = useConFiltros();
   const consulta = useConsulta<DetalleDeUnaCompra>('recepciones', {}, id);
   return (
     <SegunConsulta consulta={consulta} espera="Sus datos aparecerán aquí">
@@ -86,6 +87,32 @@ export function DetalleDeCompra() {
                 : [{ nombre: 'Número', valor: compra.doc_proveedor }]),
               { nombre: 'La recibió', valor: compra.recibido_por ?? 'Sin dato' },
               { nombre: 'Total', valor: soles(compra.total_cent) },
+              ...(compra.orden == null
+                ? []
+                : [
+                    {
+                      nombre: 'Orden',
+                      valor: (
+                        <Link to={conFiltros(`/compras/ordenes/${String(compra.orden.id)}`)}>
+                          {`Orden ${String(compra.orden.numero)}`}
+                        </Link>
+                      ),
+                    },
+                  ]),
+              ...(compra.cuenta == null
+                ? []
+                : [
+                    {
+                      nombre: 'Pago',
+                      valor: (
+                        <Link to={conFiltros(`/compras/cuentas/${String(compra.cuenta.id)}`)}>
+                          {compra.cuenta.saldo_cent === 0
+                            ? 'Pagada'
+                            : `Falta pagar ${soles(compra.cuenta.saldo_cent)}`}
+                        </Link>
+                      ),
+                    },
+                  ]),
             ]}
           />
           {compra.alertas.length > 0 && <Alertas alertas={compra.alertas} />}

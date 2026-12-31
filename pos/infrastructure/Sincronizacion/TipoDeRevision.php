@@ -12,4 +12,5 @@ enum TipoDeRevision: string
     case SinPermiso = 'sin_permiso';
     case FueraDeTurno = 'fuera_de_turno';
     case NumeracionIrregular = 'numeracion_irregular';
+    case ComprobanteRechazado = 'comprobante_rechazado';
 }

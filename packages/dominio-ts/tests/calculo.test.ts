@@ -16,7 +16,10 @@ type CasoDelArchivo = CasoDeCalculo & { id: string; descripcion: string } & Part
 
 const LIMITE = Number.MAX_SAFE_INTEGER;
 const ruta = new URL('../../casos-calculo/casos-calculo.json', import.meta.url);
-const { casos } = JSON.parse(readFileSync(ruta, 'utf8')) as { casos: CasoDelArchivo[] };
+const COMERCIALES = ['combo', 'despliegue_de_combo', 'promociones', 'puntos', 'canje'];
+const casos = (JSON.parse(readFileSync(ruta, 'utf8')) as { casos: CasoDelArchivo[] }).casos.filter(
+  ({ operacion }) => !COMERCIALES.includes(operacion),
+);
 
 const linea: LineaDeCaso = {
   precio_unit_cent: 2100,

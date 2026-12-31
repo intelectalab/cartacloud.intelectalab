@@ -1,4 +1,11 @@
-import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb';
+import {
+  openDB,
+  type DBSchema,
+  type IDBPDatabase,
+  type IDBPObjectStore,
+  type IDBPTransaction,
+  type StoreNames,
+} from 'idb';
 import type {
   Ajustes,
   Autorizacion,
@@ -49,30 +56,67 @@ type Almacen = (typeof ALMACENES)[number];
 export type Base = IDBPDatabase<Esquema>;
 export type Escritura = IDBPTransaction<Esquema, Almacen[], 'readwrite'>;
 
-const VERSION = 1;
+const VERSION = 3;
+
+const CAMPOS_NUEVOS = {
+  operacionUuid: null,
+  anulacion: null,
+  nodo: null,
+  anuladas: [],
+  platosAnulados: [],
+  autorizaciones: [],
+  cupones: [],
+};
+const CAMPOS_DE_LINEA = {
+  cortesia: null,
+  tanda: null,
+  parteDe: null,
+  autorizaciones: [],
+  componentes: [],
+};
+
+function crearAlmacenes(base: Base): void {
+  base.createObjectStore('ajustes');
+  base
+    .createObjectStore('maestros', { keyPath: ['entidad', 'clave'] })
+    .createIndex('entidad', 'entidad');
+  base.createObjectStore('series', { keyPath: ['tipo', 'serie'] });
+  base.createObjectStore('turnos', { keyPath: 'id' }).createIndex('estado', 'estado');
+  base.createObjectStore('movimientos', { keyPath: 'id' }).createIndex('turno', 'turnoId');
+  const cuentas = base.createObjectStore('cuentas', { keyPath: 'id' });
+  cuentas.createIndex('estado', 'estado');
+  cuentas.createIndex('turno', 'turnoId');
+  const comprobantes = base.createObjectStore('comprobantes', { keyPath: 'id' });
+  comprobantes.createIndex('numero', ['tipo', 'serie', 'correlativo'], { unique: true });
+  comprobantes.createIndex('cuenta', 'cuentaId');
+  base.createObjectStore('autorizaciones', { keyPath: 'id' });
+  base
+    .createObjectStore('cola', { keyPath: 'secuencia' })
+    .createIndex('uuid', 'operacionUuid', { unique: true });
+  base.createObjectStore('rechazos', { keyPath: 'operacionUuid' });
+  base.createObjectStore('intentos', { keyPath: 'usuarioId' });
+}
+
+async function completarCuentas(
+  almacen: IDBPObjectStore<Esquema, StoreNames<Esquema>[], 'cuentas', 'versionchange'>,
+): Promise<void> {
+  for (const cuenta of await almacen.getAll()) {
+    await almacen.put({
+      ...CAMPOS_NUEVOS,
+      ...cuenta,
+      lineas: cuenta.lineas.map((linea) => ({ ...CAMPOS_DE_LINEA, ...linea })),
+    });
+  }
+}
 
 export function abrirBase(nombre = 'cartacloud-pos'): Promise<Base> {
   return openDB<Esquema>(nombre, VERSION, {
-    upgrade(base) {
-      base.createObjectStore('ajustes');
-      base
-        .createObjectStore('maestros', { keyPath: ['entidad', 'clave'] })
-        .createIndex('entidad', 'entidad');
-      base.createObjectStore('series', { keyPath: ['tipo', 'serie'] });
-      base.createObjectStore('turnos', { keyPath: 'id' }).createIndex('estado', 'estado');
-      base.createObjectStore('movimientos', { keyPath: 'id' }).createIndex('turno', 'turnoId');
-      const cuentas = base.createObjectStore('cuentas', { keyPath: 'id' });
-      cuentas.createIndex('estado', 'estado');
-      cuentas.createIndex('turno', 'turnoId');
-      const comprobantes = base.createObjectStore('comprobantes', { keyPath: 'id' });
-      comprobantes.createIndex('numero', ['tipo', 'serie', 'correlativo'], { unique: true });
-      comprobantes.createIndex('cuenta', 'cuentaId');
-      base.createObjectStore('autorizaciones', { keyPath: 'id' });
-      base
-        .createObjectStore('cola', { keyPath: 'secuencia' })
-        .createIndex('uuid', 'operacionUuid', { unique: true });
-      base.createObjectStore('rechazos', { keyPath: 'operacionUuid' });
-      base.createObjectStore('intentos', { keyPath: 'usuarioId' });
+    upgrade(base, anterior, _nueva, cambio) {
+      if (anterior < 1) crearAlmacenes(base);
+      else if (anterior < VERSION) {
+        void completarCuentas(cambio.objectStore('cuentas'));
+        void cambio.objectStore('ajustes').delete('marca');
+      }
     },
   });
 }

@@ -3,20 +3,13 @@ import { Boton } from '@panel/componentes/Boton';
 import { Detalle } from '@panel/componentes/Detalle';
 import { SegunConsulta, Vacio } from '@panel/componentes/Estados';
 import { Tarjeta } from '@panel/componentes/Tarjeta';
-import { FormularioCorto } from '@panel/formulario/FormularioCorto';
 import { fechaCorta } from '@panel/util/formato';
 import { MessageCircle, MessageSquareText, PhoneCall } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
+import { DarSeguimiento } from './DarSeguimiento';
 import { Etapa } from './Etapa';
-import {
-  camposDeSeguimiento,
-  MOTIVOS,
-  nombreDeEtapa,
-  nombreDeLocales,
-  paraWhatsapp,
-  type Ficha,
-} from './interesado';
+import { MOTIVOS, nombreDeEtapa, nombreDeLocales, paraWhatsapp, type Ficha } from './interesado';
 
 const SIN_DATO = 'No lo dijo';
 
@@ -38,7 +31,7 @@ function Contenido({ ficha, recargar }: { ficha: Ficha; recargar: () => void }) 
             </a>
             <a
               className="boton boton-secundario"
-              href={paraWhatsapp(ficha.telefono)}
+              href={paraWhatsapp(ficha)}
               target="_blank"
               rel="noreferrer"
             >
@@ -67,8 +60,11 @@ function Contenido({ ficha, recargar }: { ficha: Ficha; recargar: () => void }) 
           { nombre: 'Correo', valor: ficha.correo ?? SIN_DATO },
           { nombre: 'Local', valor: ficha.local_nombre ?? SIN_DATO },
           { nombre: 'Tamaño', valor: nombreDeLocales(ficha.locales) ?? SIN_DATO },
+          { nombre: 'Tipo de negocio', valor: ficha.tipo_negocio ?? SIN_DATO },
+          { nombre: 'Usa hoy', valor: ficha.sistema_actual ?? SIN_DATO },
           { nombre: 'Plan que le interesa', valor: ficha.plan_interes ?? SIN_DATO },
           { nombre: 'Llegó', valor: fechaCorta(ficha.creado_en) },
+          { nombre: 'Origen', valor: ficha.origen },
           { nombre: 'Página', valor: ficha.pagina_origen ?? SIN_DATO },
           {
             nombre: 'Acepta novedades',
@@ -96,17 +92,8 @@ function Contenido({ ficha, recargar }: { ficha: Ficha; recargar: () => void }) 
         )}
       </Tarjeta>
       {abierto && (
-        <FormularioCorto
-          titulo="Dar seguimiento"
-          campos={camposDeSeguimiento}
-          inicial={{
-            estado: ficha.estado,
-            motivo_perdida: ficha.motivo_perdida,
-            proximo_contacto: ficha.proximo_contacto,
-          }}
-          metodo="modificar"
-          ruta={`/v1/prospectos/${String(ficha.id)}`}
-          hecho="Seguimiento guardado"
+        <DarSeguimiento
+          a={ficha}
           alCerrar={cerrar}
           alTerminar={() => {
             cerrar();

@@ -63,11 +63,12 @@ final class ConsultaDeTurnos
             ->join('local', fn ($union) => $union->on('local.tenant_id', 'caja.tenant_id')->on('local.id', 'caja.local_id'))
             ->leftJoin('turno_caja', fn ($union) => $union->on('turno_caja.tenant_id', 'caja.tenant_id')->on('turno_caja.caja_id', 'caja.id')->where('turno_caja.estado', 'abierto'))
             ->leftJoin('usuario', fn ($union) => $union->on('usuario.tenant_id', 'turno_caja.tenant_id')->on('usuario.id', 'turno_caja.abierto_por'))
-            ->leftJoinLateral($this->tabla('dispositivo')->select(['nombre', 'ultimo_contacto'])->whereColumn('dispositivo.caja_id', 'caja.id')
+            ->leftJoinLateral($this->tabla('dispositivo')->select(['nombre', 'ultimo_contacto', 'cola_pendiente', 'cola_informada_en'])->whereColumn('dispositivo.caja_id', 'caja.id')
                 ->whereNull('revocado_en')->orderByDesc('registrado_en')->limit(1), 'equipo')
             ->orderBy('local.nombre')->orderBy('caja.nombre')->orderBy('caja.id')
             ->get(['caja.id', 'caja.nombre', 'caja.local_id', 'local.nombre as local', 'turno_caja.id as turno_id', 'turno_caja.abierto_en',
-                'usuario.nombre as abrio', 'equipo.nombre as equipo', 'equipo.ultimo_contacto'])
+                'usuario.nombre as abrio', 'equipo.nombre as equipo', 'equipo.ultimo_contacto',
+                'equipo.cola_pendiente as sin_subir', 'equipo.cola_informada_en as sin_subir_en'])
             ->map(fn (object $fila): array => (array) $fila)->all());
     }
 

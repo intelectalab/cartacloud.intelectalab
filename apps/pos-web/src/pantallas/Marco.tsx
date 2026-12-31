@@ -2,9 +2,7 @@ import { Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Boton } from '../componentes/Boton';
 import { Plato } from '../componentes/Plato';
-import { useTema } from '../estado/aplicacion';
-import logoClaro from '../imagenes/logo-claro.png';
-import logoOscuro from '../imagenes/logo-oscuro.png';
+import { useMarca, useTema } from '../estado/aplicacion';
 
 export function Marco({
   titulo,
@@ -16,6 +14,8 @@ export function Marco({
   children: ReactNode;
 }) {
   const [tema, cambiarTema] = useTema();
+  const marca = useMarca();
+  const logo = tema === 'claro' ? marca.logoClaro : marca.logoOscuro;
   return (
     <div className="marco">
       <div className="marco-escena" aria-hidden>
@@ -31,7 +31,7 @@ export function Marco({
           />
         </div>
         <div className="marco-caja">
-          <img src={tema === 'claro' ? logoClaro : logoOscuro} alt="CartaCloud" />
+          <img src={logo} alt={marca.nombre} />
           <div>
             <h1>{titulo}</h1>
             {detalle !== undefined && <p className="tenue">{detalle}</p>}

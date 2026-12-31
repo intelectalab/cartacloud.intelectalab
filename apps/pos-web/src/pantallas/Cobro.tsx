@@ -1,4 +1,4 @@
-import { HandCoins, ShoppingBag, UsersRound, X } from 'lucide-react';
+import { Gift, HandCoins, ShoppingBag, UsersRound, X } from 'lucide-react';
 import { useState } from 'react';
 import { Boton } from '../componentes/Boton';
 import { Campo } from '../componentes/Campo';
@@ -25,13 +25,13 @@ import { useAhora, useFoto, useHacer, usePersona, useTienda } from '../estado/co
 import { cobrar, type CobroHecho, type ParteDelCobro } from '../operaciones/cobro';
 import { aCentimos, soles } from '../util/dinero';
 import { FORMAS } from './formas';
+import { PagarConTarjeta } from './PagarConTarjeta';
 
 const BILLETES = [1000, 2000, 5000, 10_000, 20_000];
 const COMPROBANTES = [
   { valor: '03', nombre: 'Boleta' },
   { valor: '01', nombre: 'Factura' },
 ] as const;
-const SIN_REGALO = 'Las tarjetas de regalo todavía no están disponibles en este equipo.';
 
 interface ParteEnCurso {
   tipo: TipoDeComprobante;
@@ -75,6 +75,7 @@ export function Cobro({
   const [actual, setActual] = useState(0);
   const [texto, setTexto] = useState('');
   const [enPropina, setEnPropina] = useState(false);
+  const [conTarjeta, setConTarjeta] = useState(false);
 
   const valorizada = valorizarCuenta(foto, cuenta, bolsas, ahora, parametros);
   const parte = partes[actual];
@@ -83,6 +84,35 @@ export function Cobro({
       <Hoja titulo={`Cobrar ${titulo.toLowerCase()}`} alCerrar={alCerrar}>
         <Vacio icono={HandCoins} titulo="Falta el impuesto de hoy">
           Conecta este equipo a internet para descargarlo. La cuenta sigue guardada.
+        </Vacio>
+      </Hoja>
+    );
+  }
+  if (cuenta.lineas.every(({ cortesia }) => cortesia !== null)) {
+    return (
+      <Hoja
+        titulo={`Cerrar ${titulo.toLowerCase()}`}
+        alCerrar={alCerrar}
+        pie={
+          <Boton
+            variante="principal"
+            grande
+            ancho
+            motivo={ocupado ? 'Guardando' : null}
+            onClick={() => {
+              void hacer((puesto) =>
+                cobrar(puesto, persona.id, { cuentaId: cuenta.id, bolsas: 0, partes: [] }),
+              ).then((hecho) => {
+                if (hecho) alCobrar(hecho);
+              });
+            }}
+          >
+            Cerrar sin cobro
+          </Boton>
+        }
+      >
+        <Vacio icono={Gift} titulo="Todo es cortesía">
+          No se cobra ni se emite comprobante. Queda en el historial con su motivo.
         </Vacio>
       </Hoja>
     );
@@ -147,6 +177,33 @@ export function Cobro({
     });
   };
 
+  if (conTarjeta) {
+    return (
+      <PagarConTarjeta
+        faltaCent={escrito ? Math.min(escrito, falta) : falta}
+        usadoCent={(codigo) =>
+          partes
+            .flatMap(({ pago }) => pago.pagos)
+            .filter(({ tarjeta }) => tarjeta?.codigo === codigo)
+            .reduce((suma, { montoCent }) => suma + montoCent, 0)
+        }
+        alPagar={({ codigo, sinRed }, montoCent) => {
+          cambiar({
+            pago: sumarPago(parte.pago, importeCent, 'tarjeta_regalo', montoCent, {
+              codigo,
+              sinRed,
+            }),
+          });
+          setTexto('');
+          setConTarjeta(false);
+        }}
+        alCerrar={() => {
+          setConTarjeta(false);
+        }}
+      />
+    );
+  }
+
   return (
     <Hoja titulo={`Cobrar ${titulo.toLowerCase()}`} ancha alCerrar={alCerrar}>
       <div className="cobro">
@@ -179,7 +236,7 @@ export function Cobro({
             {parte.pago.pagos.map((pago) => {
               const { nombre, icono: Icono } = FORMAS[pago.forma];
               return (
-                <li key={`${pago.forma}-${String(pago.esPropina)}`}>
+                <li key={`${pago.forma}-${String(pago.esPropina)}-${pago.tarjeta?.codigo ?? ''}`}>
                   <Icono size={18} aria-hidden />
                   <span>{pago.esPropina ? `Propina, ${nombre.toLowerCase()}` : nombre}</span>
                   <em>{soles(pago.montoCent)}</em>
@@ -304,7 +361,20 @@ export function Cobro({
                 {FORMAS[forma].nombre}
               </Boton>
             ))}
-            <Boton icono={FORMAS.tarjeta_regalo.icono} grande motivo={SIN_REGALO}>
+            <Boton
+              icono={FORMAS.tarjeta_regalo.icono}
+              grande
+              motivo={
+                enPropina
+                  ? 'La propina no se paga con tarjeta de regalo'
+                  : falta === 0
+                    ? 'La cuenta ya está pagada'
+                    : null
+              }
+              onClick={() => {
+                setConTarjeta(true);
+              }}
+            >
               Regalo
             </Boton>
           </div>

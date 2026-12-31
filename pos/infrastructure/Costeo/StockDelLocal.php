@@ -5,10 +5,13 @@ namespace Pos\Infrastructure\Costeo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Pos\Domain\Costeo\Costo;
+use Pos\Domain\Costeo\ModoDeDescarga;
 
 final class StockDelLocal
 {
     private const string CANTIDAD = 'coalesce(insumo_stock.cantidad_mil, 0)';
+
+    private const int EJEMPLOS = 3;
 
     private const string COSTO = 'coalesce(insumo_stock.costo_promedio_mc, 0)';
 
@@ -30,7 +33,32 @@ final class StockDelLocal
         return $insumos->whereRaw(self::CANTIDAD.' < greatest(coalesce(insumo.stock_minimo_mil, 0), 0)');
     }
 
-    /** @return array{insumos: int, por_comprar: int, en_negativo: int, valor_cent: int} */
+    /**
+     * @param  Builder<Insumo>  $insumos
+     * @return Builder<Insumo>
+     */
+    public function enEstado(Builder $insumos, EstadoDeStock $estado): Builder
+    {
+        return match ($estado) {
+            EstadoDeStock::Negativo => $insumos->whereRaw(self::CANTIDAD.' < 0'),
+            EstadoDeStock::BajoMinimo => $insumos->whereRaw(self::CANTIDAD.' >= 0 and '.self::CANTIDAD.' < coalesce(insumo.stock_minimo_mil, 0)'),
+            EstadoDeStock::Normal => $insumos->whereRaw(self::CANTIDAD.' >= greatest(coalesce(insumo.stock_minimo_mil, 0), 0)'),
+        };
+    }
+
+    /** @return list<array{modo: string, insumos: int, ejemplos: list<string>}> */
+    private function porModo(): array
+    {
+        $grupos = Insumo::query()->where('activo', true)->orderBy('nombre')->orderBy('id')->get(['nombre', 'modo_descarga'])->groupBy('modo_descarga');
+
+        return array_map(fn (ModoDeDescarga $modo): array => [
+            'modo' => $modo->value,
+            'insumos' => $grupos->get($modo->value)?->count() ?? 0,
+            'ejemplos' => array_values($grupos->get($modo->value)?->take(self::EJEMPLOS)->pluck('nombre')->all() ?? []),
+        ], ModoDeDescarga::cases());
+    }
+
+    /** @return array{insumos: int, por_comprar: int, en_negativo: int, valor_cent: int, por_modo: list<array{modo: string, insumos: int, ejemplos: list<string>}>} */
     public function resumen(int $localId): array
     {
         $insumos = $this->insumos($localId);
@@ -41,6 +69,7 @@ final class StockDelLocal
             'en_negativo' => $insumos->clone()->whereRaw(self::CANTIDAD.' < 0')->count(),
             'valor_cent' => Costo::enCentimos((int) $insumos->clone()
                 ->sum(DB::raw('round('.self::CANTIDAD.'::numeric * '.self::COSTO.' / 1000)'))),
+            'por_modo' => $this->porModo(),
         ];
     }
 

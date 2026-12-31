@@ -17,6 +17,8 @@ final readonly class TotalesDeVenta
 
     public int $recargoCent;
 
+    public int $propinaCent;
+
     public int $costoMc;
 
     public int $ventaSinCostoCent;
@@ -35,6 +37,7 @@ final readonly class TotalesDeVenta
         $this->cuentas = $vendido->cuentas - $devuelto->cuentas;
         $this->unidadesMil = EnteroExacto::sumar($vendido->unidadesMil, -$devuelto->unidadesMil);
         $this->recargoCent = EnteroExacto::sumar($vendido->recargoCent, -$devuelto->recargoCent);
+        $this->propinaCent = EnteroExacto::sumar($vendido->propinaCent, -$devuelto->propinaCent);
         $this->costoMc = EnteroExacto::sumar($vendido->costoMc, -$devuelto->costoMc);
         $this->ventaSinCostoCent = EnteroExacto::sumar($vendido->ventaSinCostoCent, -$devuelto->ventaSinCostoCent);
         $this->ticketCent = Proporcion::promedio($this->ventaNetaCent, $this->cuentas);

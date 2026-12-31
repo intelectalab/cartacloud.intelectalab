@@ -233,8 +233,96 @@ describe('las pantallas del punto de venta', () => {
     await tocar('Entrar');
     await tocar(/^Mesa 1, Libre/);
     await tocar(/^Chicha morada/);
-    await boton('A cocina');
+    await boton('Descuento');
     expect(screen.queryByRole('button', { name: 'Cobrar' })).toBeNull();
+  });
+
+  it('marca un plato como agotado y desde ese momento no se vende', async () => {
+    mostrar();
+    await registrarYEntrar();
+    await cortarLaRed();
+    await abrirElTurno();
+    await tocar('Más opciones');
+    await tocar('Platos agotados');
+    fireEvent.click(await screen.findByRole('switch', { name: 'Chicha morada' }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole('switch', { name: 'Chicha morada' }).getAttribute('aria-checked'),
+      ).toBe('false');
+    });
+    await tocar('Cerrar');
+    await tocar(/^Mesa 1, Libre/);
+    await tocar(/^Chicha morada/);
+    await screen.findByText('Chicha morada está agotado');
+    expect(await enCola('agotado.cambiar')).toHaveLength(1);
+  });
+
+  it('anula una venta cobrada con motivo y el PIN de quien puede', async () => {
+    mostrar();
+    await registrarYEntrar();
+    await cortarLaRed();
+    await abrirElTurno();
+    await tocar(/^Mesa 1, Libre/);
+    await tocar(/^Chicha morada/);
+    await tocar('Cobrar');
+    await tocar('S/ 10');
+    await tocar('Terminar cobro');
+    await tocar('Siguiente venta');
+    await tocar('Más opciones');
+    await tocar('Ventas cobradas');
+    await tocar(/B001-00000001/);
+    await tocar('Anular venta');
+    await tocar(/^Anular S/);
+    await screen.findByText('Escribe el motivo');
+    await escribir('Motivo', 'Se cobró a otra mesa');
+    await tocar(/^Anular S/);
+    await tocar(/Luis Paredes/);
+    await teclear(PIN);
+    await tocar('Autorizar');
+    await screen.findByText('Anulada');
+    expect(await enCola('venta.anular')).toHaveLength(1);
+  });
+
+  it('una cortesía sobre el tope pide autorización y la cuenta se cierra sin cobro', async () => {
+    mostrar();
+    await registrarYEntrar();
+    await cortarLaRed();
+    await abrirElTurno();
+    await tocar(/^Mesa 1, Libre/);
+    await tocar(/^Lomo saltado/);
+    await tocar(/Con huevo/);
+    await tocar(/^Agregar S/);
+    fireEvent.click(await screen.findByText('Con huevo', { selector: '.lineas small' }));
+    await tocar('Cortesía');
+    await escribir('Motivo', 'Demora en la cocina');
+    await tocar('Invitar');
+    await screen.findByText('La cortesía pasa tu tope');
+    await tocar(/Luis Paredes/);
+    await teclear(PIN);
+    await tocar('Autorizar');
+    await screen.findByText('Cortesía: Demora en la cocina');
+    await tocar('Cobrar');
+    await tocar('Cerrar sin cobro');
+    await screen.findByText('Cuenta cerrada');
+    expect(await enCola('venta.registrar')).toHaveLength(1);
+    expect(await enCola('comprobante.emitir')).toHaveLength(0);
+  });
+
+  it('marca la entrada con PIN sin abrir la caja', async () => {
+    mostrar();
+    await escribir('Código', 'ABCD-1234');
+    await escribir('Nombre del equipo', 'PC de la entrada');
+    await tocar('Registrar');
+    await boton('Marcar entrada o salida');
+    await cortarLaRed();
+    await tocar('Marcar entrada o salida');
+    const hoja = await screen.findByRole('dialog');
+    fireEvent.click(within(hoja).getByRole('button', { name: /Ana Torres/ }));
+    await tocar('Marcar entrada');
+    await teclear(PIN);
+    await tocar('Marcar entrada');
+    await screen.findByText(/^Entrada a las/);
+    expect(await enCola('marcacion.registrar')).toHaveLength(1);
   });
 
   it('un código vencido se explica y no registra nada', async () => {

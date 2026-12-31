@@ -9,6 +9,7 @@ import {
   Utensils,
 } from 'lucide-react';
 import { useConsulta, type Consulta } from '../api/contexto';
+import { Descargar } from '../componentes/Descargar';
 import { SegunConsulta, Vacio } from '../componentes/Estados';
 import { Pestanas } from '../componentes/Pestanas';
 import { TablaCompleta } from '../componentes/tabla/conexiones';
@@ -16,21 +17,84 @@ import { Cifras } from '../componentes/Tarjeta';
 import { useFiltros } from '../estructura/filtros';
 import { Anillo } from '../graficos/Anillo';
 import { Cambio } from '../graficos/Cambio';
-import { Contador } from '../graficos/Contador';
 import { Serie } from '../graficos/Serie';
 import { VentaPorHora } from '../graficos/VentaPorHora';
 import { fechaCorta, numero, porcentaje, soles } from '../util/formato';
 import { contar } from './contar';
+import { comparadoCon, VentaConCambio } from './VentaConCambio';
 import {
-  cambioEnPuntosBasicos,
   enCuentas,
   type PlatoVendido,
   type ReporteDeVentas,
+  type VentaDelDia,
   type VentaPorPersona,
 } from './reportes';
 
 const SIN_VENTAS = 'Todavía no hay ventas en este periodo';
 const COMPLETA = 'Esta fila ya muestra todo su detalle';
+
+function CadaDia({
+  consulta,
+  dias,
+}: {
+  consulta: Consulta<ReporteDeVentas>;
+  dias: readonly VentaDelDia[];
+}) {
+  return (
+    <TablaCompleta<VentaDelDia>
+      nombre="ventas por día"
+      consulta={consulta}
+      filasDe={dias}
+      icono={CalendarDays}
+      vacia={SIN_VENTAS}
+      claveDe={({ dia }) => dia}
+      sinDetalle={COMPLETA}
+      filtros={[
+        {
+          id: 'dias',
+          nombre: 'Frente al promedio',
+          opciones: [
+            { valor: 'sobre', nombre: 'Sobre el promedio' },
+            { valor: 'bajo', nombre: 'Bajo el promedio' },
+          ],
+          cumple: ({ frente_al_promedio_bp: cambio }, valor) =>
+            cambio !== null && (valor === 'sobre' ? cambio > 0 : cambio < 0),
+        },
+      ]}
+      columnas={[
+        { id: 'dia', titulo: 'Día', valor: ({ dia }) => dia, celda: ({ dia }) => fechaCorta(dia) },
+        {
+          id: 'venta',
+          titulo: 'Venta neta',
+          numerica: true,
+          valor: ({ venta_neta_cent }) => venta_neta_cent,
+          celda: ({ venta_neta_cent }) => soles(venta_neta_cent),
+        },
+        { id: 'cuentas', titulo: 'Cuentas', numerica: true, valor: ({ cuentas }) => cuentas },
+        {
+          id: 'ticket',
+          titulo: 'Ticket promedio',
+          numerica: true,
+          valor: ({ ticket_promedio_cent }) => ticket_promedio_cent,
+          celda: ({ ticket_promedio_cent }) =>
+            ticket_promedio_cent === null ? '–' : soles(ticket_promedio_cent),
+        },
+        {
+          id: 'promedio',
+          titulo: 'Frente al promedio',
+          numerica: true,
+          valor: ({ frente_al_promedio_bp }) => frente_al_promedio_bp,
+          celda: ({ frente_al_promedio_bp }) =>
+            frente_al_promedio_bp === null ? (
+              '–'
+            ) : (
+              <Cambio puntosBasicos={frente_al_promedio_bp} frente="frente al promedio" />
+            ),
+        },
+      ]}
+    />
+  );
+}
 
 function DiasYHoras({ consulta }: { consulta: Consulta<ReporteDeVentas> }) {
   return (
@@ -39,7 +103,7 @@ function DiasYHoras({ consulta }: { consulta: Consulta<ReporteDeVentas> }) {
       icono={CalendarDays}
       espera="Tu venta de cada día aparecerá aquí"
     >
-      {({ por_dia, por_hora }) =>
+      {({ por_dia, por_hora, promedio_por_dia_cent }) =>
         por_dia.length === 0 ? (
           <Vacio icono={CalendarDays} titulo={SIN_VENTAS} />
         ) : (
@@ -64,6 +128,16 @@ function DiasYHoras({ consulta }: { consulta: Consulta<ReporteDeVentas> }) {
               <h3>Por hora</h3>
               <VentaPorHora horas={por_hora} />
             </section>
+            {por_dia.length > 1 && (
+              <section>
+                <h3>
+                  {promedio_por_dia_cent === null
+                    ? 'Cada día'
+                    : `Cada día frente a tu promedio de ${soles(promedio_por_dia_cent)}`}
+                </h3>
+                <CadaDia consulta={consulta} dias={por_dia} />
+              </section>
+            )}
           </div>
         )
       }
@@ -158,28 +232,17 @@ export function Ventas() {
   const { local, desde, hasta } = useFiltros();
   const consulta = useConsulta<ReporteDeVentas>('ventas', { local_id: local, desde, hasta });
   const datos = consulta.tipo === 'lista' ? consulta.datos : null;
-  const anterior = datos?.anterior ?? null;
-  const cambio =
-    datos && anterior && cambioEnPuntosBasicos(anterior.venta_neta_cent, datos.venta_neta_cent);
   return (
     <>
       <Cifras
         cifras={[
           {
             nombre: 'Venta del periodo',
-            explica:
-              anterior === null
-                ? 'Venta neta entre las fechas elegidas. No hay ventas en el periodo anterior para comparar.'
-                : `Venta neta entre las fechas elegidas. Del ${fechaCorta(anterior.desde)} al ${fechaCorta(anterior.hasta)} fue ${soles(anterior.venta_neta_cent)}.`,
+            explica: `Venta neta entre las fechas elegidas. ${comparadoCon(datos?.anterior ?? null)}`,
             destino: '/ventas?ver=dias',
             icono: HandCoins,
             valor: datos && (
-              <span className="cifra-con-cambio">
-                <Contador valor={datos.venta_neta_cent} formato={soles} />
-                {cambio !== null && (
-                  <Cambio puntosBasicos={cambio} frente="frente al periodo anterior" />
-                )}
-              </span>
+              <VentaConCambio venta={datos.venta_neta_cent} anterior={datos.anterior} />
             ),
           },
           {
@@ -207,6 +270,7 @@ export function Ventas() {
       />
       <Pestanas
         nombre="Detalle de ventas"
+        accion={<Descargar reporte="ventas" parametros={{ local_id: local, desde, hasta }} />}
         pestanas={[
           { id: 'dias', nombre: 'Días y horas', contenido: <DiasYHoras consulta={consulta} /> },
           { id: 'platos', nombre: 'Platos', contenido: <PorPlato consulta={consulta} /> },

@@ -4,6 +4,7 @@ import { Pestanas } from '../componentes/Pestanas';
 import { Cifras } from '../componentes/Tarjeta';
 import { TablaPorCursor } from '../componentes/tabla/conexiones';
 import { ESTADOS_DE_TARJETA, type TarjetaDeRegalo } from '../clientes/tipos';
+import { Puntos } from '../clientes/Puntos';
 import { useSesion } from '../estructura/sesion';
 import { Contador } from '../graficos/Contador';
 import { ListaDeRecurso } from '../recursos/ListaDeRecurso';
@@ -85,6 +86,7 @@ export function Clientes() {
             contenido: <ListaDeRecurso recurso="clientes" icono={Contact} />,
           },
           { id: 'tarjetas', nombre: 'Tarjetas de regalo', contenido: <Tarjetas /> },
+          { id: 'puntos', nombre: 'Puntos', contenido: <Puntos /> },
         ]}
       />
     </>

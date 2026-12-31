@@ -8,7 +8,10 @@ import { useSesion } from '../estructura/sesion';
 import { clases } from '../util/clases';
 import { HORAS_DEL_DIA } from '../util/fechas';
 import type { DefinicionDeCampo } from './campos';
+import { EditorDeComponentes } from './EditorDeComponentes';
+import { EditorDeEfectos } from './EditorDeEfectos';
 import { EditorDeOpciones } from './EditorDeOpciones';
+import { ElegirDeLaLista, ElegirVarios } from './ElegirVarios';
 import { SelectorDeColor } from './SelectorDeColor';
 import { SelectorDeImagen } from './SelectorDeImagen';
 
@@ -152,6 +155,30 @@ export function Campo({
         );
       case 'opciones':
         return <EditorDeOpciones id={id} valor={texto} alCambiar={alCambiar} />;
+      case 'componentes':
+        return <EditorDeComponentes id={id} valor={texto} alCambiar={alCambiar} />;
+      case 'efectos':
+        return <EditorDeEfectos valor={texto} alCambiar={alCambiar} />;
+      case 'varios':
+        return (
+          <ElegirVarios
+            id={id}
+            nombre={campo.etiqueta}
+            valor={texto}
+            opciones={campo.opciones}
+            alCambiar={alCambiar}
+          />
+        );
+      case 'de_la_lista':
+        return (
+          <ElegirDeLaLista
+            id={id}
+            nombre={campo.etiqueta}
+            valor={texto}
+            recurso={campo.recurso}
+            alCambiar={alCambiar}
+          />
+        );
       case 'relacion':
         return relacion;
       default: {

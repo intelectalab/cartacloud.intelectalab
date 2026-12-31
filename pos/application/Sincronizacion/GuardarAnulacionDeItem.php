@@ -7,19 +7,14 @@ use Core\Auth\Tenancy\Tenancy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Pos\Domain\Costeo\CosteoDeMerma;
-use Pos\Domain\Costeo\TipoDeMovimientoDeStock;
 use Pos\Domain\Permisos\Capacidad;
 use Pos\Domain\Sincronizacion\MotivoDeRechazo;
-use Pos\Infrastructure\Costeo\MermaRegistrada;
-use Pos\Infrastructure\Costeo\Origen;
-use Pos\Infrastructure\Sincronizacion\DescargaDeInsumos;
 use Pos\Infrastructure\Sincronizacion\LineaRecibida;
 use Pos\Infrastructure\Sincronizacion\VentaRecibida;
 
 final readonly class GuardarAnulacionDeItem implements Manejador
 {
-    public function __construct(private TurnosDelEquipo $turnos, private DescargaDeInsumos $insumos) {}
+    public function __construct(private TurnosDelEquipo $turnos, private MermaDeServicio $merma) {}
 
     public function guardar(OperacionDelEquipo $operacion): array
     {
@@ -48,7 +43,7 @@ final readonly class GuardarAnulacionDeItem implements Manejador
             'genera_merma' => $preparado, 'ocurrido_en' => $datos['ocurrido_en'],
         ]);
         if ($preparado) {
-            $this->guardarMerma($operacion, $venta, $linea, $datos);
+            $this->merma->guardar($operacion, $venta, $linea, $datos, (string) Str::uuid());
         }
         if ($datos['despues_de_enviar']) {
             $this->turnos->revisarPermiso($operacion, Capacidad::ItemAnularEnviado, 'item_anulacion', $datos['anulacion_id'], $datos['autorizacion_id']);
@@ -58,23 +53,5 @@ final readonly class GuardarAnulacionDeItem implements Manejador
         ], $localId);
 
         return ['anulacion_id' => $datos['anulacion_id']];
-    }
-
-    /** @param  array<string, mixed>  $datos */
-    private function guardarMerma(OperacionDelEquipo $operacion, VentaRecibida $venta, LineaRecibida $linea, array $datos): void
-    {
-        $recetas = $this->insumos->recetasDe($venta->local_id, $linea->producto_id === null ? [] : [$linea->producto_id], $datos['ocurrido_en']);
-        $mermaId = (string) Str::uuid();
-        MermaRegistrada::query()->create([
-            'id' => $mermaId, 'local_id' => $venta->local_id, 'clase' => 'servicio', 'producto_id' => $linea->producto_id,
-            'cantidad_mil' => $datos['cantidad_mil'],
-            'costo_cent' => CosteoDeMerma::deServicio($datos['cantidad_mil'], $recetas->costoUnitMc($linea->producto_id), $datos['anulacion_id']),
-            'causa' => $datos['causa'], 'causa_texto' => $datos['causa_texto'] ?? null, 'item_anulacion_id' => $datos['anulacion_id'],
-            'registrado_por' => $operacion->personaId(), 'ocurrido_en' => $datos['ocurrido_en'],
-        ]);
-        $this->insumos->descontar(
-            $venta->local_id, $recetas, [['producto_id' => $linea->producto_id, 'cantidad_mil' => $datos['cantidad_mil']]],
-            TipoDeMovimientoDeStock::Merma, new Origen('merma', $mermaId), $venta->dia_operativo,
-        );
     }
 }

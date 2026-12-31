@@ -1,6 +1,7 @@
 import { Plus, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import type { Parametros } from '../api/cliente';
 import { Boton } from '../componentes/Boton';
 import { TablaPorCursor } from '../componentes/tabla/conexiones';
 import type { Columna, Filtro } from '../componentes/tabla/Tabla';
@@ -19,6 +20,8 @@ import {
   type NombreDeRecurso,
 } from './recursos';
 
+const EXPORTABLES: ReadonlySet<NombreDeRecurso> = new Set(['insumos', 'proveedores']);
+
 type Abierto = { tipo: 'crear' } | { tipo: 'editar' | 'archivar'; fila: Fila };
 
 export function ListaDeRecurso({
@@ -26,11 +29,13 @@ export function ListaDeRecurso({
   icono,
   filtros = [],
   otrasColumnas = [],
+  parametros = {},
 }: {
   recurso: NombreDeRecurso;
   icono: LucideIcon;
   filtros?: readonly Filtro[];
   otrasColumnas?: readonly Columna<Fila>[];
+  parametros?: Parametros;
 }) {
   const recurso = RECURSOS[nombre];
   const { local } = useFiltros();
@@ -64,7 +69,8 @@ export function ListaDeRecurso({
       <TablaPorCursor<Fila>
         nombre={recurso.plural}
         ruta={recurso.ruta}
-        parametros={recurso.porLocal ? { local_id: local } : {}}
+        {...(EXPORTABLES.has(nombre) ? { exportar: nombre } : {})}
+        parametros={recurso.porLocal ? { ...parametros, local_id: local } : parametros}
         version={version}
         icono={icono}
         vacia={`Tus ${recurso.plural} aparecerán aquí`}

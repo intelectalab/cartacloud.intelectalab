@@ -66,6 +66,7 @@ function PorPersona({ local }: { local: string }) {
       <TablaCompleta<Persona>
         nombre="anulaciones por persona"
         consulta={consulta}
+        exportar={{ reporte: 'anulaciones', parametros: { local_id: local, desde, hasta } }}
         filasDe={reporte?.personas ?? []}
         icono={Users}
         vacia="Todavía no hay pedidos en este periodo"

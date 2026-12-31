@@ -1,3 +1,4 @@
+import type { ReglaDePromocion, TipoDePromocion } from '@cartacloud/dominio-ts';
 export type ModoDeEquipo = 'caja' | 'mozo' | 'cocina' | 'mostrador' | 'kiosco';
 export type Canal = 'salon' | 'mostrador' | 'para_llevar';
 export type FormaDePago =
@@ -25,6 +26,7 @@ export interface Local {
 export interface Caja {
   id: number;
   nombre: string;
+  orden: number;
 }
 export interface Ambiente {
   id: number;
@@ -79,6 +81,7 @@ export interface ComponenteDeCombo {
   comboId: number;
   productoId: number;
   cantidadMil: number;
+  orden: number;
 }
 export interface ListaDePrecio {
   id: number;
@@ -92,9 +95,66 @@ export interface Precio {
   precioCent: number;
   vigenteDesde: string;
 }
+export interface SustitutoDeCombo {
+  componenteId: number;
+  productoId: number;
+  recargoCent: number;
+}
 export interface Agotado {
   id: number;
   productoId: number;
+}
+export interface AreaDePreparacion {
+  id: number;
+  nombre: string;
+  umbralAlertaSeg: number;
+  umbralCriticoSeg: number;
+  usaPantalla: boolean;
+}
+export interface Impresora {
+  id: number;
+  nombre: string;
+  ip: string;
+  puerto: number;
+  anchoMm: 58 | 80;
+  areaPreparacionId: number | null;
+  uso: 'comanda' | 'comprobante' | 'ambos';
+  abreCajon: boolean;
+}
+export interface SeccionPersonalizada {
+  seccion: string;
+  valores: Record<string, unknown>;
+}
+export type TipoDeMarca = 'entrada' | 'salida';
+export interface UltimaMarca {
+  id: number;
+  tipo: TipoDeMarca;
+  ocurridoEn: string;
+}
+export interface Promocion {
+  id: number;
+  nombre: string;
+  tipo: TipoDePromocion;
+  regla: ReglaDePromocion;
+  requiereCupon: boolean;
+  usosPorCliente: number | null;
+  desde: string;
+  hasta: string | null;
+  disponibles: number | null;
+}
+export interface Cupon {
+  id: number;
+  promocionId: number;
+  codigo: string;
+  disponibles: number | null;
+}
+export interface NodoDelLocal {
+  id: string;
+  ip: string | null;
+}
+export interface PedidoDelDia {
+  diaOperativo: string;
+  numero: number;
 }
 export interface TasaDeImpuesto {
   regimen: string;
@@ -132,6 +192,15 @@ export interface Maestros {
   modificador: Modificador;
   producto_modificador_grupo: GrupoDeProducto;
   combo_componente: ComponenteDeCombo;
+  combo_sustituto: SustitutoDeCombo;
+  area_preparacion: AreaDePreparacion;
+  impresora: Impresora;
+  personalizacion: SeccionPersonalizada;
+  ultima_marca: UltimaMarca;
+  pedido_del_dia: PedidoDelDia;
+  nodo_local: NodoDelLocal;
+  promocion: Promocion;
+  cupon: Cupon;
   lista_precio: ListaDePrecio;
   precio: Precio;
   agotado: Agotado;
@@ -153,6 +222,7 @@ export interface Serie {
   ultimoCorrelativo: number;
   estado: 'activa' | 'congelada';
   ultimaEmision: string | null;
+  modificaTipo?: string | null;
 }
 
 export interface Equipo {
@@ -214,10 +284,37 @@ export interface Descuento {
   aplicadoPor: number;
   autorizacionId: string | null;
 }
+export interface Cortesia {
+  causa: string;
+  aplicadaPor: number;
+  autorizacionId: string | null;
+}
 export interface ModificadorElegido {
   modificadorId: number;
   nombre: string;
   precioCent: number;
+  lineaComponenteId?: string;
+}
+export interface PlatoDelCombo {
+  id: string;
+  componenteId: number;
+  productoId: number;
+  nombre: string;
+  cantidadMil: number;
+  recargoCent: number;
+  areaPreparacionId: number | null;
+}
+export interface CuponAplicado {
+  cuponId: number;
+  promocionId: number;
+  codigo: string;
+}
+export interface PromocionAplicada {
+  promocionId: number;
+  cuponId: number | null;
+  nombre: string;
+  descuentoCent: number;
+  lineas: { lineaId: string; descuentoCent: number }[];
 }
 export interface Linea {
   id: string;
@@ -228,16 +325,46 @@ export interface Linea {
   nota: string;
   cantidadMil: number;
   descuento: Descuento | null;
+  cortesia: Cortesia | null;
   afectacionIgv: string;
   areaPreparacionId: number | null;
   aplicaIcbper: boolean;
   agregadoPor: number;
   agregadoEn: string;
   enviadoCocinaEn: string | null;
+  tanda: number | null;
+  parteDe: string | null;
+  autorizaciones: Autorizacion[];
+  componentes: PlatoDelCombo[];
+}
+export type CausaDeAnulacion = 'error_comanda' | 'cliente_cambio' | 'demora' | 'calidad' | 'otro';
+export interface PlatoAnulado {
+  anulacionId: string;
+  lineaId: string;
+  cantidadMil: number;
+  causa: CausaDeAnulacion;
+  causaTexto: string | null;
+  yaPreparado: boolean;
+  autorizacionId: string;
+  autorizacion: Autorizacion | null;
+  usuarioId: number;
+  ocurridoEn: string;
+}
+export interface EnElNodo {
+  version: number;
+  cajaId: number | null;
+  enCobro: { dispositivoId: string; nombre: string } | null;
+}
+export interface Anulacion {
+  motivo: string;
+  anuladaEn: string;
+  anuladaPor: number;
+  turnoId: string;
+  autorizacionId: string;
 }
 export interface Cuenta {
   id: string;
-  estado: 'abierta' | 'cobrada' | 'unida' | 'sin_venta';
+  estado: 'abierta' | 'cobrada' | 'anulada' | 'unida' | 'sin_venta';
   canal: Canal;
   mesaId: number | null;
   mesasUnidas: number[];
@@ -252,6 +379,13 @@ export interface Cuenta {
   cobradaEn: string | null;
   pagos: Pago[];
   totalCent: number | null;
+  operacionUuid: string | null;
+  anulacion: Anulacion | null;
+  nodo: EnElNodo | null;
+  anuladas: Linea[];
+  platosAnulados: PlatoAnulado[];
+  autorizaciones: Autorizacion[];
+  cupones: CuponAplicado[];
 }
 export interface Pago {
   id: string;
@@ -260,6 +394,7 @@ export interface Pago {
   esPropina: boolean;
   recibidoCent: number | null;
   vueltoCent: number | null;
+  referencia?: string;
 }
 
 export interface ClienteDelComprobante {
@@ -310,7 +445,12 @@ export interface Autorizacion {
 
 export type TipoDeOperacion =
   | 'venta.registrar'
+  | 'venta.anular'
+  | 'agotado.cambiar'
+  | 'marcacion.registrar'
+  | 'item.anular'
   | 'comprobante.emitir'
+  | 'nota_credito.emitir'
   | 'turno.abrir'
   | 'turno.cerrar'
   | 'caja.movimiento'
@@ -338,7 +478,28 @@ export interface IntentosDePin {
   bloqueadoHasta: number;
 }
 
+export interface NodoConocido {
+  direccion: string;
+  nodoId: string | null;
+  impresoraId: number | null;
+}
+export interface TarjetaConsultada {
+  huella: string;
+  saldoCent: number;
+  venceEn: string | null;
+  consultadaEn: number;
+}
+export interface CierrePendiente {
+  operacionUuid: string;
+  cuentaId: string;
+  usuarioId: number;
+  cobradaEn: string;
+}
+
 export interface Ajustes {
+  nodo: NodoConocido;
+  tarjetas: TarjetaConsultada[];
+  cierresEnElNodo: CierrePendiente[];
   equipo: Equipo;
   marca: string;
   reloj: Reloj;

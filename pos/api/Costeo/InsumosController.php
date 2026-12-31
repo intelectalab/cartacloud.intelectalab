@@ -10,6 +10,7 @@ use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Pos\Api\Busqueda;
 use Pos\Api\Motivo;
+use Pos\Api\Rangos;
 use Pos\Application\Costeo\AdministrarInsumos;
 use Pos\Application\Costeo\DatosDeInsumo;
 use Pos\Domain\Costeo\ModoDeDescarga;
@@ -32,13 +33,22 @@ final readonly class InsumosController
 
     public function listar(Request $peticion): JsonResponse
     {
-        $peticion->validate(['activo' => ['nullable', 'in:true,false'], 'es_preparacion' => ['nullable', 'in:true,false']]);
+        $peticion->validate([
+            'activo' => ['nullable', 'in:true,false'],
+            'es_preparacion' => ['nullable', 'in:true,false'],
+            'modo_descarga' => ['nullable', Rule::enum(ModoDeDescarga::class)],
+            'proveedor_id' => ['nullable', 'regex:/^[1-9][0-9]{0,17}$/'],
+        ]);
         $consulta = Insumo::query();
         foreach (['activo', 'es_preparacion'] as $columna) {
             if ($peticion->filled($columna)) {
                 $consulta->where($columna, $peticion->boolean($columna));
             }
         }
+        if ($peticion->filled('proveedor_id')) {
+            InsumosGuardados::delProveedor($consulta, $peticion->integer('proveedor_id'));
+        }
+        Rangos::iguales($peticion, $consulta, ['modo_descarga']);
         Busqueda::aplicar($peticion, $consulta, ['nombre']);
 
         return Pagina::de($peticion, $consulta, new Orden('insumos', ['nombre' => 'asc']), $this->presentar(...));

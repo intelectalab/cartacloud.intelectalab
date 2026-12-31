@@ -7,6 +7,7 @@
     "apps/admin-web",
     "apps/pos-web",
     "apps/sitio-web",
+    "apps/carta-web",
     "apps/backoffice"
   ],
   "engines": {
@@ -25,19 +26,22 @@
     "php:tipos": "composer --working-dir=apps/api run tipos",
     "php:autocarga": "composer --working-dir=apps/api run autocarga",
     "ts:pruebas": "vitest run",
-    "ts:tipos": "tsc --project packages/dominio-ts && tsc --project packages/contenido-sitio && tsc --project apps/admin-web && tsc --project apps/pos-web && tsc --project apps/sitio-web && tsc --project apps/backoffice",
+    "ts:tipos": "tsc --project packages/dominio-ts && tsc --project packages/contenido-sitio && tsc --project apps/admin-web && tsc --project apps/pos-web && tsc --project apps/sitio-web && tsc --project apps/carta-web && tsc --project apps/backoffice && tsc --project apps/nodo-local",
     "ts:eslint": "eslint .",
     "ts:formato": "prettier --check .",
     "ts:panel": "npm run compilar --workspace=apps/admin-web",
     "ts:pos": "npm run compilar --workspace=apps/pos-web",
     "ts:sitio": "npm run compilar --workspace=apps/sitio-web",
+    "ts:carta": "npm run compilar --workspace=apps/carta-web",
     "ts:interno": "npm run compilar --workspace=apps/backoffice",
     "calculo:comparar": "node scripts/comparar-calculo.mjs",
     "internos:pruebas": "node --test \"scripts/*.test.mjs\"",
     "internos:control": "node scripts/archivos-internos.mjs",
     "panel:iniciar": "npm run iniciar --workspace=apps/admin-web",
     "pos:iniciar": "npm run iniciar --workspace=apps/pos-web",
+    "nodo:iniciar": "node apps/nodo-local/src/principal.ts iniciar",
     "sitio:iniciar": "npm run iniciar --workspace=apps/sitio-web",
+    "carta:iniciar": "npm run iniciar --workspace=apps/carta-web",
     "interno:iniciar": "npm run iniciar --workspace=apps/backoffice"
   },
   "devDependencies": {

@@ -1,28 +1,23 @@
-import { ClipboardCheck, Factory, FileSpreadsheet, HandCoins, Store, Ticket } from 'lucide-react';
+import { ClipboardCheck, FileSpreadsheet, HandCoins, Ticket } from 'lucide-react';
 import { useConsulta, type Consulta } from '../api/contexto';
-import { Vacio } from '../componentes/Estados';
+import { AtencionDeRed } from '../cadena/AtencionDeRed';
+import { Auditorias } from '../cadena/Auditorias';
+import { CartaMaestra } from '../cadena/CartaMaestra';
+import { Central } from '../cadena/Central';
+import { Comparativo } from '../cadena/Comparativo';
+import { Franquicias } from '../cadena/Franquicias';
+import type { ReporteDeFranquicias } from '../cadena/tipos';
 import { Pestanas } from '../componentes/Pestanas';
-import { TablaCompleta } from '../componentes/tabla/conexiones';
 import { Cifras } from '../componentes/Tarjeta';
 import { useFiltros } from '../estructura/filtros';
 import { useSesion } from '../estructura/sesion';
 import { Barras } from '../graficos/Barras';
+import { useConsultaSi } from '../insumos/consultas';
 import { porcentaje, soles } from '../util/formato';
 import { contar } from './contar';
 import { enCuentas, type LocalComparado, type ReporteDeRed } from './reportes';
 
-type Medida = 'ticket_promedio_cent' | 'costo_insumos_bp' | 'costo_laboral_bp' | 'auditoria_bp';
-
-const columna = (id: Medida, titulo: string, formato: (valor: number) => string) => ({
-  id,
-  titulo,
-  numerica: true,
-  valor: (local: LocalComparado) => local[id],
-  celda: (local: LocalComparado) => {
-    const valor = local[id];
-    return valor === null ? '–' : formato(valor);
-  },
-});
+type Medida = 'ticket_promedio_cent' | 'auditoria_bp';
 
 function elMejor(
   locales: readonly LocalComparado[],
@@ -46,7 +41,22 @@ function elMejor(
   );
 }
 
+function regaliasDe(consulta: Consulta<ReporteDeFranquicias | null>): number | null {
+  const importes = (consulta.tipo === 'lista' ? (consulta.datos?.datos ?? []) : []).flatMap(
+    ({ total_cent }) => (total_cent === null ? [] : [total_cent]),
+  );
+  return importes.length === 0 ? null : importes.reduce((suma, uno) => suma + uno, 0);
+}
+
 function Vista({ consulta }: { consulta: Consulta<ReporteDeRed> }) {
+  const { capacidadesDeEmpresa } = useSesion();
+  const compara = capacidadesDeEmpresa.has('cadena.comparar');
+  const conFranquicias = capacidadesDeEmpresa.has('franquicia.gestionar');
+  const { desde, hasta } = useFiltros();
+  const franquicias = useConsultaSi<ReporteDeFranquicias>(conFranquicias, 'reporteDeFranquicias', {
+    desde,
+    hasta,
+  });
   const datos = consulta.tipo === 'lista' ? consulta.datos : null;
   const locales = datos?.locales ?? [];
   const conVentas = locales
@@ -59,17 +69,23 @@ function Vista({ consulta }: { consulta: Consulta<ReporteDeRed> }) {
         cifras={[
           {
             nombre: 'Venta de la red',
-            explica: 'Venta neta de todos tus locales, propios y franquicias.',
+            explica: 'Venta neta de tus locales. No incluye a tus franquicias.',
             destino: '/ventas',
             icono: HandCoins,
             valor: contar(datos?.venta_neta_cent, soles),
           },
-          {
-            nombre: 'Regalías',
-            explica: 'Lo que toca facturar a tus franquicias. Todavía no se calcula.',
-            destino: '/red?ver=comparativo',
-            icono: FileSpreadsheet,
-          },
+          ...(conFranquicias
+            ? [
+                {
+                  nombre: 'Regalías',
+                  explica:
+                    'Regalía y marketing de estas fechas, sin IGV. Solo cuenta a las franquicias que comparten sus ventas.',
+                  destino: '/red?ver=franquicias&de=ventas',
+                  icono: FileSpreadsheet,
+                  valor: contar(regaliasDe(franquicias), soles),
+                },
+              ]
+            : []),
           {
             nombre: 'Mejor ticket',
             explica: 'Local con el ticket promedio más alto.',
@@ -80,7 +96,7 @@ function Vista({ consulta }: { consulta: Consulta<ReporteDeRed> }) {
           {
             nombre: 'Mejor auditoría',
             explica: 'Local con el puntaje promedio más alto en sus auditorías firmadas.',
-            destino: '/personal?ver=listas',
+            destino: '/personal?ver=listas&de=listas&momento=auditoria',
             icono: ClipboardCheck,
             valor: elMejor(locales, 'auditoria_bp', porcentaje),
           },
@@ -105,47 +121,33 @@ function Vista({ consulta }: { consulta: Consulta<ReporteDeRed> }) {
                     }))}
                   />
                 )}
-                <TablaCompleta<LocalComparado>
-                  nombre="locales comparados"
-                  consulta={consulta}
-                  filasDe={locales}
-                  icono={Store}
-                  vacia="La comparación de tus locales aparecerá aquí"
-                  claveDe={({ local_id }) => String(local_id)}
-                  sinDetalle="Esta fila ya muestra todo su detalle"
-                  columnas={[
-                    { id: 'nombre', titulo: 'Local', valor: ({ nombre }) => nombre },
-                    {
-                      id: 'venta',
-                      titulo: 'Venta neta',
-                      numerica: true,
-                      valor: ({ venta_neta_cent }) => venta_neta_cent,
-                      celda: ({ venta_neta_cent }) => soles(venta_neta_cent),
-                    },
-                    columna('ticket_promedio_cent', 'Ticket', soles),
-                    ...(datos?.ve_costos === false
-                      ? []
-                      : [
-                          columna('costo_insumos_bp', 'Insumos', porcentaje),
-                          columna('costo_laboral_bp', 'Personal', porcentaje),
-                        ]),
-                    columna('auditoria_bp', 'Auditoría', porcentaje),
-                  ]}
-                />
+                <Comparativo consulta={consulta} franquicias={franquicias} />
+                <section>
+                  <h3>Lo que necesita tu atención</h3>
+                  <AtencionDeRed red={consulta} franquicias={franquicias} />
+                </section>
+                {compara && (
+                  <section>
+                    <h3>Última auditoría</h3>
+                    <Auditorias />
+                  </section>
+                )}
               </div>
             ),
           },
-          {
-            id: 'central',
-            nombre: 'Cocina central',
-            contenido: (
-              <Vacio
-                icono={Factory}
-                titulo="Tus lotes aparecerán aquí"
-                explica="Lo producido en cada lote, su merma y su costo por porción."
-              />
-            ),
-          },
+          ...(capacidadesDeEmpresa.has('cocina_central.gestionar')
+            ? [{ id: 'central', nombre: 'Cocina central', contenido: <Central /> }]
+            : []),
+          ...(conFranquicias
+            ? [
+                {
+                  id: 'franquicias',
+                  nombre: 'Franquicias',
+                  contenido: <Franquicias ventas={franquicias} />,
+                },
+                { id: 'carta', nombre: 'Carta de la marca', contenido: <CartaMaestra /> },
+              ]
+            : []),
         ]}
       />
     </>

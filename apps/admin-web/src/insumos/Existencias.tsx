@@ -1,6 +1,8 @@
 import { PackageCheck, Warehouse } from 'lucide-react';
+import { useFiltroDeProveedor } from '../compras/useFiltroDeProveedor';
 import { TablaPorCursor } from '../componentes/tabla/conexiones';
 import type { Columna } from '../componentes/tabla/Tabla';
+import { DESCARGAS } from '../recursos/recursos';
 import { soles } from '../util/formato';
 import { conUnidad, costoFino } from './cantidades';
 import type { Existencia } from './tipos';
@@ -9,6 +11,12 @@ const ESTADOS: Record<Existencia['estado'], string | null> = {
   normal: null,
   bajo_minimo: 'bajo el mínimo',
   negativo: 'en negativo',
+};
+
+export const POR_DESCARGA = {
+  id: 'modo_descarga',
+  nombre: 'Cómo se descuenta',
+  opciones: DESCARGAS,
 };
 
 const COLUMNAS: readonly Columna<Existencia>[] = [
@@ -61,6 +69,16 @@ const FALTA: Columna<Existencia> = {
     conUnidad((stock_minimo_mil ?? 0) - cantidad_mil, unidad_consumo),
 };
 
+const EN_QUE_ESTADO = {
+  id: 'estado',
+  nombre: 'Estado',
+  opciones: [
+    { valor: 'normal', nombre: 'Con stock suficiente' },
+    { valor: 'bajo_minimo', nombre: 'Bajo el mínimo' },
+    { valor: 'negativo', nombre: 'En negativo' },
+  ],
+};
+
 export function Existencias({
   local,
   porComprar = false,
@@ -70,16 +88,19 @@ export function Existencias({
   porComprar?: boolean;
   conCostos: boolean;
 }) {
+  const proveedor = useFiltroDeProveedor();
   return (
     <TablaPorCursor<Existencia>
       key={local}
       nombre={porComprar ? 'insumos por comprar' : 'stock'}
       ruta="existencias"
+      exportar="existencias"
       parametros={{ local_id: local, por_comprar: porComprar ? 'true' : undefined }}
       icono={porComprar ? PackageCheck : Warehouse}
       vacia={porComprar ? 'No te falta nada por comprar' : 'El stock de este local aparecerá aquí'}
       claveDe={({ id }) => String(id)}
       destinoDe={({ id }) => `/insumos/lista/${String(id)}`}
+      filtros={[EN_QUE_ESTADO, POR_DESCARGA, ...proveedor]}
       columnas={[...COLUMNAS, ...(porComprar ? [FALTA] : conCostos ? DE_COSTO : [])]}
     />
   );

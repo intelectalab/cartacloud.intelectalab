@@ -1,4 +1,4 @@
-import { ArrowRight, Lock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { ContextoDeAyuda } from '../ayuda/contexto';
@@ -6,7 +6,6 @@ import { Guia } from '../ayuda/Guia';
 import { GUIAS } from '../ayuda/guias';
 import { Boton } from '../componentes/Boton';
 import { PanelLateral } from '../componentes/Dialogo';
-import { Vacio } from '../componentes/Estados';
 import { useMarca } from '../marca/contexto';
 import { Barra } from './Barra';
 import { Menu } from './Menu';
@@ -29,14 +28,15 @@ export function Estructura() {
   const cerrarAyuda = () => {
     setAyuda(false);
   };
-  const conAyuda = pantalla !== undefined && permitida && sesion.ayudaEncendida;
+  const conAyuda = pantalla !== undefined && sesion.ayudaEncendida;
   const alAbrirAyuda = conAyuda ? abrirAyuda : null;
 
   useEffect(() => {
     document.title = `${pantalla?.nombre ?? 'Página no encontrada'} | ${marca.nombre}`;
   }, [pantalla, marca.nombre]);
 
-  if (pathname === '/' && !permitida) {
+  if (!permitida) {
+    if (pathname !== '/') return <Navigate to="/" replace />;
     const primera = PANTALLAS.find(({ id }) => id !== 'autoayuda' && puedeVer(sesion, id));
     return <Navigate to={primera?.ruta ?? '/cuenta'} replace />;
   }
@@ -63,15 +63,7 @@ export function Estructura() {
           />
           <main id="contenido" tabIndex={-1}>
             <div key={pathname} className="lienzo">
-              {permitida ? (
-                <Outlet />
-              ) : (
-                <section className="tarjeta">
-                  <Vacio icono={Lock} titulo="No tienes acceso a esta pantalla">
-                    Pide a quien administra tu empresa que revise tu rol.
-                  </Vacio>
-                </section>
-              )}
+              <Outlet />
             </div>
           </main>
         </div>

@@ -1,12 +1,13 @@
-import { Clock, Fingerprint, ListChecks, Percent, Wallet } from 'lucide-react';
+import { Clock, Fingerprint, Percent, Wallet } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { usePeticion } from '../api/contexto';
 import { RUTAS } from '../api/rutas';
-import { Vacio } from '../componentes/Estados';
+import { ListasDeControl } from '../cadena/ListasDeControl';
 import { Pestanas } from '../componentes/Pestanas';
 import { Cifras } from '../componentes/Tarjeta';
 import { useFiltros } from '../estructura/filtros';
 import { useSesion } from '../estructura/sesion';
+import { Dotacion } from '../personal/Dotacion';
 import { Equipo } from '../personal/Equipo';
 import { Marcas } from '../personal/Marcas';
 import { Repartos } from '../personal/Repartos';
@@ -75,6 +76,7 @@ function ConCostos({ conReparto }: { conReparto: boolean }) {
             contenido: <Equipo costo={costo} alCambiar={alCambiar} />,
           },
           { id: 'turnos', nombre: 'Turnos', contenido: <Turnos alCambiar={alCambiar} /> },
+          { id: 'dotacion', nombre: 'Personal sugerido', contenido: <Dotacion /> },
           { id: 'marcas', nombre: 'Marcas', contenido: <Marcas alCambiar={alCambiar} /> },
         ]}
       />
@@ -89,23 +91,17 @@ function Secciones({
   propias?: Parameters<typeof Pestanas>[0]['pestanas'];
   conReparto: boolean;
 }) {
+  const { capacidades } = useSesion();
+  const conListas = capacidades.has('turno.cerrar') || capacidades.has('reporte.operativo');
   return (
     <Pestanas
       nombre="Personal"
       pestanas={[
         ...propias,
         ...(conReparto ? [{ id: 'reparto', nombre: 'Reparto', contenido: <Repartos /> }] : []),
-        {
-          id: 'listas',
-          nombre: 'Listas de control',
-          contenido: (
-            <Vacio
-              icono={ListChecks}
-              titulo="Tus listas de control aparecerán aquí"
-              explica="Apertura, cierre, frío y limpieza: cuáles se firmaron y cuáles faltan."
-            />
-          ),
-        },
+        ...(conListas
+          ? [{ id: 'listas', nombre: 'Listas de control', contenido: <ListasDeControl /> }]
+          : []),
       ]}
     />
   );

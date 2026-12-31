@@ -21,7 +21,7 @@ export function ArchivarRecurso({
     <ConfirmarConMotivo
       titulo={`${baja} ${nombre}`}
       aceptar={baja}
-      ruta={`${RUTAS[recurso.ruta].ruta}/${encodeURIComponent(fila.id)}/baja`}
+      ruta={`${RUTAS[recurso.rutaDeBaja ?? recurso.ruta].ruta}/${encodeURIComponent(fila.id)}/baja`}
       alCerrar={alCerrar}
       alTerminar={() => {
         avisar('bien', `${nombre} quedó ${hecho}.`);

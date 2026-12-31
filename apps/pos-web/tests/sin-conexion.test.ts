@@ -60,6 +60,7 @@ describe('las seis de operación sin conexión', () => {
     expect(await puesto.base.count('cola')).toBe(11);
     await motor.sincronizar();
     expect(await puesto.base.count('cola')).toBe(0);
+    expect(servidor.enCola).toEqual([11, 11, 11]);
     expect(servidor.aplicadas('venta.registrar')).toHaveLength(5);
     expect(servidor.numeros()).toEqual(['B001-1', 'B001-2', 'B001-3', 'B001-4', 'B001-5']);
   });
@@ -115,8 +116,6 @@ describe('las seis de operación sin conexión', () => {
     expect(servidor.aplicadas('venta.registrar')).toHaveLength(24);
     for (const caja of cajas) expect(await caja.base.count('rechazos')).toBe(0);
   });
-
-  it.todo('6. mozo y caja sobre la misma mesa: necesita el nodo local, que aún no existe');
 });
 
 describe('salvaguardas', () => {

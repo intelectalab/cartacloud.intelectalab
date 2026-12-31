@@ -7,6 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
+ * @property int|null $local_id
+ * @property string $tipo
+ * @property string|null $referencia_tipo
+ * @property string|null $referencia_id
+ * @property string|null $resuelto_en
+ * @property string|null $nota
  * @property array<string, mixed> $detalle
  */
 final class Revision extends Model

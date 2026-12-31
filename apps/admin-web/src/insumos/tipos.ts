@@ -29,6 +29,18 @@ export interface ResumenDeExistencias {
   por_comprar: number;
   en_negativo: number;
   valor_cent: number | null;
+  por_modo: { modo: string; insumos: number; ejemplos: string[] }[];
+}
+
+export interface ResumenDeMermas {
+  registros: number;
+  costo_cent: number | null;
+  por_clase: {
+    clase: string;
+    registros: number | null;
+    costo_cent: number | null;
+    parte_bp: number | null;
+  }[];
 }
 
 export interface Movimiento {
@@ -69,6 +81,7 @@ export interface Compra {
   tipo_comprobante: string;
   doc_proveedor: string | null;
   total_cent: number;
+  estado: 'por_pagar' | 'vencida' | 'pagada' | null;
   recibido_en: string;
 }
 
@@ -88,6 +101,8 @@ export interface AlertaDePrecio {
 }
 
 export interface DetalleDeUnaCompra extends Compra {
+  orden?: { id: number; numero: number } | null;
+  cuenta?: { id: number; saldo_cent: number } | null;
   recibido_por: string | null;
   lineas: {
     id: number;
@@ -172,6 +187,12 @@ export const CAUSAS_DE_MERMA = [
 export const CLASES_DE_MERMA = [
   { valor: 'almacen', nombre: 'De almacén' },
   { valor: 'servicio', nombre: 'De servicio' },
+];
+
+export const ESTADOS_DE_CONTEO = [
+  { valor: 'contando', nombre: 'Contando' },
+  { valor: 'por_revisar', nombre: 'Por revisar' },
+  { valor: 'cerrado', nombre: 'Cerrado' },
 ];
 
 export const MOVIMIENTOS: Record<string, string> = {

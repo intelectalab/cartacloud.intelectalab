@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -35,6 +36,7 @@ const guardarSinRed = (): Plugin => ({
 
 export default defineConfig({
   plugins: [react(), guardarSinRed()],
+  resolve: { alias: { '@panel': fileURLToPath(new URL('../admin-web/src', import.meta.url)) } },
   server: servidor,
   preview: servidor,
   build: {

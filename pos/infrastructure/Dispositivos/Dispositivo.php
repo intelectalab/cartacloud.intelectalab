@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property string $id
  * @property int $local_id
- * @property int $caja_id
+ * @property int|null $caja_id
  * @property string $modo
  * @property string $nombre
  * @property string $token_hash

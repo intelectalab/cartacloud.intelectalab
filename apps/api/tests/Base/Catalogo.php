@@ -12,7 +12,7 @@ final class Catalogo
     ];
 
     public const array TABLAS_DE_ACCESO = [
-        'nucleo.cuenta', 'nucleo.enlace_de_acceso', 'nucleo.ia_clave', 'nucleo.ia_modelo', 'nucleo.membresia', 'nucleo.operador', 'nucleo.sesion',
+        'nucleo.correo_conexion', 'nucleo.correo_envio', 'nucleo.cuenta', 'nucleo.enlace_de_acceso', 'nucleo.ia_clave', 'nucleo.ia_modelo', 'nucleo.membresia', 'nucleo.operador', 'nucleo.sesion',
     ];
 
     private const string TABLAS = <<<'SQL'

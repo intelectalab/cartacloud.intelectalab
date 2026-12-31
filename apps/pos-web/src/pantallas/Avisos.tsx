@@ -20,8 +20,7 @@ export function AvisosFijos() {
       {revocado && (
         <p className="franja franja-mal" role="alert">
           <MonitorX size={18} aria-hidden />
-          Este equipo ya no pertenece a esta caja. Lo pendiente se sube, pero no registres ventas
-          nuevas aquí.
+          Este equipo ya fue retirado. Lo pendiente se sube, pero no registres nada nuevo aquí.
         </p>
       )}
       {problema === 'sin_acceso' && (

@@ -5,7 +5,6 @@ namespace Pos\Api;
 use Core\Api\CodigoDeError;
 use Core\Api\Problema;
 use DateTimeImmutable;
-use DateTimeZone;
 use Illuminate\Http\Request;
 use Pos\Infrastructure\Costeo\Calendario;
 
@@ -18,7 +17,8 @@ final readonly class Periodo
     public static function de(Request $peticion): self
     {
         $peticion->validate(['desde' => ['nullable', 'date_format:Y-m-d'], 'hasta' => ['nullable', 'date_format:Y-m-d']]);
-        $hoy = new DateTimeImmutable('now', new DateTimeZone(Calendario::ZONA))->format('Y-m-d');
+        $localId = $peticion->filled('local_id') ? $peticion->integer('local_id') : null;
+        $hoy = Calendario::diaOperativoDe($localId);
         $desde = $peticion->string('desde')->value() ?: $hoy;
         $hasta = $peticion->string('hasta')->value() ?: $hoy;
         if ($desde > $hasta) {
@@ -28,6 +28,6 @@ final readonly class Periodo
             throw Problema::de(CodigoDeError::DatosInvalidos, ['hasta' => 'Elige un periodo de un año como máximo.']);
         }
 
-        return new self($peticion->filled('local_id') ? $peticion->integer('local_id') : null, $desde, $hasta);
+        return new self($localId, $desde, $hasta);
     }
 }

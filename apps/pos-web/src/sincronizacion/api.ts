@@ -1,5 +1,6 @@
 import type { Equipo, Operacion } from '../datos/tipos';
 import {
+  deServidor,
   leerCarga,
   leerDescarga,
   leerRegistro,
@@ -33,8 +34,30 @@ export interface Servidor {
     token: string,
     operaciones: readonly Operacion[],
     horaDispositivo: string,
+    enCola: number,
   ) => Promise<RespuestaDeCarga>;
   descargar: (token: string, desde: string | undefined) => Promise<Descarga>;
+  comprobarCupon: (
+    equipo: Equipo,
+    usuarioId: number,
+    codigo: string,
+  ) => Promise<{ disponible: boolean; mensaje: string | null }>;
+  consultarTarjeta: (
+    equipo: Equipo,
+    usuarioId: number,
+    codigo: string,
+  ) => Promise<{ saldoCent: number; venceEn: string | null; estado: string }>;
+  venderTarjeta: (
+    equipo: Equipo,
+    usuarioId: number,
+    venta: { montoCent: number; clave: string },
+  ) => Promise<TarjetaVendida>;
+}
+
+export interface TarjetaVendida {
+  codigo: string;
+  saldoCent: number;
+  venceEn: string | null;
 }
 
 type Buscar = (direccion: string, opciones: RequestInit) => Promise<Response>;
@@ -57,7 +80,28 @@ const texto = (valor: unknown, siFalta: string): string =>
 export function crearServidor(
   buscar: Buscar = (direccion, opciones) => fetch(direccion, opciones),
 ): Servidor {
-  async function pedir(ruta: string, token: string | null, cuerpo?: unknown): Promise<unknown> {
+  const conPersona = async <T>(
+    { token, localId }: Equipo,
+    usuarioId: number,
+    ruta: string,
+    datos: Record<string, unknown>,
+    clave: string = crypto.randomUUID(),
+  ): Promise<T> =>
+    deServidor(
+      await pedir(
+        ruta,
+        token,
+        { local_id: localId, ...datos },
+        { 'Idempotency-Key': clave, 'X-Usuario-Id': String(usuarioId) },
+      ),
+    ) as T;
+
+  async function pedir(
+    ruta: string,
+    token: string | null,
+    cuerpo?: unknown,
+    cabeceras: Record<string, string> = {},
+  ): Promise<unknown> {
     let respuesta: Response;
     let contenido: unknown;
     try {
@@ -69,6 +113,7 @@ export function crearServidor(
           Accept: 'application/json',
           ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
           ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...cabeceras,
         },
         ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
       });
@@ -86,6 +131,12 @@ export function crearServidor(
   }
 
   return {
+    comprobarCupon: (equipo, usuarioId, codigo) =>
+      conPersona(equipo, usuarioId, '/v1/cupones/comprobacion', { codigo }),
+    consultarTarjeta: (equipo, usuarioId, codigo) =>
+      conPersona(equipo, usuarioId, '/v1/tarjetas-regalo/consulta', { codigo }),
+    venderTarjeta: (equipo, usuarioId, { montoCent, clave }) =>
+      conPersona(equipo, usuarioId, '/v1/tarjetas-regalo/venta', { monto_cent: montoCent }, clave),
     registrar: async (codigo, nombre) =>
       leerRegistro(
         await pedir('/v1/dispositivos/registro', null, {
@@ -95,11 +146,12 @@ export function crearServidor(
         }),
         nombre,
       ),
-    subir: async (token, operaciones, horaDispositivo) =>
+    subir: async (token, operaciones, horaDispositivo, enCola) =>
       leerCarga(
         await pedir('/v1/sync/carga', token, {
           hora_dispositivo: horaDispositivo,
           version_app: VERSION_DE_LA_APLICACION,
+          en_cola: enCola,
           operaciones: operaciones.map(operacionParaEnviar),
         }),
       ),

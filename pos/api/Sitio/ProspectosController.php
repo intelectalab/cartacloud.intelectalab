@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\RateLimiter;
+use Pos\Application\Avisos\AvisosPorCorreo;
 use Pos\Infrastructure\Sitio\Prospectos;
 
 final class ProspectosController
@@ -37,6 +38,7 @@ final class ProspectosController
         self::contarEnvio((string) $peticion->ip());
         if (blank($datos[self::TRAMPA] ?? null)) {
             Prospectos::guardar([...Arr::except($datos, self::TRAMPA), 'consentimiento_contacto' => true]);
+            AvisosPorCorreo::nuevoInteresado($datos['nombre'], $datos['local_nombre'] ?? null);
         }
 
         return new JsonResponse(['recibido' => true], 202);

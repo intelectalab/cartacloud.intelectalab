@@ -12,8 +12,7 @@ import { Campo } from '../componentes/Campo';
 import { Segmentos } from '../componentes/Segmentos';
 import type { Autorizacion, DiferenciaPorForma } from '../datos/tipos';
 import { FORMAS_DEL_ARQUEO, type MontosPorForma } from '../dominio/caja';
-import { totalesDe } from '../dominio/totales';
-import { nombreDeCuenta } from '../estado/calculos';
+import { nombreDeCuenta, totalesConOfertas } from '../estado/calculos';
 import { useFoto, useHacer, usePersona, useSincronizacion, useTienda } from '../estado/contexto';
 import { declararArqueo } from '../operaciones/turno';
 import { clases } from '../util/clases';
@@ -188,7 +187,7 @@ export function Cierre({ alTerminar }: { alTerminar: () => void }) {
                 <li key={cuenta.id}>
                   <ReceiptText size={19} aria-hidden />
                   <span>{nombreDeCuenta(foto, cuenta)}</span>
-                  <em>{soles(totalesDe(cuenta).consumoCent)}</em>
+                  <em>{soles(totalesConOfertas(foto, cuenta).consumoCent)}</em>
                 </li>
               ))}
             </ul>

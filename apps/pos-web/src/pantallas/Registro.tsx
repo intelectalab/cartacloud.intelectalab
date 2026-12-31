@@ -20,7 +20,7 @@ export function Registro() {
   return (
     <Marco
       titulo="Registra este equipo"
-      detalle="Crea el código en el panel, en la caja donde usarás este equipo. Solo esta vez necesitas internet."
+      detalle="Crea el código en el panel, en Equipos. Solo esta vez necesitas internet."
     >
       <form
         className="formulario"

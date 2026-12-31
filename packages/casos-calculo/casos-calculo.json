@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "nota": "Las pruebas de PHP y TypeScript leen este archivo. Valores de tasa por confirmar (P-01).",
   "algoritmo": "importe = redondear(precio_unit_cent * cantidad_mil / 1000); total = importe - descuento_cent; valor_venta = redondear(total * 10000 / (10000 + tasa_bp)); igv = total - valor_venta. La mitad se redondea hacia arriba.",
   "casos": [
@@ -1856,6 +1856,2293 @@
         "recargo": null
       },
       "rechazo": "fuera_de_rango"
+    },
+    {
+      "id": "K01",
+      "descripcion": "Combo de S/ 25.00 sin cambios",
+      "operacion": "combo",
+      "entrada": {
+        "precio_cent": 2500,
+        "opciones_cent": [],
+        "componentes": [
+          {
+            "cantidad_mil": 1000,
+            "recargo_cent": 0,
+            "opciones_cent": []
+          },
+          {
+            "cantidad_mil": 1000,
+            "recargo_cent": 0,
+            "opciones_cent": []
+          }
+        ]
+      },
+      "esperado": {
+        "precio_unit_cent": 2500,
+        "extras_cent": 0
+      }
+    },
+    {
+      "id": "K02",
+      "descripcion": "Sustituto con recargo, opción en dos unidades y opción del combo",
+      "operacion": "combo",
+      "entrada": {
+        "precio_cent": 2500,
+        "opciones_cent": [100],
+        "componentes": [
+          {
+            "cantidad_mil": 1000,
+            "recargo_cent": 300,
+            "opciones_cent": []
+          },
+          {
+            "cantidad_mil": 2000,
+            "recargo_cent": 0,
+            "opciones_cent": [200]
+          }
+        ]
+      },
+      "esperado": {
+        "precio_unit_cent": 3300,
+        "extras_cent": 800
+      }
+    },
+    {
+      "id": "K03",
+      "descripcion": "El recargo es por combo aunque el componente lleve dos unidades",
+      "operacion": "combo",
+      "entrada": {
+        "precio_cent": 4000,
+        "opciones_cent": [],
+        "componentes": [
+          {
+            "cantidad_mil": 2000,
+            "recargo_cent": 600,
+            "opciones_cent": []
+          }
+        ]
+      },
+      "esperado": {
+        "precio_unit_cent": 4600,
+        "extras_cent": 600
+      }
+    },
+    {
+      "id": "K04",
+      "descripcion": "Un recargo no puede ser negativo",
+      "operacion": "combo",
+      "entrada": {
+        "precio_cent": 2500,
+        "opciones_cent": [],
+        "componentes": [
+          {
+            "cantidad_mil": 1000,
+            "recargo_cent": -1,
+            "opciones_cent": []
+          }
+        ]
+      },
+      "rechazo": "importe_negativo"
+    },
+    {
+      "id": "K05",
+      "descripcion": "Un componente sin cantidad no vale",
+      "operacion": "combo",
+      "entrada": {
+        "precio_cent": 2500,
+        "opciones_cent": [],
+        "componentes": [
+          {
+            "cantidad_mil": 0,
+            "recargo_cent": 0,
+            "opciones_cent": []
+          }
+        ]
+      },
+      "rechazo": "cantidad_invalida"
+    },
+    {
+      "id": "K06",
+      "descripcion": "Un combo sin componentes no vale",
+      "operacion": "combo",
+      "entrada": {
+        "precio_cent": 2500,
+        "opciones_cent": [],
+        "componentes": []
+      },
+      "rechazo": "sin_lineas"
+    },
+    {
+      "id": "A01",
+      "descripcion": "Dos combos: cada componente a su área, sin área usa la del combo",
+      "operacion": "despliegue_de_combo",
+      "entrada": {
+        "cantidad_mil": 2000,
+        "area_preparacion_id": 9,
+        "componentes": [
+          {
+            "producto_id": 1,
+            "cantidad_mil": 1000,
+            "area_preparacion_id": 3
+          },
+          {
+            "producto_id": 2,
+            "cantidad_mil": 2000,
+            "area_preparacion_id": null
+          }
+        ]
+      },
+      "esperado": {
+        "componentes": [
+          {
+            "producto_id": 1,
+            "cantidad_mil": 2000,
+            "area_preparacion_id": 3
+          },
+          {
+            "producto_id": 2,
+            "cantidad_mil": 4000,
+            "area_preparacion_id": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "P01",
+      "descripcion": "10 % en toda la cuenta",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2100,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1550,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 365
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 210
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 155
+          }
+        ]
+      }
+    },
+    {
+      "id": "P02",
+      "descripcion": "10 % de S/ 21.05: medio céntimo sube",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2105,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 211
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 211
+          }
+        ]
+      }
+    },
+    {
+      "id": "P03",
+      "descripcion": "S/ 10.00 entre tres platos iguales suma exacto",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "monto",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": 1000,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 1000
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 333
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 333
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 334
+          }
+        ]
+      }
+    },
+    {
+      "id": "P04",
+      "descripcion": "El monto no pasa de lo consumido",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2100,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "monto",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": 5000,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 2100
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 2100
+          }
+        ]
+      }
+    },
+    {
+      "id": "P05",
+      "descripcion": "2x1 en una sola línea",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 2000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "nxm",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": 2,
+              "paga": 1,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 1000
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 1000
+          }
+        ]
+      }
+    },
+    {
+      "id": "P06",
+      "descripcion": "2x1 con precios distintos: gratis el más barato",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1500,
+            "extras_cent": 0,
+            "cantidad_mil": 2000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "nxm",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": 2,
+              "paga": 1,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 1500
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 0
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 1500
+          }
+        ]
+      }
+    },
+    {
+      "id": "P07",
+      "descripcion": "3x2 con siete unidades regala dos",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 7000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "nxm",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": 3,
+              "paga": 2,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 2000
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 2000
+          }
+        ]
+      }
+    },
+    {
+      "id": "P08",
+      "descripcion": "2x1 no regala los extras; en empate, la primera línea",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2500,
+            "extras_cent": 500,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "nxm",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": 2,
+              "paga": 1,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 2000
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 2000
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P09",
+      "descripcion": "Precio fijo de S/ 25.00: el extra se cobra aparte",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 3000,
+            "extras_cent": 300,
+            "cantidad_mil": 2000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "precio_fijo",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": 2500,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 400
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 400
+          }
+        ]
+      }
+    },
+    {
+      "id": "P10",
+      "descripcion": "Un precio fijo mayor no encarece el plato",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "precio_fijo",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": 2500,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [],
+        "lineas": [
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P11",
+      "descripcion": "50 % con tope de S/ 10.00 repartido",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 4000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 5000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": 1000,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 1000
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 666
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 334
+          }
+        ]
+      }
+    },
+    {
+      "id": "P12",
+      "descripcion": "A un céntimo del consumo mínimo no aplica",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 4999,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": 5000,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [],
+        "lineas": [
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P13",
+      "descripcion": "El consumo mínimo mira toda la cuenta",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 2,
+            "categoria_id": 1,
+            "precio_unit_cent": 3000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": 5000,
+              "producto_ids": [1],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          },
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P14",
+      "descripcion": "Dos promociones en platos distintos",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 2000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 2,
+            "categoria_id": 1,
+            "precio_unit_cent": 3000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 2000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [2],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          },
+          {
+            "id": 2,
+            "tipo": "nxm",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": 2,
+              "paga": 1,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [1],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 2,
+            "descuento_cent": 1000
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 600
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 2,
+            "descuento_cent": 1000
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 600
+          }
+        ]
+      }
+    },
+    {
+      "id": "P15",
+      "descripcion": "Gana la que más descuenta y no se suman",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 10000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          },
+          {
+            "id": 2,
+            "tipo": "monto",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": 1500,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 2,
+            "descuento_cent": 1500
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 2,
+            "descuento_cent": 1500
+          }
+        ]
+      }
+    },
+    {
+      "id": "P16",
+      "descripcion": "En empate gana la más antigua",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 10000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 8,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          },
+          {
+            "id": 5,
+            "tipo": "monto",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": 1000,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 5,
+            "descuento_cent": 1000
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 5,
+            "descuento_cent": 1000
+          }
+        ]
+      }
+    },
+    {
+      "id": "P17",
+      "descripcion": "Una línea con descuento manual no recibe promoción",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 500,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "P18",
+      "descripcion": "Hora feliz de 17:00 a 20:00",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T19:59:59"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 2000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": "17:00",
+              "hora_hasta": "20:00"
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          },
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P19",
+      "descripcion": "Noche de viernes que pasa la medianoche",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-09T01:30:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-09T22:30:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T22:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 2000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [5],
+              "hora_desde": "22:00",
+              "hora_hasta": "02:00"
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 400
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          },
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "P20",
+      "descripcion": "Termina justo a la medianoche",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T23:59:59"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-09T00:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": "2027-01-09T00:00:00",
+            "regla": {
+              "porcentaje_bp": 2000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          },
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P21",
+      "descripcion": "Promoción solo para delivery en una venta de salón",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 2000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": ["delivery"],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [],
+        "lineas": [
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P22",
+      "descripcion": "Alcanza a un plato elegido y a una categoría",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 2,
+            "categoria_id": 7,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 3,
+            "categoria_id": 3,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [1],
+              "categoria_ids": [7],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 200
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 100
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 100
+          },
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P23",
+      "descripcion": "10 % en 0.333 kg a S/ 39.90",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 3990,
+            "extras_cent": 0,
+            "cantidad_mil": 333,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 133
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 133
+          }
+        ]
+      }
+    },
+    {
+      "id": "P24",
+      "descripcion": "2x1 no cuenta cantidades con fracción",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 3990,
+            "extras_cent": 0,
+            "cantidad_mil": 2500,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "nxm",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": 2,
+              "paga": 1,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [],
+        "lineas": [
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P25",
+      "descripcion": "Una cortesía no recibe promoción",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 2000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 2000,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 1,
+            "descuento_cent": 100
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          },
+          {
+            "promocion_id": 1,
+            "descuento_cent": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "P26",
+      "descripcion": "La que alcanza a toda la cuenta deja sin líneas a la otra",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 2000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          },
+          {
+            "producto_id": 2,
+            "categoria_id": 1,
+            "precio_unit_cent": 3000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "nxm",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": 2,
+              "paga": 1,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [1],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          },
+          {
+            "id": 2,
+            "tipo": "monto",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": 2000,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [
+          {
+            "promocion_id": 2,
+            "descuento_cent": 2000
+          }
+        ],
+        "lineas": [
+          {
+            "promocion_id": 2,
+            "descuento_cent": 800
+          },
+          {
+            "promocion_id": 2,
+            "descuento_cent": 1200
+          }
+        ]
+      }
+    },
+    {
+      "id": "P27",
+      "descripcion": "Todavía no empieza",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2026-12-31T23:59:59"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 1000,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "esperado": {
+        "promociones": [],
+        "lineas": [
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "P28",
+      "descripcion": "Sin promociones",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": []
+      },
+      "esperado": {
+        "promociones": [],
+        "lineas": [
+          {
+            "promocion_id": null,
+            "descuento_cent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "Y01",
+      "descripcion": "Porcentaje en cero",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 0,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "rechazo": "promocion_invalida"
+    },
+    {
+      "id": "Y02",
+      "descripcion": "2x2 no regala nada",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "nxm",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": null,
+              "monto_cent": null,
+              "lleva": 2,
+              "paga": 2,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "rechazo": "promocion_invalida"
+    },
+    {
+      "id": "Y03",
+      "descripcion": "Porcentaje mayor que cien",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": [
+          {
+            "id": 1,
+            "tipo": "porcentaje",
+            "desde": "2027-01-01T00:00:00",
+            "hasta": null,
+            "regla": {
+              "porcentaje_bp": 10001,
+              "monto_cent": null,
+              "lleva": null,
+              "paga": null,
+              "precio_cent": null,
+              "tope_cent": null,
+              "minimo_cent": null,
+              "producto_ids": [],
+              "categoria_ids": [],
+              "canales": [],
+              "dias": [],
+              "hora_desde": null,
+              "hora_hasta": null
+            }
+          }
+        ]
+      },
+      "rechazo": "promocion_invalida"
+    },
+    {
+      "id": "Y04",
+      "descripcion": "Los extras no pasan del precio",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 1001,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": []
+      },
+      "rechazo": "importe_negativo"
+    },
+    {
+      "id": "Y05",
+      "descripcion": "El descuento manual no pasa del importe",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 1000,
+            "descuento_manual_cent": 1001,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": []
+      },
+      "rechazo": "descuento_excede_importe"
+    },
+    {
+      "id": "Y06",
+      "descripcion": "Una línea sin cantidad",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [
+          {
+            "producto_id": 1,
+            "categoria_id": 1,
+            "precio_unit_cent": 1000,
+            "extras_cent": 0,
+            "cantidad_mil": 0,
+            "descuento_manual_cent": 0,
+            "agregada_en": "2027-01-08T20:00:00"
+          }
+        ],
+        "promociones": []
+      },
+      "rechazo": "cantidad_invalida"
+    },
+    {
+      "id": "Y07",
+      "descripcion": "Una cuenta sin líneas",
+      "operacion": "promociones",
+      "entrada": {
+        "canal": "salon",
+        "lineas": [],
+        "promociones": []
+      },
+      "rechazo": "sin_lineas"
+    },
+    {
+      "id": "N01",
+      "descripcion": "Un punto por cada S/ 10.00: S/ 49.90 dan cuatro",
+      "operacion": "puntos",
+      "entrada": {
+        "consumo_cent": 4990,
+        "cent_por_punto": 1000
+      },
+      "esperado": {
+        "puntos": 4
+      }
+    },
+    {
+      "id": "N02",
+      "descripcion": "Consumo exacto",
+      "operacion": "puntos",
+      "entrada": {
+        "consumo_cent": 5000,
+        "cent_por_punto": 1000
+      },
+      "esperado": {
+        "puntos": 5
+      }
+    },
+    {
+      "id": "N03",
+      "descripcion": "Una cuenta en cero no da puntos",
+      "operacion": "puntos",
+      "entrada": {
+        "consumo_cent": 0,
+        "cent_por_punto": 1000
+      },
+      "esperado": {
+        "puntos": 0
+      }
+    },
+    {
+      "id": "N04",
+      "descripcion": "El programa necesita un valor por punto",
+      "operacion": "puntos",
+      "entrada": {
+        "consumo_cent": 5000,
+        "cent_por_punto": 0
+      },
+      "rechazo": "puntos_invalidos"
+    },
+    {
+      "id": "J01",
+      "descripcion": "50 puntos de S/ 0.10 como descuento",
+      "operacion": "canje",
+      "entrada": {
+        "puntos": 50,
+        "valor_punto_cent": 10,
+        "lineas_cent": [2000, 3000],
+        "tratamiento": "descuento"
+      },
+      "esperado": {
+        "puntos_usados": 50,
+        "monto_cent": 500,
+        "lineas": [200, 300],
+        "por_pagar_cent": 4500
+      }
+    },
+    {
+      "id": "J02",
+      "descripcion": "No se usan más puntos que los necesarios",
+      "operacion": "canje",
+      "entrada": {
+        "puntos": 1000,
+        "valor_punto_cent": 10,
+        "lineas_cent": [2005],
+        "tratamiento": "descuento"
+      },
+      "esperado": {
+        "puntos_usados": 201,
+        "monto_cent": 2005,
+        "lineas": [2005],
+        "por_pagar_cent": 0
+      }
+    },
+    {
+      "id": "J03",
+      "descripcion": "Como forma de pago no cambia las líneas",
+      "operacion": "canje",
+      "entrada": {
+        "puntos": 50,
+        "valor_punto_cent": 10,
+        "lineas_cent": [2000, 3000],
+        "tratamiento": "pago"
+      },
+      "esperado": {
+        "puntos_usados": 50,
+        "monto_cent": 500,
+        "lineas": [0, 0],
+        "por_pagar_cent": 4500
+      }
+    },
+    {
+      "id": "J04",
+      "descripcion": "Canjear cero puntos no vale",
+      "operacion": "canje",
+      "entrada": {
+        "puntos": 0,
+        "valor_punto_cent": 10,
+        "lineas_cent": [2000],
+        "tratamiento": "descuento"
+      },
+      "rechazo": "puntos_invalidos"
     }
   ]
 }

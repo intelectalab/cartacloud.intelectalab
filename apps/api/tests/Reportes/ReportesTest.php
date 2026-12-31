@@ -5,6 +5,7 @@ use Core\Auth\Tenancy\Tenancy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Pos\Domain\Costeo\Ingrediente;
 use Pos\Domain\Permisos\RolDeFabrica;
 use Pos\Infrastructure\Permisos\AsignacionesGuardadas;
 use Pos\Infrastructure\Reportes\AvisosVigentes;
@@ -70,7 +71,7 @@ it('suma la venta neta al céntimo, sin IGV, recargo, propina, bolsas ni envío'
     ventasDeEjemplo();
 
     reporte('resumen', ['local_id' => $this->local, ...DEL_DIEZ_AL_ONCE])->assertOk()->assertExactJson([
-        'venta_neta_cent' => 6905, 'cuentas' => 2, 've_costos' => true, 'costo_insumos_bp' => 3503, 'venta_sin_costo_cent' => 905,
+        'venta_neta_cent' => 6905, 'cuentas' => 2, 'anterior' => null, 've_costos' => true, 'costo_insumos_bp' => 3503, 'venta_sin_costo_cent' => 905,
         'meta_insumos_bp' => null, 'costo_laboral_bp' => null, 'meta_laboral_bp' => null, 'cajas_abiertas' => 0,
         'por_hora' => [
             ['hora' => 20, 'venta_neta_cent' => 4905, 'cuentas' => 1],
@@ -87,7 +88,10 @@ it('desglosa las ventas por día, canal, persona y plato, y todo suma lo mismo',
 
     expect([$ventas['venta_neta_cent'], $ventas['cuentas'], $ventas['ticket_promedio_cent'], $ventas['items_por_cuenta_mil'], $ventas['recargo_cent'], $ventas['anterior']])
         ->toBe([9620, 3, 3207, 2333, 221, null])
-        ->and($ventas['por_dia'])->toBe([['dia' => '2026-12-10', 'venta_neta_cent' => 6905, 'cuentas' => 2], ['dia' => '2026-12-11', 'venta_neta_cent' => 2715, 'cuentas' => 1]])
+        ->and($ventas['por_dia'])->toBe([
+            ['dia' => '2026-12-10', 'venta_neta_cent' => 6905, 'cuentas' => 2, 'ticket_promedio_cent' => 3453, 'frente_al_promedio_bp' => 4356],
+            ['dia' => '2026-12-11', 'venta_neta_cent' => 2715, 'cuentas' => 1, 'ticket_promedio_cent' => 2715, 'frente_al_promedio_bp' => -4356],
+        ])
         ->and(array_column($ventas['por_canal'], 'venta_neta_cent', 'nombre'))->toBe(['Salón' => 7620, 'Delivery propio' => 2000])
         ->and(array_column($ventas['por_persona'], 'venta_neta_cent', 'nombre'))->toBe(['Sara' => 4905, 'Sin persona asignada' => 2715, 'Ana' => 2000])
         ->and(array_map(fn (array $plato) => [$plato['producto_id'], $plato['unidades_mil'], $plato['venta_neta_cent']], $ventas['por_plato']))
@@ -97,11 +101,36 @@ it('desglosa las ventas por día, canal, persona y plato, y todo suma lo mismo',
     }
 });
 
+it('hoy es el día operativo hasta la hora de corte, también para toda la empresa', function (string $momento, string $dia) {
+    ventasDeEjemplo();
+    config(['acceso.horas_de_sesion' => 1_000_000]);
+    $this->travelTo($momento);
+    $hoy = fn (array $datos) => reporte('ventas', $datos)->assertOk()->json('por_dia.0.dia');
+
+    expect([$hoy([]), $hoy(['local_id' => $this->local]), test()->withToken(Entrada::token('Ana'))->getJson('v1/sesion')->json('locales.0.hora_corte')])->toBe([$dia, $dia, '05:00']);
+})->with([
+    'a la 1 de la madrugada' => ['2026-12-11 06:00:00', '2026-12-10'],
+    'justo antes del corte' => ['2026-12-11 09:59:00', '2026-12-10'],
+]);
+
 it('compara con el periodo anterior de igual duración', function () {
     ventasDeEjemplo();
 
     reporte('ventas', ['desde' => '2026-12-12', 'hasta' => '2026-12-13'])
         ->assertJson(['venta_neta_cent' => 0, 'ticket_promedio_cent' => null, 'por_dia' => [], 'anterior' => ['desde' => '2026-12-10', 'hasta' => '2026-12-11', 'venta_neta_cent' => 9620]]);
+    reporte('resumen', ['desde' => '2026-12-12', 'hasta' => '2026-12-13'])->assertJsonPath('anterior', ['desde' => '2026-12-10', 'hasta' => '2026-12-11', 'venta_neta_cent' => 9620]);
+    reporte('resumen', DEL_DIEZ_AL_ONCE)->assertJsonPath('anterior', null);
+});
+
+it('compara cada día con el promedio de los días con ventas', function () {
+    enA(function () {
+        Cuenta::cobrada($this->local, '2026-12-10', '2026-12-10 20:00+00')->con($this->brasa, 'Brasa', 1, 3000, 0);
+        Cuenta::cobrada($this->local, '2026-12-12', '2026-12-12 20:00+00')->con($this->brasa, 'Brasa', 1, 1000, 0);
+    });
+
+    $dias = reporte('ventas', ['desde' => '2026-12-10', 'hasta' => '2026-12-12'])->assertJsonPath('promedio_por_dia_cent', 2000)->json('por_dia');
+    expect(array_column($dias, 'frente_al_promedio_bp', 'dia'))->toBe(['2026-12-10' => 5000, '2026-12-11' => -10000, '2026-12-12' => -5000])
+        ->and(array_column($dias, 'ticket_promedio_cent'))->toBe([3000, null, 1000]);
 });
 
 it('una venta anulada el mismo día no suma, y otro día resta el día en que se anula', function () {
@@ -272,6 +301,61 @@ it('avisa del stock negativo o bajo y de la caja que quedó abierta', function (
     ])->and($avisos('Gema'))->toBe([])->and(array_column($avisos('Ana'), 'tipo'))->toBe(['caja_sin_cerrar', 'stock_negativo', 'stock_bajo']);
 });
 
+it('avisa del costo laboral sobre la meta solo a quien ve costos', function () {
+    config(['acceso.horas_de_sesion' => 1_000_000]);
+    $this->travelTo('2026-12-12 15:00:00');
+    ventasDeEjemplo();
+    PersonalDePrueba::jornada($this->a, $this->supervisor, '2026-12-10 10:00', '2026-12-10 11:00');
+    PersonalDePrueba::costo($this->a, $this->supervisor, 1200, '2026-12-01');
+    $avisos = fn (string $quien) => collect(test()->withToken(Entrada::token($quien))->getJson('v1/avisos')->assertOk()->json('datos'))->where('tipo', 'costo_laboral_alto')->values()->all();
+    $meta = fn (?int $bp) => enA(fn () => DB::table('local')->where('id', $this->local)->update(['meta_laboral_bp' => $bp]));
+
+    $meta(1000);
+    expect($avisos('Ana'))->toHaveCount(1)->and($avisos('Ana')[0])->toMatchArray(['local' => 'Centro', 'datos' => ['valor_bp' => 1738, 'referencia_bp' => 1000, 'desde' => '2026-12-05', 'hasta' => '2026-12-11']])
+        ->and($avisos('Sara'))->toBe([]);
+    $meta(1738);
+    expect($avisos('Ana'))->toBe([]);
+    $meta(null);
+    expect($avisos('Ana'))->toBe([]);
+});
+
+it('avisa del plato que menos margen deja frente al promedio de la carta', function () {
+    PersonaActual::fijar($this->ana);
+    enA(function () {
+        DB::table('empresa_regimen')->insert(['tenant_id' => $this->a->id, 'regimen' => 'general', 'vigente_desde' => '2026-01-01']);
+        $pollo = Cocina::insumo('Pollo');
+        Cocina::comprar($this->local, $pollo, 10000, 1000);
+        $fondos = Cocina::categoria('Otros');
+        $caro = Cocina::plato('Mostrito', $fondos, [new Ingrediente($pollo, 1500000, 10000)]);
+        $bueno = Cocina::plato('Ensalada', $fondos, [new Ingrediente($pollo, 100000, 10000)]);
+        Cocina::lista([$caro => 2360, $bueno => 2360]);
+    });
+    $avisos = fn (string $quien) => collect(test()->withToken(Entrada::token($quien))->getJson('v1/avisos')->assertOk()->json('datos'))->where('tipo', 'margen_bajo')->where('local', 'Centro')->values()->all();
+
+    expect($avisos('Ana'))->toHaveCount(1)->and($avisos('Ana')[0]['nombres'])->toBe(['Mostrito'])
+        ->and($avisos('Ana')[0]['datos'])->toMatchArray(['valor_bp' => 2500, 'referencia_bp' => 6000])->and($avisos('Sara'))->toBe([]);
+});
+
+it('avisa del cambio de tasa con la fecha y la tasa guardadas', function () {
+    config(['acceso.horas_de_sesion' => 1_000_000]);
+    enA(fn () => DB::table('empresa_regimen')->insert(['tenant_id' => $this->a->id, 'regimen' => 'restaurante_mype', 'vigente_desde' => '2026-01-01']));
+    $avisos = function (string $ahora, string $quien = 'Ana') {
+        $this->travelTo($ahora);
+
+        return collect(test()->withToken(Entrada::token($quien))->getJson('v1/avisos')->assertOk()->json('datos'))->where('tipo', 'cambio_de_tasa')->values()->all();
+    };
+    $tasa = fn (string $dia) => enA(fn () => DB::table('tasa_impuesto')->where('regimen', 'restaurante_mype')->where('vigente_desde', $dia)->value('tasa_bp'));
+
+    expect($avisos('2026-11-30 15:00:00'))->toBe([])->and($avisos('2026-12-10 15:00:00', 'Sara'))->toBe([]);
+    $aviso = $avisos('2026-12-10 15:00:00');
+    expect($aviso)->toHaveCount(1)->and($aviso[0]['local_id'])->toBeNull()->and($aviso[0]['datos'])->toBe([
+        'fecha' => '2027-01-01', 'regimen' => 'restaurante_mype', 'tasa_antes_bp' => $tasa('2026-01-01'), 'tasa_despues_bp' => $tasa('2027-01-01'), 'confirmada' => false,
+    ])->and($avisos('2027-01-02 15:00:00'))->toBe([]);
+
+    enA(fn () => DB::table('empresa_regimen')->insert(['tenant_id' => $this->a->id, 'regimen' => 'general', 'vigente_desde' => '2027-02-01']));
+    expect($avisos('2027-01-10 15:00:00')[0]['datos'])->toMatchArray(['fecha' => '2027-02-01', 'regimen' => 'general', 'tasa_antes_bp' => $tasa('2027-01-01')]);
+});
+
 it('la caja del mismo día operativo todavía no avisa', function () {
     enA(fn () => Cuenta::guardar('turno_caja', ['id' => (string) Str::uuid(), 'local_id' => $this->local, 'caja_id' => $this->a->cajaId, 'dispositivo_id' => Cuenta::dispositivo($this->local),
         'dia_operativo' => '2026-12-10', 'abierto_por' => $this->ana, 'abierto_en' => '2026-12-10 15:00+00', 'fondo_cent' => 0]));
@@ -326,7 +410,7 @@ it('muestra el costo laboral y la auditoría solo cuando están completos', func
             $plantilla = DB::table('checklist_plantilla')->insertGetId(['tenant_id' => $this->a->id, 'nombre' => $momento, 'momento' => $momento]);
             foreach ($puntajes as $puntaje) {
                 Cuenta::guardar('checklist_ejecucion', ['id' => (string) Str::uuid(), 'local_id' => $this->local, 'plantilla_id' => $plantilla, 'usuario_id' => $this->ana,
-                    'iniciado_en' => '2026-12-10 20:00+00', 'firmado_en' => '2026-12-10 21:00+00', 'puntaje_bp' => $puntaje]);
+                    'iniciado_en' => '2026-12-10 20:00+00', 'firmado_en' => '2026-12-10 21:00+00', 'firmado_por' => $this->ana, 'puntaje_bp' => $puntaje]);
             }
         }
     });

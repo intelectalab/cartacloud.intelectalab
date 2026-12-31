@@ -10,10 +10,12 @@ use Pos\Infrastructure\Configuracion\Empresa;
 
 final class SeriesDeCaja
 {
+    private const string NOTA_DE_CREDITO = '07';
+
     /** @return Collection<int, Serie> */
     public function activas(int $cajaId): Collection
     {
-        return Serie::query()->where('caja_id', $cajaId)->where('estado', 'activa')->orderBy('serie')->get();
+        return Serie::query()->where('caja_id', $cajaId)->where('estado', 'activa')->where('emisor', Serie::DEL_EQUIPO)->orderBy('serie')->get();
     }
 
     /** @return list<string> */
@@ -26,6 +28,15 @@ final class SeriesDeCaja
         foreach ($nuevas as $tipo => $serie) {
             Serie::query()->create(['caja_id' => $cajaId, 'tipo' => (string) $tipo, 'serie' => $serie]);
         }
+        /** @var array<string, string> $prefijos */
+        $prefijos = config()->array('sunat.series_de_notas_del_equipo');
+        $usadas = array_values(Serie::query()->where('tipo', self::NOTA_DE_CREDITO)->pluck('serie')->all());
+        foreach ($prefijos as $modifica => $prefijo) {
+            $serie = NumeracionDeSeries::siguienteCon($prefijo, $usadas);
+            Serie::query()->create(['caja_id' => $cajaId, 'tipo' => self::NOTA_DE_CREDITO, 'serie' => $serie, 'modifica_tipo' => (string) $modifica]);
+            $nuevas[] = $serie;
+        }
+        $nuevas = array_values($nuevas);
         sort($nuevas);
 
         return $nuevas;

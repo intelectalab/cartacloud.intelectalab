@@ -4,6 +4,7 @@ return [
     'accepted' => 'Marca esta casilla para continuar.',
     'array' => 'Agrega los datos como una lista.',
     'boolean' => 'Elige sí o no.',
+    'after_or_equal' => 'Elige una fecha final igual o posterior a la inicial.',
     'date' => 'Escribe una fecha válida.',
     'date_format' => 'Escribe la fecha y la hora completas.',
     'digits' => 'Escribe exactamente :digits cifras.',

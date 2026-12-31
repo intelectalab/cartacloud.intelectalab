@@ -1,5 +1,5 @@
 import type { FormaDePago } from '../datos/tipos';
-import type { PagoPedido } from './caja';
+import type { PagoPedido, TarjetaDePago } from './caja';
 
 export interface PagoEnCurso {
   pagos: PagoPedido[];
@@ -22,7 +22,10 @@ export const vueltoCent = ({ pagos, entregadoCent }: PagoEnCurso): number =>
 
 function acumular(pagos: readonly PagoPedido[], nuevo: PagoPedido): PagoPedido[] {
   const igual = pagos.find(
-    ({ forma, esPropina }) => forma === nuevo.forma && esPropina === nuevo.esPropina,
+    ({ forma, esPropina, tarjeta }) =>
+      forma === nuevo.forma &&
+      esPropina === nuevo.esPropina &&
+      tarjeta?.codigo === nuevo.tarjeta?.codigo,
   );
   return igual
     ? pagos.map((pago) =>
@@ -36,11 +39,17 @@ export function sumarPago(
   importeCent: number,
   forma: FormaDePago,
   montoCent: number,
+  tarjeta?: TarjetaDePago,
 ): PagoEnCurso {
   const montoQueCuenta = Math.min(montoCent, faltaCent(importeCent, pago));
   if (montoQueCuenta <= 0) return pago;
   return {
-    pagos: acumular(pago.pagos, { forma, montoCent: montoQueCuenta, esPropina: false }),
+    pagos: acumular(pago.pagos, {
+      forma,
+      montoCent: montoQueCuenta,
+      esPropina: false,
+      ...(tarjeta ? { tarjeta } : {}),
+    }),
     entregadoCent: pago.entregadoCent + (forma === 'efectivo' ? montoCent : 0),
   };
 }

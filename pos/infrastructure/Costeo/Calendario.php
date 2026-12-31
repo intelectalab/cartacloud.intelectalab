@@ -3,7 +3,6 @@
 namespace Pos\Infrastructure\Costeo;
 
 use Core\Auth\Tenancy\Tenancy;
-use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Pos\Domain\Caja\DiaOperativo;
@@ -15,16 +14,26 @@ final class Calendario
 
     public static function hoy(): string
     {
-        return DiaOperativo::fechaDeEmision(new DateTimeImmutable, self::ZONA);
+        return DiaOperativo::fechaDeEmision(now()->toDateTimeImmutable(), self::ZONA);
     }
 
     public static function diaOperativo(int $localId): string
     {
         return DiaOperativo::de(
-            new DateTimeImmutable,
+            now()->toDateTimeImmutable(),
             self::ZONA,
             (string) Local::query()->findOrFail($localId)->getAttribute('hora_corte'),
         );
+    }
+
+    public static function diaOperativoDe(?int $localId): string
+    {
+        if ($localId !== null) {
+            return self::diaOperativo($localId);
+        }
+        $ultimoCorte = Local::query()->where('activo', true)->max('hora_corte');
+
+        return DiaOperativo::de(now()->toDateTimeImmutable(), self::ZONA, is_string($ultimoCorte) ? $ultimoCorte : '00:00:00');
     }
 
     /**
@@ -32,11 +41,13 @@ final class Calendario
      *
      * @param  Builder<TModel>  $consulta
      * @param  literal-string  $columna
+     * @param  literal-string  $columnaDeLocal
      */
-    public static function enPeriodo(Builder $consulta, string $columna, int $localId, ?string $desde, ?string $hasta): void
+    public static function enPeriodo(Builder $consulta, string $columna, ?int $localId, ?string $desde, ?string $hasta, string $columnaDeLocal = 'local_id'): void
     {
-        $limite = "((?::date + ?::int + (select hora_corte from local where tenant_id = ? and id = ?)) at time zone '".self::ZONA."')";
-        $local = [Tenancy::actual(), $localId];
+        $local = $localId === null ? [Tenancy::actual()] : [Tenancy::actual(), $localId];
+        $suyo = $localId === null ? $columnaDeLocal : '?';
+        $limite = "((?::date + ?::int + (select hora_corte from local where tenant_id = ? and id = $suyo)) at time zone '".self::ZONA."')";
         if ($desde !== null) {
             $consulta->whereRaw("$columna >= $limite", [$desde, 0, ...$local]);
         }

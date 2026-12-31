@@ -4,6 +4,8 @@ export interface EstadoDeCaja {
   local: string;
   equipo: string | null;
   ultimo_contacto: string | null;
+  sin_subir: number | null;
+  sin_subir_en: string | null;
   turno_id: string | null;
   abierto_en: string | null;
   abrio: string | null;

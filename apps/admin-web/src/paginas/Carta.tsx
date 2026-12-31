@@ -3,20 +3,28 @@ import {
   BookOpen,
   ChartScatter,
   CircleSlash,
+  FileUp,
   FolderTree,
+  Lightbulb,
   ListChecks,
   Percent,
   Store,
   Tags,
+  TicketPercent,
+  UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useConsulta } from '../api/contexto';
 import { Agotados } from '../carta/Agotados';
+import { ImportarCarta } from '../carta/ImportarCarta';
+import { ListaDeCombos } from '../carta/ListaDeCombos';
 import { ListaDePlatos } from '../carta/ListaDePlatos';
 import { MargenPorPlato } from '../carta/MargenPorPlato';
+import { Promociones } from '../carta/Promociones';
 import { SegunCarta } from '../carta/SegunCarta';
+import { Sugerencias } from '../carta/Sugerencias';
 import { Vacio } from '../componentes/Estados';
 import { ListaDesplegable } from '../componentes/ListaDesplegable';
 import { Tarjeta } from '../componentes/Tarjeta';
@@ -165,6 +173,10 @@ function Menu({ local }: { local: string }) {
             <TablaCompleta<Plato>
               nombre="platos por contribución"
               consulta={consulta}
+              exportar={{
+                reporte: 'ingenieria_menu',
+                parametros: { local_id: local, desde, hasta, categoria_id: categoria },
+              }}
               filasDe={datos.platos}
               vacia="Todavía no hay ventas en este periodo"
               claveDe={({ producto_id }) => String(producto_id)}
@@ -274,6 +286,14 @@ export const SECCIONES_DE_LA_CARTA: readonly EntradaDelIndice[] = [
   ),
   seccion('platos', 'Carta', 'Platos', BookOpen, <ListaDePlatos />),
   seccion(
+    'combos',
+    'Carta',
+    'Combos',
+    UtensilsCrossed,
+    <ListaDeCombos />,
+    'Varios platos a un solo precio. Cada uno llega a su área de preparación.',
+  ),
+  seccion(
     'categorias',
     'Carta',
     'Categorías',
@@ -289,6 +309,14 @@ export const SECCIONES_DE_LA_CARTA: readonly EntradaDelIndice[] = [
     'Lo que se pregunta al pedir un plato: término, acompañamiento o extras.',
   ),
   seccion(
+    'importar',
+    'Carta',
+    'Subir desde Excel',
+    FileUp,
+    <ImportarCarta />,
+    'Agrega platos nuevos. No cambia los que ya tienes.',
+  ),
+  seccion(
     'precios',
     'Venta',
     'Listas de precios',
@@ -296,6 +324,20 @@ export const SECCIONES_DE_LA_CARTA: readonly EntradaDelIndice[] = [
     <ListaDeRecurso recurso="listasDePrecio" icono={Tags} />,
     'Usa una lista por cada forma de vender: salón, delivery o aplicaciones.',
   ),
+  {
+    id: 'promociones',
+    grupo: 'Venta',
+    nombre: 'Promociones',
+    icono: TicketPercent,
+    contenido: <Promociones />,
+  },
+  {
+    id: 'sugerencias',
+    grupo: 'Venta',
+    nombre: 'Sugerencias',
+    icono: Lightbulb,
+    contenido: <Sugerencias />,
+  },
   seccion('agotados', 'Venta', 'Agotados', CircleSlash, <Agotados />),
 ];
 

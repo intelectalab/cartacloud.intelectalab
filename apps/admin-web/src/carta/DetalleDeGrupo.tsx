@@ -7,14 +7,17 @@ import { Boton } from '../componentes/Boton';
 import { Detalle } from '../componentes/Detalle';
 import { SegunConsulta } from '../componentes/Estados';
 import { Tarjeta } from '../componentes/Tarjeta';
+import { useSesion } from '../estructura/sesion';
 import { AccionesDeRecurso } from '../recursos/AccionesDeRecurso';
 import { FormularioDeRecurso } from '../recursos/FormularioDeRecurso';
 import { cuantasSeEligen } from '../recursos/recursos';
 import { clases } from '../util/clases';
 import { soles } from '../util/formato';
+import { InsumosDeLaOpcion } from './InsumosDeLaOpcion';
 import type { Grupo } from './tipos';
 
 function Ficha({ grupo, recargar }: { grupo: Grupo; recargar: () => void }) {
+  const { capacidadesDeEmpresa } = useSesion();
   const [creando, setCreando] = useState(false);
   return (
     <>
@@ -54,6 +57,7 @@ function Ficha({ grupo, recargar }: { grupo: Grupo; recargar: () => void }) {
               <strong className="renglon-valor">
                 {opcion.precio_cent === 0 ? 'Sin costo' : `+ ${soles(opcion.precio_cent)}`}
               </strong>
+              {capacidadesDeEmpresa.has('receta.editar') && <InsumosDeLaOpcion opcion={opcion} />}
               <AccionesDeRecurso soloIconos recurso="opciones" fila={opcion} alCambiar={recargar} />
             </li>
           ))}

@@ -9,8 +9,12 @@ use Tests\Acceso\Entrada;
 use Tests\Aislamiento\EmpresaDePrueba;
 use Tests\Aislamiento\Modelos\LocalDePrueba;
 use Tests\Aislamiento\RecorridoDeRutas;
+use Tests\Cadena\Servidor\CadenaDePrueba;
+use Tests\Canales\Servidor\CanalesDePrueba;
 use Tests\Carta\CartaDePrueba;
 use Tests\Clientes\ClientesDePrueba;
+use Tests\Comercial\Servidor\ComercialDePrueba;
+use Tests\Comprobantes\ComprobantesDePrueba;
 use Tests\Costeo\Servidor\CostosDePrueba;
 use Tests\Dispositivos\EquipoDePrueba;
 use Tests\Permisos\Servidor\Equipo;
@@ -37,8 +41,8 @@ function fugasDeLasRutas(): array
         ...PersonalDePrueba::crear($empresa),
         'impresoraId' => Tenancy::ejecutarComo($empresa->id, fn () => Impresora::query()->create(['local_id' => $empresa->localId, 'nombre' => 'Barra', 'ip' => '192.168.1.50', 'uso' => 'ambos'])->id),
     ]);
-    $propia = CostosDePrueba::agregarA(ClientesDePrueba::agregarA($conEquipo(test()->a, 'Ana')));
-    $ajena = CostosDePrueba::agregarA(ClientesDePrueba::agregarA($conEquipo(test()->b, 'Beto')));
+    $propia = ComprobantesDePrueba::agregarA(ComercialDePrueba::agregarA(CadenaDePrueba::agregarA(CanalesDePrueba::agregarA(CostosDePrueba::agregarA(ClientesDePrueba::agregarA($conEquipo(test()->a, 'Ana')))))));
+    $ajena = ComprobantesDePrueba::agregarA(ComercialDePrueba::agregarA(CadenaDePrueba::agregarA(CanalesDePrueba::agregarA(CostosDePrueba::agregarA(ClientesDePrueba::agregarA($conEquipo(test()->b, 'Beto')))))));
 
     return RecorridoDeRutas::fugas($propia, $ajena, Entrada::token('Ana'), EquipoDePrueba::tokenDelActivo($propia));
 }

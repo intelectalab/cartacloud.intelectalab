@@ -29,6 +29,16 @@ const rutasMigradas =
         `${ESQUEMA}/indices_de_reportes.sql`,
         `${ESQUEMA}/ia.sql`,
         `${ESQUEMA}/sitio_y_equipo_interno.sql`,
+        `${ESQUEMA}/nodo_local.sql`,
+        `${ESQUEMA}/puntos_de_atencion.sql`,
+        `${ESQUEMA}/comprobantes_electronicos.sql`,
+        `${ESQUEMA}/cadena.sql`,
+        `${ESQUEMA}/canales.sql`,
+        `${ESQUEMA}/gestion_diaria.sql`,
+        `${ESQUEMA}/suscripciones_y_pronostico.sql`,
+        `${ESQUEMA}/correo.sql`,
+        `${ESQUEMA}/comercial.sql`,
+        `${ESQUEMA}/cola_de_equipos.sql`,
       ];
 const bases = {
   cartacloud_comparar_documentado: [rutaDocumentada],

@@ -50,6 +50,7 @@ final readonly class TurnosDeCajaController
 
         return new JsonResponse(['datos' => array_map(fn (array $caja): array => [
             ...$caja, 'abierto_en' => self::enUtc($caja['abierto_en']), 'ultimo_contacto' => self::enUtc($caja['ultimo_contacto']),
+            'sin_subir_en' => self::enUtc($caja['sin_subir_en']),
         ], $cajas)]);
     }
 

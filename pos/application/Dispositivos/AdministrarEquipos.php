@@ -49,7 +49,13 @@ final readonly class AdministrarEquipos
     {
         $codigo = CodigoSecreto::leer($texto) ?? throw ErrorDeDispositivos::CodigoVencido->problema();
         Tenancy::fijar($codigo->empresaId);
-        $cajaId = self::vigentes()->where('codigo_hash', $codigo->resumen())->value('caja_id') ?? throw ErrorDeDispositivos::CodigoVencido->problema();
+        $encontrado = self::vigentes()->where('codigo_hash', $codigo->resumen())->first() ?? throw ErrorDeDispositivos::CodigoVencido->problema();
+        $cajaId = $encontrado->caja_id;
+        if ($cajaId === null) {
+            return DB::transaction(fn (): EquipoRegistrado => AdministrarEquiposDelSalon::registrar(
+                self::vigentes()->whereKey($encontrado->id)->lockForUpdate()->first() ?? throw ErrorDeDispositivos::CodigoVencido->problema(), $nombre, $version,
+            ));
+        }
 
         return $this->enCaja($cajaId, function (Caja $caja) use ($codigo, $nombre, $version): EquipoRegistrado {
             $enlace = self::vigentes()->where('codigo_hash', $codigo->resumen())->lockForUpdate()->first() ?? throw ErrorDeDispositivos::CodigoVencido->problema();
@@ -77,7 +83,7 @@ final readonly class AdministrarEquipos
     /** @param  array<string, int>  $correlativos */
     public function liberar(Dispositivo $dispositivo, int $colaPendiente, array $correlativos): void
     {
-        $this->enCaja($dispositivo->caja_id, function (Caja $caja) use ($dispositivo, $colaPendiente, $correlativos): void {
+        $this->enCaja($dispositivo->caja_id ?? throw ErrorDeDispositivos::CajaSinEquipo->problema(), function (Caja $caja) use ($dispositivo, $colaPendiente, $correlativos): void {
             $recibidos = $this->series->activas($caja->id)->pluck('ultimo_correlativo_recibido', 'serie')->all();
             ksort($recibidos);
             ksort($correlativos);

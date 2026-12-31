@@ -103,9 +103,28 @@ export function crearInsumosDePrueba() {
       ]);
     }
     if (camino === 'reportes/existencias') {
-      return responder({ insumos: 2, por_comprar: 1, en_negativo: 1, valor_cent: 3700000 });
+      return responder({
+        insumos: 2,
+        por_comprar: 1,
+        en_negativo: 1,
+        valor_cent: 3700000,
+        por_modo: [
+          { modo: 'receta', insumos: 2, ejemplos: ['Limón', 'Pollo'] },
+          { modo: 'conteo', insumos: 1, ejemplos: ['Aceite'] },
+          { modo: 'ninguna', insumos: 0, ejemplos: [] },
+        ],
+      });
     }
-    if (camino === 'reportes/mermas') return responder({ registros: 1, costo_cent: 4850 });
+    if (camino === 'reportes/mermas')
+      return responder({
+        registros: 1,
+        costo_cent: 4850,
+        por_clase: [
+          { clase: 'preparacion', registros: null, costo_cent: 14550, parte_bp: 7500 },
+          { clase: 'almacen', registros: 1, costo_cent: 4850, parte_bp: 2500 },
+          { clase: 'servicio', registros: 0, costo_cent: 0, parte_bp: 0 },
+        ],
+      });
     if (camino === 'existencias') {
       const filas = EXISTENCIAS.filter(
         ({ estado }) => parametros['por_comprar'] !== 'true' || estado !== 'normal',

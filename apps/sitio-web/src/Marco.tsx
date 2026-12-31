@@ -148,13 +148,13 @@ export function Cabecera({ ajustes }: { ajustes: Ajustes | null }) {
               </Ir>
             ),
           )}
-          <a className="solo-en-menu" href={PANEL}>
+          <a className="solo-en-menu" href={`${PANEL}/ingresar`}>
             {ajustes?.botones?.ingresar ?? 'Ingresar'}
           </a>
         </nav>
         <div className="cabecera-acciones">
           <CambiarTema />
-          <a className="ingresar" href={PANEL}>
+          <a className="ingresar" href={`${PANEL}/ingresar`}>
             <LogIn size={17} aria-hidden />
             {ajustes?.botones?.ingresar ?? 'Ingresar'}
           </a>

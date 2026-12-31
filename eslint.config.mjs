@@ -67,12 +67,12 @@ export default defineConfig([
     files: [
       'packages/*/tests/**/*.ts',
       '*.config.ts',
-      'apps/{admin-web,pos-web,sitio-web,backoffice}/*.config.ts',
+      'apps/{admin-web,pos-web,sitio-web,carta-web,backoffice}/*.config.ts',
     ],
     extends: [tseslint.configs.strict],
   },
   {
-    files: ['apps/{admin-web,pos-web,sitio-web,backoffice}/{src,tests}/**/*.{ts,tsx}'],
+    files: ['apps/{admin-web,pos-web,sitio-web,carta-web,backoffice}/{src,tests}/**/*.{ts,tsx}'],
     extends: [tseslint.configs.strictTypeChecked, reactHooks.configs.flat['recommended-latest']],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
@@ -82,6 +82,18 @@ export default defineConfig([
         'error',
         { varsIgnorePattern: '^_', argsIgnorePattern: '^_', ignoreRestSiblings: true },
       ],
+    },
+  },
+  {
+    files: ['apps/nodo-local/{src,tests}/**/*.ts'],
+    extends: [tseslint.configs.strictTypeChecked],
+    languageOptions: {
+      globals: { process: 'readonly', console: 'readonly' },
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      'no-control-regex': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
     },
   },
   {

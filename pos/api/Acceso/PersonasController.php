@@ -7,6 +7,9 @@ use Core\Api\Orden;
 use Core\Api\Pagina;
 use Core\Api\Problema;
 use Core\Auth\Acceso\Accesos;
+use Core\Auth\PersonaActual;
+use Core\Notify\Correo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -15,26 +18,33 @@ use Pos\Api\Busqueda;
 use Pos\Api\Motivo;
 use Pos\Application\Permisos\AdministrarAsignaciones;
 use Pos\Application\Permisos\AdministrarPersonas;
+use Pos\Domain\Permisos\Capacidad;
 use Pos\Infrastructure\Permisos\AsignacionDeRol;
+use Pos\Infrastructure\Permisos\AsignacionesGuardadas;
 use Pos\Infrastructure\Permisos\Persona;
 
 final readonly class PersonasController
 {
-    public function __construct(private AdministrarPersonas $personas, private AdministrarAsignaciones $asignaciones) {}
+    public function __construct(private AdministrarPersonas $personas, private AdministrarAsignaciones $asignaciones, private AsignacionesGuardadas $guardadas) {}
 
     public function listar(Request $peticion): JsonResponse
     {
-        $consulta = Persona::query()->with(['asignaciones.rol', 'asignaciones.local']);
+        $suyos = $this->localesQueAdministra();
+        $consulta = self::conAsignaciones($suyos)
+            ->when($suyos !== null, fn (Builder $personas) => $personas->whereHas('asignaciones', fn (Builder $asignaciones) => $asignaciones->whereIn('local_id', $suyos)));
         Busqueda::aplicar($peticion, $consulta, ['nombre', 'puesto', 'usuario_pos']);
 
-        return Pagina::de($peticion, $consulta, new Orden('usuarios', ['nombre' => 'asc']), self::presentar(...));
+        return Pagina::de($peticion, $consulta, new Orden('usuarios', ['nombre' => 'asc']), fn (Persona $persona): array => self::presentar($persona, $suyos));
     }
 
     public function ver(int $usuario): JsonResponse
     {
-        $persona = Persona::query()->with(['asignaciones.rol', 'asignaciones.local'])->findOrFail($usuario);
+        $suyos = $this->localesQueAdministra();
+        $persona = self::conAsignaciones($suyos)
+            ->when($suyos !== null, fn (Builder $personas) => $personas->whereIn('id', AsignacionDeRol::query()->select('usuario_id')->whereIn('local_id', $suyos)))
+            ->findOrFail($usuario);
 
-        return new JsonResponse([...self::presentar($persona), 'correo' => Accesos::correoDe($usuario)]);
+        return new JsonResponse([...self::presentar($persona, $suyos), 'correo' => $suyos === null ? Accesos::correoDe($usuario) : null]);
     }
 
     public function crear(Request $peticion): JsonResponse
@@ -96,7 +106,7 @@ final readonly class PersonasController
     {
         $peticion->validate(['correo' => ['required', 'string', 'email', 'max:254']]);
 
-        return new JsonResponse(['enlace' => $this->personas->crearEnlace($usuario, $peticion->string('correo')->value())], 201);
+        return new JsonResponse(['enlace' => $this->personas->crearEnlace($usuario, $peticion->string('correo')->value()), 'por_correo' => Correo::activo()], 201);
     }
 
     public function asignar(Request $peticion, int $usuario): JsonResponse
@@ -118,11 +128,33 @@ final readonly class PersonasController
         return response()->noContent();
     }
 
-    /** @return array<string, mixed> */
-    private static function presentar(Persona $persona): array
+    /** @return list<int>|null */
+    private function localesQueAdministra(): ?array
+    {
+        return $this->guardadas->permisosDe(PersonaActual::exigir())->localesCon(Capacidad::UsuarioGestionar);
+    }
+
+    /**
+     * @param  list<int>|null  $locales
+     * @return Builder<Persona>
+     */
+    private static function conAsignaciones(?array $locales): Builder
+    {
+        return Persona::query()->with([
+            'asignaciones' => fn ($asignaciones) => $asignaciones->when($locales !== null, fn ($suyas) => $suyas->whereIn('local_id', $locales)),
+            'asignaciones.rol', 'asignaciones.local',
+        ]);
+    }
+
+    /**
+     * @param  list<int>|null  $locales
+     * @return array<string, mixed>
+     */
+    private static function presentar(Persona $persona, ?array $locales = null): array
     {
         return [
             ...Arr::only($persona->attributesToArray(), ['id', 'nombre', 'puesto', 'usuario_pos', 'documento', 'telefono', 'activo', 'pide_pin', 'autoriza_lo_propio']),
+            ...($locales === null ? [] : ['documento' => null]),
             'tiene_pin' => $persona->pin_hash !== null,
             'asignaciones' => $persona->asignaciones->map(self::presentarAsignacion(...))->all(),
         ];

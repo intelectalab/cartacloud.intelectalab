@@ -25,7 +25,7 @@ async function coincide(usuario: Usuario, pin: string | null): Promise<boolean> 
   return esperado.reduce((distinto, byte, i) => distinto | (byte ^ (obtenido[i] ?? 0)), 0) === 0;
 }
 
-async function comprobar(
+export async function comprobar(
   puesto: Puesto,
   usuarioId: number,
   pin: string | null,

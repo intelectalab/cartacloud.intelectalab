@@ -23,6 +23,9 @@ enum MotivoDeRechazo: string
     case TurnoYaCerrado = 'turno_ya_cerrado';
     case VentaNoEncontrada = 'venta_no_encontrada';
     case VentaYaAnulada = 'venta_ya_anulada';
+    case ComprobanteNoEncontrado = 'comprobante_no_encontrado';
+    case NotaYaEmitida = 'nota_ya_emitida';
+    case EquipoSinCaja = 'equipo_sin_caja';
 
     public function detalle(): string
     {
@@ -44,6 +47,9 @@ enum MotivoDeRechazo: string
             self::TurnoYaCerrado => 'Este turno ya se cerró. Actualiza la pantalla para ver el resultado.',
             self::VentaNoEncontrada => 'No encontramos la venta. Espera a que termine de subir o búscala otra vez.',
             self::VentaYaAnulada => 'Esta venta ya estaba anulada.',
+            self::ComprobanteNoEncontrado => 'No encontramos el comprobante que se quiso corregir, o ya no es válido. Avisa a tu administrador.',
+            self::NotaYaEmitida => 'Ese comprobante ya tenía una nota de crédito. Revisa cuál es la correcta.',
+            self::EquipoSinCaja => 'Este equipo no es de caja. Haz esta operación desde la caja.',
         };
     }
 }

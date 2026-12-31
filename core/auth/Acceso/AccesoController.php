@@ -2,6 +2,8 @@
 
 namespace Core\Auth\Acceso;
 
+use Core\Audit\Bitacora;
+use Core\Auth\PersonaActual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -40,13 +42,13 @@ final readonly class AccesoController
 
     public function prepararSegundoFactor(): JsonResponse
     {
-        return new JsonResponse($this->segundoFactor->preparar());
+        return new JsonResponse($this->segundoFactor->preparar(self::cuenta()));
     }
 
     public function confirmarSegundoFactor(Request $peticion): Response
     {
         $peticion->validate(['codigo' => ['required', 'string', 'max:10']]);
-        $this->segundoFactor->confirmar($peticion->string('codigo')->value());
+        $this->segundoFactor->confirmar(self::cuenta(), $peticion->string('codigo')->value(), fn () => self::anotar(AccionDeAcceso::ActivarSegundoFactor));
 
         return response()->noContent();
     }
@@ -54,8 +56,24 @@ final readonly class AccesoController
     public function quitarSegundoFactor(Request $peticion): Response
     {
         $peticion->validate(['contrasena' => ['required', 'string', 'max:200']]);
-        $this->segundoFactor->quitar($peticion->string('contrasena')->value(), (string) $peticion->ip());
+        $cuenta = self::cuenta();
+        $this->segundoFactor->quitar(
+            $cuenta,
+            $peticion->string('contrasena')->value(),
+            new Intentos($cuenta->correo, (string) $peticion->ip()),
+            fn () => self::anotar(AccionDeAcceso::QuitarSegundoFactor),
+        );
 
         return response()->noContent();
+    }
+
+    private static function cuenta(): Cuenta
+    {
+        return Accesos::cuentaDe(PersonaActual::exigir());
+    }
+
+    private static function anotar(AccionDeAcceso $accion): void
+    {
+        Bitacora::registrar($accion, 'usuario', PersonaActual::exigir());
     }
 }

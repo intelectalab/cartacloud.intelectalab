@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import type { Parametros } from '../../api/cliente';
 import { usePeticion, type Consulta } from '../../api/contexto';
 import { RUTAS, type NombreDeRuta } from '../../api/rutas';
+import type { Descarga } from '../Descargar';
 import { Cargando, ErrorDeCarga, Vacio } from '../Estados';
 import { procesarFilas } from './filas';
 import {
@@ -83,8 +84,10 @@ export function TablaCompleta<T>({
   filtros: definidos = [],
   vacia,
   icono,
+  exportar,
   ...comunes
 }: Comunes<T> & {
+  exportar?: Descarga;
   consulta: Consulta<unknown>;
   filasDe: readonly T[];
   filtros?: readonly (Filtro & { cumple: (fila: T, valor: string) => boolean })[];
@@ -119,6 +122,7 @@ export function TablaCompleta<T>({
     <Tabla
       {...comunes}
       filas={visibles}
+      descarga={exportar}
       estado={estadoDe(consulta, visibles.length, buscando, vacia, icono)}
       busqueda={{
         valor: buscar,
@@ -165,8 +169,10 @@ export function TablaPorCursor<T>({
   vacia,
   icono,
   version = 0,
+  exportar,
   ...comunes
 }: Comunes<T> & {
+  exportar?: string;
   ruta: NombreDeRuta;
   subruta?: string;
   parametros: Parametros;
@@ -215,6 +221,7 @@ export function TablaPorCursor<T>({
     <Tabla
       {...comunes}
       filas={filas}
+      descarga={exportar === undefined ? undefined : { reporte: exportar, parametros: consultados }}
       estado={estadoDe(consulta, pagina?.datos.length ?? 0, buscando, vacia, icono)}
       busqueda={{ valor: texto, alCambiar: setTexto, motivo: sinBusqueda ?? null }}
       filtros={filtros}

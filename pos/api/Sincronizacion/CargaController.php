@@ -19,6 +19,7 @@ final readonly class CargaController
         $peticion->validate([
             'hora_dispositivo' => ['required', 'date'],
             'version_app' => ['nullable', 'string', 'max:40'],
+            'en_cola' => ['nullable', 'integer:strict', 'min:0', 'max:1000000'],
             'operaciones' => ['present', 'list', 'max:'.config()->integer('dispositivos.operaciones_por_lote')],
             'operaciones.*' => ['array'],
             'operaciones.*.operacion_uuid' => ['required', 'uuid', 'distinct:ignore_case'],
@@ -31,7 +32,8 @@ final readonly class CargaController
         $version = $peticion->input('version_app');
 
         return new JsonResponse([
-            'resultados' => $this->recibir->recibir($dispositivo, $operaciones, Carbon::parse($peticion->string('hora_dispositivo')->value()), is_string($version) ? $version : null),
+            'resultados' => $this->recibir->recibir($dispositivo, $operaciones, Carbon::parse($peticion->string('hora_dispositivo')->value()), is_string($version) ? $version : null,
+                $peticion->filled('en_cola') ? $peticion->integer('en_cola') : null),
             'hora_servidor' => now('UTC')->toIso8601ZuluString('millisecond'),
             'equipo' => $dispositivo->revocado_en === null ? 'activo' : 'revocado',
         ]);

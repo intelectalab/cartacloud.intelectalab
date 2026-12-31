@@ -46,6 +46,7 @@ function Ficha({ persona, recargar }: { persona: Persona; recargar: () => void }
     recargar();
   };
   const inactiva = persona.activo ? null : 'Primero reactiva a esta persona';
+  const deEmpresa = sesion.capacidadesDeEmpresa.has('usuario.gestionar');
   const propia = persona.id === sesion.id ? 'No puedes cambiar tu propio acceso' : null;
 
   const reactivar = async () => {
@@ -66,43 +67,45 @@ function Ficha({ persona, recargar }: { persona: Persona; recargar: () => void }
         datos={[
           { nombre: 'Puesto', valor: persona.puesto ?? 'Sin dato' },
           { nombre: 'Usuario de caja', valor: persona.usuario_pos },
-          { nombre: 'Documento', valor: persona.documento ?? 'Sin dato' },
+          ...(deEmpresa ? [{ nombre: 'Documento', valor: persona.documento ?? 'Sin dato' }] : []),
           { nombre: 'Teléfono', valor: persona.telefono ?? 'Sin dato' },
         ]}
         acciones={
-          <>
-            <Boton
-              icono={Pencil}
-              motivo={inactiva}
-              onClick={() => {
-                setAbierto('editar');
-              }}
-            >
-              Editar
-            </Boton>
-            {persona.activo ? (
+          deEmpresa && (
+            <>
               <Boton
-                icono={UserX}
-                motivo={propia}
+                icono={Pencil}
+                motivo={inactiva}
                 onClick={() => {
-                  setAbierto('desactivar');
+                  setAbierto('editar');
                 }}
               >
-                Desactivar
+                Editar
               </Boton>
-            ) : (
-              <Boton
-                icono={UserCheck}
-                variante="principal"
-                motivo={enviando ? 'Reactivando' : null}
-                onClick={() => {
-                  void reactivar();
-                }}
-              >
-                Reactivar
-              </Boton>
-            )}
-          </>
+              {persona.activo ? (
+                <Boton
+                  icono={UserX}
+                  motivo={propia}
+                  onClick={() => {
+                    setAbierto('desactivar');
+                  }}
+                >
+                  Desactivar
+                </Boton>
+              ) : (
+                <Boton
+                  icono={UserCheck}
+                  variante="principal"
+                  motivo={enviando ? 'Reactivando' : null}
+                  onClick={() => {
+                    void reactivar();
+                  }}
+                >
+                  Reactivar
+                </Boton>
+              )}
+            </>
+          )
         }
       />
       <div className="bloques">
@@ -153,42 +156,46 @@ function Ficha({ persona, recargar }: { persona: Persona; recargar: () => void }
             </ul>
           )}
         </Tarjeta>
-        <Tarjeta
-          titulo="Acceso al panel"
-          explica="Con un enlace, la persona crea su contraseña y entra al panel. Para la caja usa su usuario y su PIN."
-        >
-          <ul className="renglones">
-            <li className={clases(persona.correo === null && 'renglon-apagado')}>
-              <span className="renglon-icono">
-                {persona.correo === null ? (
-                  <MailX size={19} aria-hidden />
-                ) : (
-                  <Mail size={19} aria-hidden />
-                )}
-              </span>
-              <span className="recortado">{persona.correo ?? 'Todavía no tiene acceso'}</span>
-              <Boton
-                icono={Link2}
-                variante={persona.correo === null ? 'principal' : 'secundario'}
-                motivo={inactiva}
-                onClick={() => {
-                  setAbierto('enlace');
-                }}
-              >
-                Crear enlace
-              </Boton>
-            </li>
-          </ul>
-        </Tarjeta>
-        <PinYAutorizaciones
-          persona={persona}
-          inactiva={inactiva}
-          propia={propia}
-          recargar={recargar}
-          alPonerPin={() => {
-            setAbierto('pin');
-          }}
-        />
+        {deEmpresa && (
+          <>
+            <Tarjeta
+              titulo="Acceso al panel"
+              explica="Con un enlace, la persona crea su contraseña y entra al panel. Para la caja usa su usuario y su PIN."
+            >
+              <ul className="renglones">
+                <li className={clases(persona.correo === null && 'renglon-apagado')}>
+                  <span className="renglon-icono">
+                    {persona.correo === null ? (
+                      <MailX size={19} aria-hidden />
+                    ) : (
+                      <Mail size={19} aria-hidden />
+                    )}
+                  </span>
+                  <span className="recortado">{persona.correo ?? 'Todavía no tiene acceso'}</span>
+                  <Boton
+                    icono={Link2}
+                    variante={persona.correo === null ? 'principal' : 'secundario'}
+                    motivo={inactiva}
+                    onClick={() => {
+                      setAbierto('enlace');
+                    }}
+                  >
+                    Crear enlace
+                  </Boton>
+                </li>
+              </ul>
+            </Tarjeta>
+            <PinYAutorizaciones
+              persona={persona}
+              inactiva={inactiva}
+              propia={propia}
+              recargar={recargar}
+              alPonerPin={() => {
+                setAbierto('pin');
+              }}
+            />
+          </>
+        )}
       </div>
       {abierto === 'editar' && (
         <FormularioDeRecurso

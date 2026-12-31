@@ -1,5 +1,6 @@
 <?php
 
+use Core\Auth\Interno\EquipoInterno;
 use Core\Auth\Tenancy\Tenancy;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -92,7 +93,7 @@ it('la aplicación no tiene permiso para', function (string $sql) {
     'vaciar la bitácora' => 'truncate auditoria',
     'vaciar una partición de la bitácora' => 'truncate auditoria_2026_12',
     'crear una empresa' => "insert into empresa (core_tenant_id, ruc, razon_social, plan) values (1, '20333333333', 'X', 'local')",
-    'leer alertas internas' => 'select * from alerta_local',
+    'borrar una alerta interna' => 'delete from alerta_local',
     'quitar la seguridad' => 'alter table local disable row level security',
 ]);
 
@@ -110,4 +111,14 @@ it('dos empresas pueden usar el mismo identificador de operación en tarjetas de
     expect($consumir())->toBeTrue()
         ->and(Tenancy::ejecutarComo($this->b->id, $consumir))->toBeTrue()
         ->and(codigoDeRechazo($consumir))->toBe('23505');
+});
+
+it('un restaurante no ve ni escribe las alertas del equipo ni cambia los feriados', function () {
+    $alerta = ['empresa_id' => $this->a->id, 'local_id' => $this->a->localId, 'tipo' => 'sin_facturar_3_dias'];
+    EquipoInterno::ejecutar(fn () => DB::table('alerta_local')->insert($alerta));
+
+    expect(DB::table('alerta_local')->count())->toBe(0)
+        ->and(DB::table('alerta_local')->update(['nota' => 'x']))->toBe(0)
+        ->and(DB::table('feriado')->update(['nombre' => 'x']))->toBe(0)
+        ->and(codigoDeRechazo(fn () => DB::table('feriado')->insert(['fecha' => '2030-01-01', 'nombre' => 'x'])))->toBe('42501');
 });

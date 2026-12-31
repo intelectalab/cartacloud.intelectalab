@@ -2,8 +2,7 @@
 
 namespace Core\Auth\Acceso;
 
-use Core\Audit\Bitacora;
-use Core\Auth\PersonaActual;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use PragmaRX\Google2FA\Google2FA;
@@ -13,9 +12,8 @@ final readonly class SegundoFactor
     public function __construct(private Google2FA $codigos) {}
 
     /** @return array{secreto: string, direccion: string} */
-    public function preparar(): array
+    public function preparar(Cuenta $cuenta): array
     {
-        $cuenta = Accesos::cuentaDe(PersonaActual::exigir());
         if ($cuenta->segundo_factor_activo_en !== null) {
             throw ErrorDeAcceso::SegundoFactorActivo->problema();
         }
@@ -25,10 +23,10 @@ final readonly class SegundoFactor
         return ['secreto' => $secreto, 'direccion' => $this->codigos->getQRCodeUrl(config()->string('app.name'), $cuenta->correo, $secreto)];
     }
 
-    public function confirmar(string $codigo): void
+    /** @param  Closure(): void  $anotar */
+    public function confirmar(Cuenta $cuenta, string $codigo, Closure $anotar): void
     {
-        DB::transaction(function () use ($codigo): void {
-            $cuenta = Accesos::cuentaDe(PersonaActual::exigir());
+        DB::transaction(function () use ($cuenta, $codigo, $anotar): void {
             if ($cuenta->segundo_factor_activo_en !== null) {
                 throw ErrorDeAcceso::SegundoFactorActivo->problema();
             }
@@ -36,22 +34,21 @@ final readonly class SegundoFactor
                 throw ErrorDeAcceso::CodigoInvalido->problema();
             }
             Cuenta::query()->whereKey($cuenta->id)->update(['segundo_factor_activo_en' => DB::raw('now()')]);
-            Bitacora::registrar(AccionDeAcceso::ActivarSegundoFactor, 'usuario', PersonaActual::exigir());
+            $anotar();
         });
     }
 
-    public function quitar(string $contrasena, string $equipo): void
+    /** @param  Closure(): void  $anotar */
+    public function quitar(Cuenta $cuenta, string $contrasena, Intentos $intentos, Closure $anotar): void
     {
-        $cuenta = Accesos::cuentaDe(PersonaActual::exigir());
-        $intentos = new Intentos($cuenta->correo, $equipo);
         $intentos->contar();
         if (! Hash::check($contrasena, (string) $cuenta->contrasena_hash)) {
             throw ErrorDeAcceso::CodigoInvalido->problema();
         }
         $intentos->olvidar();
-        DB::transaction(function () use ($cuenta): void {
+        DB::transaction(function () use ($cuenta, $anotar): void {
             self::borrar($cuenta->id);
-            Bitacora::registrar(AccionDeAcceso::QuitarSegundoFactor, 'usuario', PersonaActual::exigir());
+            $anotar();
         });
     }
 

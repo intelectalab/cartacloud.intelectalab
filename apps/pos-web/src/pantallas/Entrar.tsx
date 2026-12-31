@@ -1,4 +1,4 @@
-import { ArrowLeft, Users } from 'lucide-react';
+import { ArrowLeft, Clock3, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Boton } from '../componentes/Boton';
 import { Personas } from '../componentes/Personas';
@@ -8,6 +8,7 @@ import type { Usuario } from '../datos/tipos';
 import { useFoto, useHacer, useLugar } from '../estado/contexto';
 import { mensajeDe } from '../mensajes';
 import { entrar } from '../operaciones/sesion';
+import { Marcar } from './Marcar';
 import { Marco } from './Marco';
 
 export function Entrar({ alEntrar }: { alEntrar: (id: number) => void }) {
@@ -17,6 +18,7 @@ export function Entrar({ alEntrar }: { alEntrar: (id: number) => void }) {
   const [elegida, setElegida] = useState<Usuario | null>(null);
   const [problema, setProblema] = useState<string | null>(null);
   const [vez, setVez] = useState(0);
+  const [marcando, setMarcando] = useState(false);
 
   const probar = async (persona: Usuario, pin: string | null) => {
     setProblema(null);
@@ -72,6 +74,25 @@ export function Entrar({ alEntrar }: { alEntrar: (id: number) => void }) {
           alElegir={(persona) => {
             if (persona.pidePin) setElegida(persona);
             else void probar(persona, null);
+          }}
+        />
+      )}
+      {carta.usuario.length > 0 && (
+        <Boton
+          icono={Clock3}
+          grande
+          ancho
+          onClick={() => {
+            setMarcando(true);
+          }}
+        >
+          Marcar entrada o salida
+        </Boton>
+      )}
+      {marcando && (
+        <Marcar
+          alCerrar={() => {
+            setMarcando(false);
           }}
         />
       )}

@@ -1,10 +1,15 @@
 import {
+  Bike,
   Building2,
+  CalendarClock,
   CircleHelp,
+  FileCheck2,
   Flame,
+  Handshake,
   History,
   KeyRound,
   Landmark,
+  ListChecks,
   Mail,
   MapPin,
   MonitorSmartphone,
@@ -13,6 +18,8 @@ import {
   Plug,
   Printer,
   QrCode,
+  Server,
+  Smartphone,
   Sofa,
   Table2,
   TabletSmartphone,
@@ -23,16 +30,23 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { MiMarca } from '../cadena/MiMarca';
+import { PlantillasDeListas } from '../cadena/PlantillasDeListas';
+import { CodigosQr } from '../canales/CodigosQr';
 import { Vacio } from '../componentes/Estados';
 import { Pestanas } from '../componentes/Pestanas';
 import { Tarjeta } from '../componentes/Tarjeta';
+import { EquiposDelSalon } from '../equipos/EquiposDelSalon';
 import { ListaDeEquipos } from '../equipos/ListaDeEquipos';
 import type { EntradaDelIndice } from '../estructura/ConIndice';
 import { SeccionDeCampos, type Seccion } from '../formulario/SeccionDeCampos';
+import { ListaDeNodos } from '../nodo/ListaDeNodos';
 import { ListaDeRecurso } from '../recursos/ListaDeRecurso';
+import { HORAS_DEL_DIA } from '../util/fechas';
 import { Historial } from './Historial';
 import { Impuestos } from './Impuestos';
 import { Plan } from './Plan';
+import { Sunat } from './Sunat';
 
 const definir = (seccion: Omit<Seccion, 'ruta'>): Seccion => ({
   ...seccion,
@@ -57,16 +71,131 @@ export const SECCIONES_CON_CAMPOS = {
   }),
   canales: definir({
     id: 'canales',
-    titulo: 'Pedido desde la mesa',
-    explica: 'Define qué pasa cuando {el cliente} pide con el código QR de su mesa.',
+    titulo: 'Carta y pedidos',
+    explica: 'Lo que {el cliente} puede hacer desde tu carta en su celular.',
     porLocal: true,
-    fabrica: { confirma_mozo: true },
+    fabrica: {
+      carta_publica: false,
+      pide_en_mesa: false,
+      confirma_mozo: true,
+      pide_para_llevar: false,
+      pide_delivery: false,
+      delivery_minimo_cent: 0,
+      pide_autopedido: false,
+    },
     campos: [
+      { clave: 'carta_publica', etiqueta: 'Mostrar la carta', tipo: 'interruptor' },
+      { clave: 'pide_en_mesa', etiqueta: 'Pedir desde la mesa', tipo: 'interruptor' },
       {
         clave: 'confirma_mozo',
         etiqueta: 'El mozo confirma antes de enviar a cocina',
         tipo: 'interruptor',
       },
+      {
+        clave: 'pide_para_llevar',
+        etiqueta: 'Pedir para llevar',
+        tipo: 'interruptor',
+        ayuda: 'Solo salen los platos con precio en su lista de para llevar.',
+      },
+      {
+        clave: 'pide_delivery',
+        etiqueta: 'Pedir delivery',
+        tipo: 'interruptor',
+        ayuda: 'Necesita una zona de reparto y platos con precio en su lista de delivery.',
+      },
+      {
+        clave: 'delivery_minimo_cent',
+        etiqueta: 'Pedido mínimo para delivery',
+        tipo: 'decimal',
+        decimales: 2,
+        maximo: 1000000,
+        unidad: 'soles',
+        obligatorio: true,
+      },
+      {
+        clave: 'pide_autopedido',
+        etiqueta: 'Pedir en una tablet del local',
+        tipo: 'interruptor',
+        ayuda: 'Se paga en caja. El pago con tarjeta y en línea todavía no está disponible.',
+      },
+    ],
+  }),
+  reservas: definir({
+    id: 'canales',
+    titulo: 'Reservas y fila',
+    explica:
+      'Se reservan las mesas de cada ambiente. La espera se calcula con tus mesas atendidas.',
+    porLocal: true,
+    fabrica: {
+      recibe_reservas: false,
+      reserva_cada_min: 30,
+      reserva_dura_min: 120,
+      reserva_antes_min: 60,
+      reserva_dias: 30,
+      reserva_confirma_local: true,
+      usa_fila: false,
+    },
+    campos: [
+      { clave: 'recibe_reservas', etiqueta: 'Recibir reservas', tipo: 'interruptor' },
+      {
+        clave: 'reserva_desde',
+        etiqueta: 'Primera hora',
+        tipo: 'lista',
+        opciones: HORAS_DEL_DIA,
+        mitad: true,
+      },
+      {
+        clave: 'reserva_hasta',
+        etiqueta: 'Última hora',
+        tipo: 'lista',
+        opciones: HORAS_DEL_DIA,
+        mitad: true,
+      },
+      {
+        clave: 'reserva_cada_min',
+        etiqueta: 'Una hora cada',
+        tipo: 'entero',
+        minimo: 15,
+        maximo: 240,
+        unidad: 'minutos',
+        obligatorio: true,
+        mitad: true,
+      },
+      {
+        clave: 'reserva_dura_min',
+        etiqueta: 'La mesa se guarda por',
+        tipo: 'entero',
+        minimo: 30,
+        maximo: 480,
+        unidad: 'minutos',
+        obligatorio: true,
+        mitad: true,
+      },
+      {
+        clave: 'reserva_antes_min',
+        etiqueta: 'Reservar con anticipación de',
+        tipo: 'entero',
+        maximo: 10080,
+        unidad: 'minutos',
+        obligatorio: true,
+        mitad: true,
+      },
+      {
+        clave: 'reserva_dias',
+        etiqueta: 'Reservar hasta dentro de',
+        tipo: 'entero',
+        minimo: 1,
+        maximo: 365,
+        unidad: 'días',
+        obligatorio: true,
+        mitad: true,
+      },
+      {
+        clave: 'reserva_confirma_local',
+        etiqueta: 'El local confirma cada reserva',
+        tipo: 'interruptor',
+      },
+      { clave: 'usa_fila', etiqueta: 'Usar la fila de espera', tipo: 'interruptor' },
     ],
   }),
   recargo: definir({
@@ -214,6 +343,13 @@ export const SECCIONES: readonly EntradaDelIndice[] = [
     contenido: <Plan />,
   },
   {
+    id: 'mi-marca',
+    grupo: 'Negocio',
+    nombre: 'Mi marca',
+    icono: Handshake,
+    contenido: <MiMarca />,
+  },
+  {
     id: 'salon',
     grupo: 'Atención',
     nombre: 'Salón y mesas',
@@ -260,11 +396,50 @@ export const SECCIONES: readonly EntradaDelIndice[] = [
     ),
   },
   {
+    id: 'programa-local',
+    grupo: 'Atención',
+    nombre: 'Programa del local',
+    icono: Server,
+    contenido: (
+      <Tarjeta
+        titulo="Programa del local"
+        explica="Se instala en una computadora que queda encendida en el local. Imprime las comandas y une a los mozos con la caja aunque se caiga internet."
+      >
+        <ListaDeNodos />
+      </Tarjeta>
+    ),
+  },
+  {
     id: 'canales',
     grupo: 'Atención',
-    nombre: 'Pedido desde la mesa',
-    icono: QrCode,
+    nombre: 'Carta y pedidos',
+    icono: Smartphone,
     contenido: <SeccionDeCampos seccion={SECCIONES_CON_CAMPOS.canales} />,
+  },
+  {
+    id: 'reservas',
+    grupo: 'Atención',
+    nombre: 'Reservas y fila',
+    icono: CalendarClock,
+    contenido: <SeccionDeCampos seccion={SECCIONES_CON_CAMPOS.reservas} />,
+  },
+  {
+    id: 'codigos-qr',
+    grupo: 'Atención',
+    nombre: 'Códigos QR',
+    icono: QrCode,
+    contenido: <CodigosQr />,
+  },
+  {
+    id: 'zonas-reparto',
+    grupo: 'Atención',
+    nombre: 'Zonas de reparto',
+    icono: Bike,
+    contenido: (
+      <Tarjeta titulo="Zonas de reparto" explica="A dónde llevas y cuánto cobras por el envío.">
+        <ListaDeRecurso recurso="zonas" icono={Bike} />
+      </Tarjeta>
+    ),
   },
   {
     id: 'impuestos',
@@ -290,15 +465,18 @@ export const SECCIONES: readonly EntradaDelIndice[] = [
   {
     id: 'equipos',
     grupo: 'Dinero e impuestos',
-    nombre: 'Equipos de caja',
+    nombre: 'Equipos',
     icono: TabletSmartphone,
     contenido: (
-      <Tarjeta
-        titulo="Equipos de caja"
-        explica="Cada caja usa un solo equipo a la vez. Actívalo con un código y revócalo si se pierde o se daña."
-      >
-        <ListaDeEquipos />
-      </Tarjeta>
+      <>
+        <Tarjeta
+          titulo="Equipos de caja"
+          explica="Cada caja usa un solo equipo a la vez. Actívalo con un código y revócalo si se pierde o se daña."
+        >
+          <ListaDeEquipos />
+        </Tarjeta>
+        <EquiposDelSalon />
+      </>
     ),
   },
   {
@@ -333,6 +511,13 @@ export const SECCIONES: readonly EntradaDelIndice[] = [
     nombre: 'Aviso de precios',
     icono: TrendingUp,
     contenido: <SeccionDeCampos seccion={SECCIONES_CON_CAMPOS.alertaDePrecio} />,
+  },
+  {
+    id: 'listas-control',
+    grupo: 'Control',
+    nombre: 'Listas de control',
+    icono: ListChecks,
+    contenido: <PlantillasDeListas />,
   },
   {
     id: 'usuarios',
@@ -372,6 +557,13 @@ export const SECCIONES: readonly EntradaDelIndice[] = [
     ),
   },
   {
+    id: 'sunat',
+    grupo: 'Conexiones',
+    nombre: 'SUNAT',
+    icono: FileCheck2,
+    contenido: <Sunat />,
+  },
+  {
     id: 'integraciones',
     grupo: 'Conexiones',
     nombre: 'Integraciones',
@@ -380,7 +572,7 @@ export const SECCIONES: readonly EntradaDelIndice[] = [
       'Integraciones',
       Plug,
       'Tus conexiones aparecerán aquí',
-      'SUNAT, WhatsApp, consulta de RUC y DNI, y marketplaces.',
+      'WhatsApp, consulta de RUC y DNI, y marketplaces.',
     ),
   },
   {

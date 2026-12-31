@@ -13,6 +13,8 @@ import './estilos/graficos.css';
 import './estilos/acceso.css';
 import './estilos/personal.css';
 import './estilos/eventos.css';
+import './estilos/canales.css';
+import './estilos/cadena.css';
 import { Panel } from './Panel';
 import { RUTAS_DEL_PANEL } from './rutas';
 

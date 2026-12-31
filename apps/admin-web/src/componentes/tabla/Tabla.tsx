@@ -18,6 +18,7 @@ import { Link, useNavigate } from 'react-router';
 import { useConFiltros } from '../../estructura/filtros';
 import { clases } from '../../util/clases';
 import { Boton } from '../Boton';
+import { Descargar, type Descarga } from '../Descargar';
 import { ListaDesplegable, type Opcion } from '../ListaDesplegable';
 import type { Valor } from './filas';
 import { FILAS_POR_PAGINA, type FilasPorPagina } from './paginas';
@@ -60,6 +61,7 @@ export interface Comunes<T> {
 }
 
 interface Propiedades<T> extends Comunes<T> {
+  descarga?: Descarga | undefined;
   filas: readonly T[];
   estado?: ReactNode;
   busqueda: { valor: string; alCambiar: (texto: string) => void; motivo?: string | null };
@@ -93,7 +95,7 @@ const ICONOS: Record<Accion['tipo'], { icono: LucideIcon; nombre: string }> = {
 export function Tabla<T>(propiedades: Propiedades<T>) {
   const { nombre, columnas, filas, claveDe, destinoDe, sinDetalle, accionesDe, estado } =
     propiedades;
-  const { busqueda, filtros, orden, paginas, accionPrincipal } = propiedades;
+  const { busqueda, filtros, orden, paginas, accionPrincipal, descarga } = propiedades;
   const [barra, setBarra] = useState<'filtro' | 'orden' | null>(null);
   const navegar = useNavigate();
   const conFiltros = useConFiltros();
@@ -137,6 +139,7 @@ export function Tabla<T>(propiedades: Propiedades<T>) {
           >
             Ordenar
           </Boton>
+          {descarga && <Descargar {...descarga} />}
           {accionPrincipal}
         </div>
       </div>

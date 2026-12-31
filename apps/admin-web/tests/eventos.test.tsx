@@ -60,6 +60,35 @@ describe('eventos', () => {
     expect(tieneTextoInterno(textoVisible(document))).toBeNull();
   });
 
+  it('muestra los márgenes, avisa lo que costó de más y filtra por tipo', async () => {
+    const { enrutador, peticiones, usuario } = abrir('/eventos', {
+      sesion: { capacidades: ['reporte.financiero', 'configuracion.editar', 'receta.ver_costo'] },
+    });
+    expect(await screen.findByText('56.67 %')).toBeTruthy();
+    const aviso = screen.getByRole('link', {
+      name: 'Rosa Quispe costó 12\u00a0% más de lo cotizado',
+    });
+    expect(aviso.getAttribute('href')).toBe('/eventos/cotizaciones/7');
+    await usuario.click(screen.getByRole('tab', { name: 'Por tipo de evento' }));
+    expect(await screen.findByText('38.5 %')).toBeTruthy();
+    await usuario.click(screen.getByRole('link', { name: 'Boda' }));
+    expect(enrutador.state.location.search).toContain('tipo_evento=Boda');
+    await waitFor(() => {
+      expect(
+        peticiones.some(
+          ({ ruta, parametros }) =>
+            ruta === '/v1/cotizaciones' && parametros['tipo_evento'] === 'Boda',
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('sin permiso de costos no muestra las columnas de margen', async () => {
+    abrir('/eventos', { sesion: { capacidades: ['reporte.financiero', 'configuracion.editar'] } });
+    await screen.findByText('EVE-0007');
+    expect(screen.queryByText('Margen cotizado')).toBeNull();
+  });
+
   it('agrega un plato de la carta con su precio y para todas las personas', async () => {
     const { usuario, enviadas } = abrir('/eventos/cotizaciones/7');
     await usuario.click(await screen.findByRole('button', { name: 'Agregar plato' }));

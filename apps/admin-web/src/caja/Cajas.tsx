@@ -1,22 +1,10 @@
 import { MonitorSmartphone } from 'lucide-react';
-import { usePeticion } from '../api/contexto';
-import { RUTAS } from '../api/rutas';
+import type { Consulta } from '../api/contexto';
 import { TablaCompleta } from '../componentes/tabla/conexiones';
-import { useFiltros } from '../estructura/filtros';
 import { fechaCorta } from '../util/formato';
 import type { EstadoDeCaja } from './tipos';
 
-export function Cajas() {
-  const { local } = useFiltros();
-  const consulta = usePeticion('estadoDeCajas', JSON.stringify(local), async (cliente, senal) => {
-    const parametros = { local_id: local };
-    const { datos } = await cliente.leer<{ datos: EstadoDeCaja[] }>(
-      RUTAS.estadoDeCajas.ruta,
-      parametros,
-      senal,
-    );
-    return datos;
-  });
+export function Cajas({ consulta }: { consulta: Consulta<EstadoDeCaja[]> }) {
   return (
     <TablaCompleta<EstadoDeCaja>
       nombre="cajas"
@@ -53,6 +41,17 @@ export function Cajas() {
           valor: ({ ultimo_contacto }) => ultimo_contacto,
           celda: ({ ultimo_contacto }) =>
             ultimo_contacto === null ? 'Todavía no se conecta' : fechaCorta(ultimo_contacto),
+        },
+        {
+          id: 'sin_subir',
+          titulo: 'Sin subir',
+          valor: ({ sin_subir }) => sin_subir,
+          celda: ({ equipo, sin_subir, sin_subir_en }) =>
+            equipo === null
+              ? 'Sin equipo'
+              : sin_subir === null || sin_subir_en === null
+                ? 'Sin dato'
+                : `${String(sin_subir)}, al ${fechaCorta(sin_subir_en)}`,
         },
       ]}
     />

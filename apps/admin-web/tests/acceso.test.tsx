@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { permite } from '../src/acceso/pantallasPermitidas';
+import { irAlSitio, paginaDeOrigen } from '../src/acceso/sitio';
 import { RUTAS_LISTAS } from '../src/api/rutas';
 import { Panel } from '../src/Panel';
 import { RUTAS_DEL_PANEL } from '../src/rutas';
@@ -45,31 +46,35 @@ async function ingresar(usuario: ReturnType<typeof userEvent.setup>, contrasena:
   await usuario.click(boton('Ingresar'));
 }
 
+vi.mock('../src/acceso/sitio', async (original) => ({
+  ...(await original<typeof import('../src/acceso/sitio')>()),
+  irAlSitio: vi.fn(),
+}));
+
 const errores = vi.spyOn(console, 'error');
 beforeEach(() => {
   errores.mockClear();
+  vi.mocked(irAlSitio).mockClear();
+  localStorage.removeItem('cartacloud.desde');
 });
 afterEach(() => {
   expect(errores.mock.calls).toEqual([]);
 });
 
 describe('inicio de sesión', () => {
-  it('conserva la dirección, avisa si falla y guarda el acceso solo en la pestaña', async () => {
-    const { usuario, enrutador } = abrir('/configuracion/roles?local=1', { conSesion: false });
+  it('avisa si falla, guarda el acceso solo en la pestaña y abre el inicio', async () => {
+    const { usuario, enrutador } = abrir('/ingresar', { conSesion: false });
     await ingresar(usuario, 'equivocada');
     expect((await screen.findByRole('alert')).textContent).toContain('no coinciden');
     await ingresar(usuario, CREDENCIALES.contrasena);
-    expect(await screen.findByText('Encargado de noche')).toBeTruthy();
-    expect(enrutador.state.location).toMatchObject({
-      pathname: '/configuracion/roles',
-      search: '?local=1',
-    });
+    expect(await screen.findByRole('navigation', { name: 'Principal' })).toBeTruthy();
+    expect(enrutador.state.location.pathname).toBe('/');
     expect(sessionStorage).toHaveLength(1);
     expect(JSON.stringify(localStorage)).not.toContain('token');
   });
 
   it('pide el código de seis cifras cuando hace falta', async () => {
-    const { usuario, enviadas } = abrir('/', {
+    const { usuario, enviadas } = abrir('/ingresar', {
       conSesion: false,
       sesion: { ...SESION, segundo_factor: true },
     });
@@ -83,7 +88,7 @@ describe('inicio de sesión', () => {
   });
 
   it('dice cuánto esperar tras demasiados intentos', async () => {
-    const { usuario } = abrir('/', {
+    const { usuario } = abrir('/ingresar', {
       conSesion: false,
       intervenir: ({ metodo }) =>
         metodo === 'POST'
@@ -107,6 +112,41 @@ describe('inicio de sesión', () => {
     expect(await screen.findByRole('heading', { name: 'Inicia sesión' })).toBeTruthy();
     expect(almacen.leer()).toBeNull();
     expect(enrutador.state.location.pathname).toBe('/configuracion/usuarios');
+  });
+
+  it.each(['/', '/ventas', '/configuracion/roles', '/no-existe'])(
+    'sin sesión, %s lleva a la página de venta',
+    async (ruta) => {
+      const { peticiones } = abrir(ruta, { conSesion: false });
+      await waitFor(() => {
+        expect(irAlSitio).toHaveBeenCalled();
+      });
+      expect(paginaDeOrigen()).toBe('http://localhost:5193');
+      expect(screen.queryByLabelText('Correo')).toBeNull();
+      expect(peticiones).toEqual([]);
+    },
+  );
+
+  it('si llegó desde la página de su restaurante, vuelve a ella', async () => {
+    abrir('/ingresar?desde=12-abcdefghjkmnpqrs', { conSesion: false });
+    expect(await screen.findByLabelText('Correo')).toBeTruthy();
+    expect(paginaDeOrigen()).toBe('http://localhost:5195/c/12-abcdefghjkmnpqrs');
+  });
+
+  it.each(['https://otro.test', '//otro.test', '../salir', 'a'])(
+    'no acepta %s como página de origen',
+    async (desde) => {
+      abrir(`/ingresar?desde=${encodeURIComponent(desde)}`, { conSesion: false });
+      expect(await screen.findByLabelText('Correo')).toBeTruthy();
+      expect(paginaDeOrigen()).toBe('http://localhost:5193');
+    },
+  );
+
+  it('con la sesión iniciada, ingresar abre el inicio', async () => {
+    const { enrutador } = abrir('/ingresar');
+    expect(await screen.findByRole('navigation', { name: 'Principal' })).toBeTruthy();
+    expect(enrutador.state.location.pathname).toBe('/');
+    expect(irAlSitio).not.toHaveBeenCalled();
   });
 
   it('cierra la sesión', async () => {
@@ -198,6 +238,7 @@ describe('personas', () => {
     await usuario.click(within(panel).getByRole('button', { name: 'Crear enlace' }));
     const enlace = await within(panel).findByLabelText<HTMLInputElement>('Enlace de acceso');
     expect(enlace.value).toBe(`${location.origin}/crear-contrasena#enlace-de-prueba`);
+    expect(within(panel).getByText('También se lo enviamos a lucia@ejemplo.test')).toBeTruthy();
     await usuario.click(within(panel).getByRole('button', { name: 'Listo' }));
     expect(await screen.findByText('lucia@ejemplo.test')).toBeTruthy();
     expect(screen.queryByLabelText('Enlace de acceso')).toBeNull();

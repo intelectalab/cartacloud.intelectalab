@@ -21,7 +21,9 @@ import {
   encolar,
   exigirPermiso,
   horaDe,
+  leerEquipo,
   leerLugar,
+  leerTodos,
   turnoAbierto,
   usarAutorizacion,
   type Puesto,
@@ -120,7 +122,20 @@ async function esperadoDel(escritura: Escritura, turno: Turno) {
 }
 
 async function impedimentosPrevios(escritura: Escritura, hayRed: boolean) {
-  const cuentasPorCobrar = await escritura.objectStore('cuentas').index('estado').getAll('abierta');
+  const { cajaId } = await leerEquipo(escritura);
+  const ambientes = (await leerTodos(escritura, 'ambiente'))
+    .filter((ambiente) => ambiente.cajaId === cajaId)
+    .map(({ id }) => id);
+  const mesas = (await leerTodos(escritura, 'mesa'))
+    .filter(({ ambienteId }) => ambientes.includes(ambienteId))
+    .map(({ id }) => id);
+  const cuentasPorCobrar = (
+    await escritura.objectStore('cuentas').index('estado').getAll('abierta')
+  ).filter(
+    ({ nodo, mesaId }) =>
+      nodo === null ||
+      (mesaId === null ? [null, cajaId].includes(nodo.cajaId) : mesas.includes(mesaId)),
+  );
   const colaPendiente = await escritura.objectStore('cola').count();
   const impedimentos: Impedimento[] = [];
   if (cuentasPorCobrar.length > 0) impedimentos.push('ventas_por_cobrar');

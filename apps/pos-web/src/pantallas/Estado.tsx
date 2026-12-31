@@ -28,7 +28,12 @@ import { nombreDelComprobante, numeroDelComprobante } from './formas';
 
 const NOMBRES: Record<Operacion['tipo'], string> = {
   'venta.registrar': 'Venta',
+  'venta.anular': 'Anulación de venta',
+  'agotado.cambiar': 'Plato agotado',
+  'marcacion.registrar': 'Entrada o salida',
+  'item.anular': 'Plato anulado',
   'comprobante.emitir': 'Comprobante',
+  'nota_credito.emitir': 'Nota de crédito',
   'turno.abrir': 'Apertura de turno',
   'turno.cerrar': 'Cierre de turno',
   'caja.movimiento': 'Movimiento de efectivo',

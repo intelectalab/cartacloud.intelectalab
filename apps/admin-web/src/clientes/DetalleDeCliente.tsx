@@ -16,6 +16,7 @@ import { FormularioCorto } from '../formulario/FormularioCorto';
 import { AccionesDeRecurso } from '../recursos/AccionesDeRecurso';
 import { documentoDe } from '../recursos/recursos';
 import { fechaCorta, soles } from '../util/formato';
+import { PuntosDelCliente } from './PuntosDelCliente';
 import type { Cliente, Consentimiento } from './tipos';
 
 interface Propiedades {
@@ -309,6 +310,7 @@ function Ficha({ cliente, recargar }: Propiedades) {
         acciones={<AccionesDeRecurso recurso="clientes" fila={cliente} alCambiar={recargar} />}
       />
       <div className="bloques">
+        <PuntosDelCliente cliente={cliente.id} />
         <Permisos cliente={cliente} recargar={recargar} />
         <Direcciones cliente={cliente} recargar={recargar} />
         {capacidadesDeEmpresa.has('datos.exportar') && (

@@ -24,6 +24,17 @@ final readonly class PermisosDePersona
         );
     }
 
+    /** @return list<int>|null */
+    public function localesCon(Capacidad $capacidad): ?array
+    {
+        if ($this->tiene($capacidad, null)) {
+            return null;
+        }
+        $locales = array_map(fn (Asignacion $asignacion): ?int => $asignacion->localId, $this->asignaciones);
+
+        return array_values(array_unique(array_filter($locales, fn (?int $localId): bool => $localId !== null && $this->tiene($capacidad, $localId))));
+    }
+
     /** @return list<Capacidad> */
     public function capacidadesEn(?int $localId): array
     {

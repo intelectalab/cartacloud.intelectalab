@@ -4,12 +4,15 @@ namespace Pos\Api\Costeo;
 
 use Core\Api\Orden;
 use Core\Api\Pagina;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Pos\Api\Rangos;
 use Pos\Application\Costeo\ContarInventario;
 use Pos\Application\Costeo\LineaDelConteo;
 use Pos\Infrastructure\Costeo\Almacen;
+use Pos\Infrastructure\Costeo\Calendario;
 use Pos\Infrastructure\Costeo\Conteo;
 use Pos\Infrastructure\Costeo\Insumo;
 use Pos\Infrastructure\Permisos\Persona;
@@ -20,9 +23,22 @@ final readonly class ConteosController
 
     public function listar(Request $peticion): JsonResponse
     {
+        $peticion->validate([
+            'estado' => ['nullable', 'in:contando,por_revisar,cerrado'],
+            'iniciado_por' => ['nullable', 'regex:/^[1-9][0-9]{0,17}$/'],
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d'],
+        ]);
         $localId = $peticion->integer('local_id');
         $consulta = Nombres::agregar(Conteo::query(), 'iniciado_por', Persona::query())
-            ->whereIn('almacen_id', Almacen::query()->select('id')->where('local_id', $localId));
+            ->whereIn('almacen_id', Almacen::query()->select('id')->where('local_id', $localId))
+            ->when($peticion->filled('estado'), fn (Builder $conteos) => match ($peticion->string('estado')->value()) {
+                'cerrado' => $conteos->whereNotNull('cerrado_en'),
+                'por_revisar' => $conteos->whereNull('cerrado_en')->whereNotNull('declarado_en'),
+                default => $conteos->whereNull('declarado_en'),
+            });
+        Rangos::iguales($peticion, $consulta, ['iniciado_por']);
+        Calendario::enPeriodo($consulta, 'iniciado_en', $localId, $peticion->input('desde'), $peticion->input('hasta'));
 
         return Pagina::de($peticion, $consulta, new Orden("conteos-$localId", ['iniciado_en' => 'desc'], 'id'), fn (Conteo $conteo): array => [
             ...self::presentar($conteo),

@@ -45,6 +45,23 @@ it('quien no gestiona usuarios no entra', function () {
     hacer('Caro', 'POST', "usuarios/{$this->ana}/acceso", ['correo' => 'ana@ejemplo.com'])->assertForbidden();
 });
 
+it('quien administra un local ve y cambia de rol solo a las personas de ese local', function () {
+    $surco = Tenancy::ejecutarComo($this->a->id, fn () => DB::table('local')->insertGetId(['tenant_id' => $this->a->id, 'nombre' => 'Surco', 'direccion' => 'x']));
+    Entrada::persona($this->a->id, 'Nora', RolDeFabrica::Administrador, $this->a->localId);
+    $ajeno = Entrada::persona($this->a->id, 'Sergio', RolDeFabrica::Mozo, $surco);
+    hacer('Ana', 'POST', "usuarios/{$this->caja}/asignaciones", ['rol_id' => rolDeA(RolDeFabrica::Mozo), 'local_id' => $surco])->assertCreated();
+
+    hacer('Nora', 'GET', 'usuarios')->assertOk()->assertJsonPath('datos.*.nombre', ['Caro', 'Nora'])->assertJsonPath('datos.0.asignaciones.*.local', ['Centro']);
+    $asignacion = hacer('Nora', 'GET', "usuarios/{$this->caja}")->assertOk()->assertJson(['correo' => null, 'documento' => null])->json('asignaciones.0.id');
+    hacer('Nora', 'GET', "usuarios/$ajeno")->assertNotFound();
+    hacer('Nora', 'GET', "usuarios/{$this->ana}")->assertNotFound();
+    hacer('Nora', 'GET', 'roles')->assertOk();
+
+    hacer('Nora', 'POST', "asignaciones/$asignacion/retiro", ['motivo' => 'Cambia de puesto'])->assertNoContent();
+    hacer('Nora', 'POST', "usuarios/{$this->caja}/asignaciones", ['rol_id' => rolDeA(RolDeFabrica::Mozo), 'local_id' => $this->a->localId])->assertCreated();
+    hacer('Nora', 'PATCH', "usuarios/{$this->caja}", ['nombre' => 'X'])->assertForbidden();
+});
+
 it('no toca personas ni roles de otra empresa', function () {
     $rolAjeno = Tenancy::ejecutarComo($this->b->id, fn () => Equipo::rol(RolDeFabrica::Mozo));
     hacer('Ana', 'GET', "usuarios/{$this->ajena}")->assertNotFound();

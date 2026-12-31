@@ -37,6 +37,9 @@ export function ConIndice({
   const primera = visibles[0];
   if (seccion === undefined && primera) return <Navigate to={direccion(primera.id)} replace />;
   const actual = visibles.find(({ id }) => id === seccion);
+  if (actual === undefined && entradas.some(({ id }) => id === seccion)) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="con-indice">

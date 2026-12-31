@@ -1,13 +1,16 @@
 <?php
 
 use Tests\Calculo\AdaptadorDeCasos;
+use Tests\Comercial\Dominio\AdaptadorComercial;
 
 function casosDeCalculo(): array
 {
     $ruta = dirname(__DIR__, 4).'/packages/casos-calculo/casos-calculo.json';
     $casos = json_decode(file_get_contents($ruta), true, flags: JSON_THROW_ON_ERROR)['casos'];
 
-    return array_map(fn (array $caso) => [$caso], array_column($casos, null, 'id'));
+    $deImpuestos = array_filter($casos, fn (array $caso) => ! in_array($caso['operacion'], AdaptadorComercial::OPERACIONES, true));
+
+    return array_map(fn (array $caso) => [$caso], array_column($deImpuestos, null, 'id'));
 }
 
 function comprobantesAceptados(): array

@@ -20,7 +20,7 @@ final class PeriodoPedido
             'hasta' => ['nullable', 'date_format:Y-m-d'],
         ]);
         $localId = self::local($peticion);
-        $hoy = $localId === null ? now(Calendario::ZONA)->toDateString() : Calendario::diaOperativo($localId);
+        $hoy = Calendario::diaOperativoDe($localId);
         $desde = $peticion->string('desde', $hoy)->toString();
         $hasta = $peticion->string('hasta', $hoy)->toString();
         $motivo = match (true) {

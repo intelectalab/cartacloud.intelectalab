@@ -28,6 +28,8 @@ export interface Recurso {
   permiso?: string;
   sinBaja?: boolean;
   abrirAlCrear?: boolean;
+  rutaDeBaja?: NombreDeRuta;
+  guardado?: string;
   baja?: { baja: string; hecho: string; efecto: string };
 }
 
@@ -56,7 +58,7 @@ const rolesDe = (valor: unknown): string => {
 };
 
 const UNIDAD_EN_USO = { si: 'unidad_en_uso', motivo: 'Fijo: ya está en uso' };
-const DESCARGAS = [
+export const DESCARGAS = [
   { valor: 'receta', nombre: 'Automática por receta' },
   { valor: 'conteo', nombre: 'Por conteo periódico' },
   { valor: 'ninguna', nombre: 'Sin descarga' },
@@ -99,7 +101,7 @@ const TIPOS_DE_LOCAL = [
   { valor: 'cocina_central', nombre: 'Cocina central' },
 ];
 
-const CANALES = [
+export const CANALES = [
   { valor: 'salon', nombre: 'Salón' },
   { valor: 'mostrador', nombre: 'Mostrador' },
   { valor: 'para_llevar', nombre: 'Para llevar' },
@@ -110,6 +112,11 @@ const CANALES = [
   { valor: 'whatsapp', nombre: 'WhatsApp' },
   { valor: 'web', nombre: 'Página web' },
   { valor: 'evento', nombre: 'Eventos' },
+];
+
+const CONEXIONES_DE_IMPRESORA = [
+  { valor: 'red', nombre: 'Por red' },
+  { valor: 'sistema', nombre: 'A la computadora del local' },
 ];
 
 const ANCHOS_DE_PAPEL = [
@@ -157,6 +164,8 @@ export type NombreDeRecurso =
   | 'listasDePrecio'
   | 'productos'
   | 'categorias'
+  | 'combos'
+  | 'sugerencias'
   | 'areas'
   | 'impresoras'
   | 'ambientes'
@@ -164,6 +173,7 @@ export type NombreDeRecurso =
   | 'insumos'
   | 'proveedores'
   | 'cotizaciones'
+  | 'zonas'
   | 'clientes'
   | 'usuarios'
   | 'roles'
@@ -236,6 +246,107 @@ export const RECURSOS: Record<NombreDeRecurso, Recurso> = {
         maximo: 20,
       },
       { clave: 'aplica_icbper', etiqueta: 'Usa bolsa plástica (ICBPER)', tipo: 'interruptor' },
+    ],
+  },
+  combos: {
+    ruta: 'combos',
+    rutaDeBaja: 'productos',
+    singular: 'combo',
+    plural: 'combos',
+    genero: 'm',
+    titulo: 'nombre',
+    base: '/carta/combos',
+    activo: 'activo',
+    reactivable: true,
+    abrirAlCrear: true,
+    columnas: [
+      { clave: 'nombre', titulo: 'Combo' },
+      { clave: 'tanda_sugerida', titulo: 'Tanda', formato: nombreEn(TANDAS) },
+    ],
+    campos: [
+      nombre,
+      {
+        clave: 'categoria_id',
+        etiqueta: 'Categoría',
+        tipo: 'relacion',
+        recurso: 'categorias',
+        obligatorio: true,
+      },
+      {
+        clave: 'componentes',
+        etiqueta: 'Platos del combo',
+        tipo: 'componentes',
+        obligatorio: true,
+        solo: 'crear',
+        ayuda: 'Permite cambios si el cliente puede elegir otro plato. El recargo puede ser cero.',
+      },
+      { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'parrafo', maximo: 500 },
+      {
+        clave: 'area_preparacion_id',
+        etiqueta: 'Área de preparación',
+        tipo: 'relacion',
+        recurso: 'areas',
+        mitad: true,
+        ayuda: 'Cada plato va a su propia área. Esta es para los platos que no tienen una.',
+      },
+      {
+        clave: 'tanda_sugerida',
+        etiqueta: 'Tanda',
+        tipo: 'lista',
+        opciones: TANDAS,
+        mitad: true,
+      },
+    ],
+  },
+  sugerencias: {
+    ruta: 'sugerencias',
+    singular: 'sugerencia',
+    plural: 'sugerencias',
+    genero: 'f',
+    titulo: 'plato',
+    base: '/carta/sugerencias',
+    activo: 'activa',
+    reactivable: true,
+    guardado: 'Se guardó la sugerencia.',
+    columnas: [
+      { clave: 'plato', titulo: 'Cuando piden' },
+      { clave: 'sugerido', titulo: 'Se ofrece' },
+      { clave: 'texto', titulo: 'Qué decir' },
+      { clave: 'prioridad', titulo: 'Prioridad', numerica: true },
+    ],
+    campos: [
+      {
+        clave: 'producto_id',
+        etiqueta: 'Cuando piden',
+        tipo: 'relacion',
+        recurso: 'productos',
+        sinCrear: true,
+        obligatorio: true,
+      },
+      {
+        clave: 'sugerir_producto_id',
+        etiqueta: 'Se ofrece',
+        tipo: 'relacion',
+        recurso: 'productos',
+        sinCrear: true,
+        obligatorio: true,
+      },
+      {
+        clave: 'texto',
+        etiqueta: 'Qué decir',
+        tipo: 'texto',
+        maximo: 120,
+        ayuda: 'Una frase corta para quien atiende. Por ejemplo: va bien con papas.',
+      },
+      {
+        clave: 'prioridad',
+        etiqueta: 'Prioridad',
+        tipo: 'entero',
+        maximo: 100,
+        inicial: '0',
+        obligatorio: true,
+        ayuda: 'Si un plato tiene varias, primero aparece la de número mayor.',
+      },
     ],
   },
   categorias: {
@@ -443,7 +554,7 @@ export const RECURSOS: Record<NombreDeRecurso, Recurso> = {
     plural: 'proveedores',
     genero: 'm',
     titulo: 'razon_social',
-    base: '/insumos/proveedores',
+    base: '/compras/proveedores',
     activo: 'activo',
     reactivable: true,
     permiso: 'compra.registrar',
@@ -596,6 +707,7 @@ export const RECURSOS: Record<NombreDeRecurso, Recurso> = {
     genero: 'f',
     titulo: 'nombre',
     base: '/configuracion/usuarios',
+    permiso: 'usuario.gestionar',
     activo: 'activo',
     reactivable: true,
     abrirAlCrear: true,
@@ -830,19 +942,34 @@ export const RECURSOS: Record<NombreDeRecurso, Recurso> = {
     porLocal: true,
     columnas: [
       { clave: 'nombre', titulo: 'Impresora' },
-      { clave: 'ip', titulo: 'Dirección IP' },
+      { clave: 'conexion', titulo: 'Conexión', formato: nombreEn(CONEXIONES_DE_IMPRESORA) },
       { clave: 'uso', titulo: 'Imprime', formato: nombreEn(USOS_DE_IMPRESORA) },
       { clave: 'ancho_mm', titulo: 'Papel en mm', numerica: true },
     ],
     campos: [
       nombre,
       {
+        clave: 'conexion',
+        etiqueta: 'Conectada',
+        tipo: 'lista',
+        opciones: CONEXIONES_DE_IMPRESORA,
+        inicial: 'red',
+        obligatorio: true,
+      },
+      {
+        clave: 'nombre_sistema',
+        etiqueta: 'Nombre en la computadora',
+        tipo: 'texto',
+        maximo: 260,
+        ayuda: 'Solo si está conectada a la computadora. Cópialo de Programa del local.',
+      },
+      {
         clave: 'ip',
         etiqueta: 'Dirección IP',
         tipo: 'texto',
-        obligatorio: true,
         maximo: 45,
         mitad: true,
+        ayuda: 'Solo si está conectada por red.',
       },
       {
         clave: 'puerto',
@@ -887,6 +1014,39 @@ export const RECURSOS: Record<NombreDeRecurso, Recurso> = {
     porLocal: true,
     columnas: [{ clave: 'nombre', titulo: 'Caja' }],
     campos: [nombre],
+  },
+  zonas: {
+    ruta: 'zonasDeReparto',
+    singular: 'zona',
+    plural: 'zonas',
+    genero: 'f',
+    titulo: 'nombre',
+    base: '/configuracion/zonas-reparto',
+    activo: 'activa',
+    reactivable: true,
+    porLocal: true,
+    columnas: [
+      { clave: 'nombre', titulo: 'Zona' },
+      { clave: 'costo_cent', titulo: 'Tarifa', numerica: true, formato: siNumero(soles) },
+    ],
+    campos: [
+      {
+        clave: 'nombre',
+        etiqueta: 'Nombre',
+        tipo: 'texto',
+        obligatorio: true,
+        maximo: 80,
+      },
+      {
+        clave: 'costo_cent',
+        etiqueta: 'Tarifa de envío',
+        tipo: 'decimal',
+        decimales: 2,
+        maximo: 1000000,
+        unidad: 'soles',
+        obligatorio: true,
+      },
+    ],
   },
   ambientes: {
     ruta: 'ambientes',

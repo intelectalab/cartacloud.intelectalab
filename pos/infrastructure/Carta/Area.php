@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property int $id
  * @property int $local_id
+ * @property string $nombre
  * @property int $umbral_alerta_seg
  * @property int $umbral_critico_seg
  * @property bool $activa

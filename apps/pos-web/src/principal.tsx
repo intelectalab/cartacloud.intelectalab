@@ -1,7 +1,4 @@
-import '@fontsource/poppins/latin-500.css';
-import '@fontsource/poppins/latin-600.css';
-import '@fontsource/poppins/latin-700.css';
-import '@fontsource-variable/inter/wght.css';
+import '@panel/estilos/letras.css';
 import './estilos/base.css';
 import './estilos/componentes.css';
 import './estilos/pantallas.css';

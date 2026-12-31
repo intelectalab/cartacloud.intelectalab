@@ -1,14 +1,15 @@
 import { ReceiptText, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { Boton } from '../componentes/Boton';
 import { Vacio } from '../componentes/Vacio';
-import { totalesDe } from '../dominio/totales';
 import { useAhora, useFoto } from '../estado/contexto';
+import { totalesConOfertas } from '../estado/calculos';
 import type { Destino } from '../operaciones/cuentas';
 import { soles } from '../util/dinero';
 import { duracion } from '../util/tiempo';
 
 export function Pedidos({ alAbrir }: { alAbrir: (destino: Destino) => void }) {
-  const { cuentas } = useFoto();
+  const foto = useFoto();
+  const { cuentas } = foto;
   const ahora = useAhora();
   const pedidos = cuentas.filter(({ mesaId }) => mesaId === null);
   return (
@@ -54,7 +55,7 @@ export function Pedidos({ alAbrir }: { alAbrir: (destino: Destino) => void }) {
                   {cuenta.canal === 'para_llevar' ? 'Para llevar' : 'Para comer aquí'}
                   <small>{duracion(ahora - Date.parse(cuenta.abiertaEn))}</small>
                 </span>
-                <em>{soles(totalesDe(cuenta).consumoCent)}</em>
+                <em>{soles(totalesConOfertas(foto, cuenta).consumoCent)}</em>
               </button>
             </li>
           ))}

@@ -853,3 +853,86 @@
   cursor: default;
   opacity: 0.55;
 }
+
+.resumen-diario {
+  font-size: 17px;
+  line-height: 1.65;
+  max-width: 68ch;
+}
+
+.linea-plato {
+  align-items: center;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) 112px auto;
+}
+
+.linea-cambio {
+  border-left: 2px solid var(--borde);
+  grid-template-columns: minmax(0, 1fr) 128px auto;
+  padding-left: 12px;
+}
+
+.linea-escrita > .ancla,
+.linea-escrita > .boton {
+  justify-self: start;
+}
+
+.varios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.varios > button {
+  background: var(--superficie);
+  border: 1px solid var(--borde-control);
+  border-radius: 999px;
+  color: var(--tinta-2);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14.5px;
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.varios > button[aria-pressed='true'] {
+  background: var(--acento-suave);
+  border-color: var(--acento);
+  color: var(--acento-en-suave);
+  font-weight: 600;
+}
+
+.de-la-lista {
+  display: grid;
+  gap: 6px;
+}
+
+.importacion {
+  display: grid;
+  gap: 18px;
+}
+
+.importacion-lista {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.importacion-lista > p {
+  flex: 1 1 240px;
+}
+
+.importacion-lista > svg {
+  color: var(--acento);
+  flex-shrink: 0;
+}
+
+.subir {
+  margin-left: auto;
+}
+
+.renglones li > .insignia {
+  margin-left: auto;
+}

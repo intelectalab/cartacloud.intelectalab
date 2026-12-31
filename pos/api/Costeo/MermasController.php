@@ -8,10 +8,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Pos\Api\Rangos;
 use Pos\Application\Costeo\RegistrarMerma;
 use Pos\Domain\Costeo\CausaDeMerma;
+use Pos\Domain\Reportes\Proporcion;
 use Pos\Infrastructure\Costeo\Calendario;
 use Pos\Infrastructure\Costeo\Insumo;
+use Pos\Infrastructure\Costeo\MermaDePreparacion;
 use Pos\Infrastructure\Costeo\MermaRegistrada;
 use Pos\Infrastructure\Costeo\Plato;
 use Pos\Infrastructure\Permisos\Persona;
@@ -23,7 +26,14 @@ final readonly class MermasController
     public function listar(Request $peticion): JsonResponse
     {
         $localId = $peticion->integer('local_id');
+        $peticion->validate([
+            'clase' => ['nullable', 'in:almacen,servicio'],
+            'causa' => ['nullable', 'string', 'max:40'],
+            'insumo_id' => ['nullable', 'regex:/^[1-9][0-9]{0,17}$/'],
+            'registrado_por' => ['nullable', 'regex:/^[1-9][0-9]{0,17}$/'],
+        ]);
         $consulta = self::delPeriodo($peticion);
+        Rangos::iguales($peticion, $consulta, ['clase', 'causa', 'insumo_id', 'registrado_por']);
         Nombres::agregar($consulta, 'insumo_id', Insumo::query());
         Nombres::agregar($consulta, 'producto_id', Plato::query());
         Nombres::agregar($consulta, 'registrado_por', Persona::query());
@@ -49,11 +59,23 @@ final readonly class MermasController
 
     public function resumen(Request $peticion): JsonResponse
     {
-        $mermas = self::delPeriodo($peticion);
+        $localId = $peticion->integer('local_id');
+        $veCostos = $this->veCostos->en($localId);
+        $clases = self::delPeriodo($peticion)->toBase()->groupBy('clase')->selectRaw('clase, count(*) as registros, coalesce(sum(costo_cent), 0)::bigint as costo_cent')->get()->keyBy('clase');
+        $porClase = [
+            'preparacion' => ['registros' => null, 'costo_cent' => $veCostos ? MermaDePreparacion::costoCent($localId, $peticion->input('desde'), $peticion->input('hasta')) : null],
+            ...array_map(fn (?object $una): array => ['registros' => (int) ($una->registros ?? 0), 'costo_cent' => $veCostos ? (int) ($una->costo_cent ?? 0) : null], [
+                'almacen' => $clases->get('almacen'), 'servicio' => $clases->get('servicio'),
+            ]),
+        ];
+        $total = array_sum(array_column($porClase, 'costo_cent'));
 
         return new JsonResponse([
-            'registros' => $mermas->clone()->count(),
-            'costo_cent' => $this->veCostos->en($peticion->integer('local_id')) ? (int) $mermas->sum('costo_cent') : null,
+            'registros' => $porClase['almacen']['registros'] + $porClase['servicio']['registros'],
+            'costo_cent' => $veCostos ? $porClase['almacen']['costo_cent'] + $porClase['servicio']['costo_cent'] : null,
+            'por_clase' => array_map(fn (string $clase, array $una): array => [
+                'clase' => $clase, ...$una, 'parte_bp' => $veCostos ? Proporcion::enPuntosBasicos((int) $una['costo_cent'], $total) : null,
+            ], array_keys($porClase), $porClase),
         ]);
     }
 

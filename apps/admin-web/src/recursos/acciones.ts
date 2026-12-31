@@ -8,7 +8,7 @@ export function useReactivar(recurso: Recurso, alTerminar: () => void) {
   const { enviar, enviando } = useEnvio();
   const avisar = useAvisar();
   const reactivar = async (fila: Fila) => {
-    const ruta = `${RUTAS[recurso.ruta].ruta}/${encodeURIComponent(fila.id)}/alta`;
+    const ruta = `${RUTAS[recurso.rutaDeBaja ?? recurso.ruta].ruta}/${encodeURIComponent(fila.id)}/alta`;
     const hecho = await enviar('crear', ruta, undefined, ({ detalle }) => {
       avisar('mal', detalle);
     });

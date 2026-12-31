@@ -4,6 +4,7 @@ import {
   aEntero,
   deEntero,
   desdeBorrador,
+  errorDelCampo,
   type DefinicionDeCampo,
 } from '../src/formulario/campos';
 
@@ -90,4 +91,12 @@ describe('formularios', () => {
     expect(Object.keys(errores)).toEqual(['nombre', 'stock_minimo_mil', 'personas', 'fecha']);
     expect(errores['personas']).toContain('500');
   });
+});
+
+it('encuentra el error que llega con la ruta completa del dato', () => {
+  const llegados = { 'regla.hora_hasta': 'a', 'componentes.0.producto_id': 'b', nombre: 'c' };
+  expect(errorDelCampo(llegados, 'hora_hasta')).toBe('a');
+  expect(errorDelCampo(llegados, 'componentes')).toBe('b');
+  expect(errorDelCampo(llegados, 'nombre')).toBe('c');
+  expect(errorDelCampo(llegados, 'hora')).toBeUndefined();
 });

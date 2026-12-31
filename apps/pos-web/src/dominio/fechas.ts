@@ -21,6 +21,11 @@ const partes = (instante: Date, zona: string) => {
 
 const UN_DIA = 86_400_000;
 
+export function momentoEn(instante: Date, zona: string): string {
+  const { fecha, hora } = partes(instante, zona);
+  return `${fecha}T${hora}`;
+}
+
 export const fechaEn = (instante: Date, zona: string): string => partes(instante, zona).fecha;
 
 export function diaOperativo(instante: Date, zona: string, horaDeCorte: string): string {

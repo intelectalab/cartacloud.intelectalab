@@ -2,6 +2,7 @@ import { guardarAjuste, leerAjuste, type Base, type Escritura } from '../datos/b
 import { ErrorDelPos } from '../datos/error-del-pos';
 import type {
   Autorizacion,
+  Cuenta,
   Entidad,
   Equipo,
   Maestros,
@@ -10,9 +11,29 @@ import type {
   Turno,
   Usuario,
 } from '../datos/tipos';
+import { estadoDelReloj } from '../dominio/reloj';
+import type { OperacionEnElNodo, PedidoDeImpresion } from '../nodo/tipos';
 import type { Parametros } from '../parametros';
 
+export interface Anotacion {
+  accion: string;
+  detalle: Record<string, unknown>;
+}
+export interface NodoCompartido {
+  readonly configurado: boolean;
+  readonly conectado: boolean;
+  operar: (
+    usuarioId: number,
+    ventaId: string,
+    operacion: OperacionEnElNodo,
+    anotacion?: Anotacion,
+  ) => Promise<[Cuenta, ...Cuenta[]]>;
+  cerrarLoCobrado: () => Promise<void>;
+  imprimir: (usuarioId: number, pedido: PedidoDeImpresion) => Promise<void>;
+}
+
 export interface Puesto {
+  nodo?: NodoCompartido;
   base: Base;
   ahora: () => number;
   parametros: Parametros;
@@ -37,7 +58,7 @@ export async function leerUno<E extends Entidad>(
   return fila?.datos as Maestros[E] | undefined;
 }
 
-export async function leerEquipo(escritura: Escritura): Promise<Equipo> {
+export async function leerEquipo(escritura: Parameters<typeof leerAjuste>[0]): Promise<Equipo> {
   const equipo = await leerAjuste(escritura, 'equipo');
   if (equipo === undefined) throw new ErrorDelPos('sin_equipo');
   return equipo;
@@ -72,6 +93,13 @@ export async function turnoAbierto(escritura: Escritura): Promise<Turno> {
 
 export const aperturaDe = ({ operacionUuid }: Turno): string[] =>
   operacionUuid === null ? [] : [operacionUuid];
+
+export async function revisarReloj(escritura: Escritura, puesto: Puesto): Promise<void> {
+  const reloj = (await leerAjuste(escritura, 'reloj')) ?? { desfaseMs: 0, horaVista: 0 };
+  if (estadoDelReloj(reloj, puesto.ahora(), puesto.parametros) === 'bloquea') {
+    throw new ErrorDelPos('reloj_desfasado');
+  }
+}
 
 export async function encolar(
   escritura: Escritura,
@@ -123,15 +151,23 @@ export async function usarAutorizacion(
   puesto: Puesto,
   autorizacion: Autorizacion,
   { capacidad, objetoId }: { capacidad: string; objetoId: string },
-): Promise<void> {
+): Promise<string | null> {
   if (autorizacion.capacidad !== capacidad || autorizacion.objetoId !== objetoId) {
     throw new ErrorDelPos('autorizacion_invalida');
   }
+  return registrarAutorizacion(escritura, puesto, autorizacion);
+}
+
+export async function registrarAutorizacion(
+  escritura: Escritura,
+  puesto: Puesto,
+  autorizacion: Autorizacion,
+): Promise<string | null> {
   const almacen = escritura.objectStore('autorizaciones');
-  if ((await almacen.get(autorizacion.id)) !== undefined) return;
+  if ((await almacen.get(autorizacion.id)) !== undefined) return null;
   await almacen.add(autorizacion);
   const { id, ...datos } = autorizacion;
-  await encolar(escritura, puesto, {
+  return encolar(escritura, puesto, {
     tipo: 'autorizacion.registrar',
     usuarioId: autorizacion.solicitadoPor,
     datos: { autorizacionId: id, ...datos },

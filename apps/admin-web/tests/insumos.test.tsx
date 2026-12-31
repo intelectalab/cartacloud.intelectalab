@@ -57,12 +57,62 @@ describe('stock', () => {
     expect(await screen.findByText('S/ 48.50')).toBeTruthy();
   });
 
+  it('separa las mermas por clase y cada clase filtra la lista', async () => {
+    const { usuario, peticiones } = abrir('/insumos?ver=mermas&local=1');
+    const clases = within(await screen.findByRole('list', { name: 'Mermas por clase' }));
+    expect(clases.getByText('S/ 145.50')).toBeTruthy();
+    expect(clases.queryByRole('link', { name: 'De preparación' })).toBeNull();
+    await usuario.click(clases.getByRole('link', { name: 'De almacén' }));
+    await waitFor(() => {
+      expect(
+        peticiones.some(
+          ({ ruta, parametros }) => ruta === '/v1/mermas' && parametros['clase'] === 'almacen',
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('cuenta cómo se descuentan los insumos y filtra al tocar', async () => {
+    const { usuario, peticiones } = abrir('/insumos?local=1');
+    const modos = within(
+      await screen.findByRole('list', { name: 'Cómo se descuentan tus insumos' }),
+    );
+    expect(modos.getByText('Limón, Pollo')).toBeTruthy();
+    await usuario.click(modos.getByRole('link', { name: 'Por conteo periódico' }));
+    await waitFor(() => {
+      expect(
+        peticiones.some(
+          ({ ruta, parametros }) =>
+            ruta === '/v1/insumos' && parametros['modo_descarga'] === 'conteo',
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it.each([
+    ['/insumos?ver=conteos&local=1&estado=por_revisar', '/v1/conteos', 'estado', 'por_revisar'],
+    ['/insumos?ver=stock&local=1&estado=negativo', '/v1/existencias', 'estado', 'negativo'],
+    ['/compras?ver=recibidas&local=1&estado=vencida', '/v1/recepciones', 'estado', 'vencida'],
+    ['/insumos/lista/1?local=1&tipo=merma', '/v1/insumos/1/kardex', 'tipo', 'merma'],
+  ])('%s filtra en el servidor', async (ruta, pedida, filtro, valor) => {
+    const { peticiones } = abrir(ruta);
+    await waitFor(() => {
+      expect(
+        peticiones.some(
+          ({ ruta: una, parametros }) => una === pedida && parametros[filtro] === valor,
+        ),
+      ).toBe(true);
+    });
+  });
+
   it('por comprar solo pide lo que falta', async () => {
     const { peticiones } = abrir('/insumos?ver=comprar&local=1');
     expect(await screen.findByText('Limón')).toBeTruthy();
     expect(screen.queryByText('Pollo')).toBeNull();
     expect(screen.getByText('3.5 g')).toBeTruthy();
-    expect(peticiones.at(-1)?.parametros['por_comprar']).toBe('true');
+    expect(
+      peticiones.findLast(({ ruta }) => ruta === '/v1/existencias')?.parametros['por_comprar'],
+    ).toBe('true');
   });
 
   it('sin local elegido lo pide y no consulta el stock', async () => {
@@ -77,7 +127,7 @@ describe('stock', () => {
       capacidades_de_empresa: [],
     });
     expect(await screen.findByText('Ají amarillo')).toBeTruthy();
-    expect(pestanas()).toEqual(['Insumos', 'Compras', 'Proveedores']);
+    expect(pestanas()).toEqual(['Insumos']);
     expect(screen.queryByRole('button', { name: 'Nuevo insumo' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Archivar' })).toBeNull();
     expect(screen.queryByText('Valor del stock')).toBeNull();
@@ -92,7 +142,7 @@ describe('stock', () => {
 
 describe('compras', () => {
   it('registra una factura y dice con qué compara el aviso', async () => {
-    const { usuario, enviadas, enrutador } = abrir('/insumos?ver=compras&local=1');
+    const { usuario, enviadas, enrutador } = abrir('/compras?ver=recibidas&local=1');
     await usuario.click(await screen.findByRole('button', { name: 'Registrar compra' }));
     await elegir(usuario, /^Proveedor/, 'Avícola de prueba');
     await elegir(usuario, /^Insumo 1/, 'Ají amarillo');
@@ -103,7 +153,7 @@ describe('compras', () => {
     expect(
       await screen.findByText('Pollo subió 13.5 % frente a tu compra anterior en este local'),
     ).toBeTruthy();
-    expect(enrutador.state.location.pathname).toBe('/insumos/compras/40');
+    expect(enrutador.state.location.pathname).toBe('/compras/recibidas/40');
     expect(enviadas()).toEqual([
       {
         metodo: 'POST',
@@ -127,7 +177,7 @@ describe('compras', () => {
   });
 
   it('con boleta pide un solo precio y marca la línea incompleta', async () => {
-    const { usuario, enviadas } = abrir('/insumos?ver=compras&local=1');
+    const { usuario, enviadas } = abrir('/compras?ver=recibidas&local=1');
     await usuario.click(await screen.findByRole('button', { name: 'Registrar compra' }));
     await elegir(usuario, /^Proveedor/, 'Avícola de prueba');
     await elegir(usuario, /^Comprobante: /, 'Boleta');

@@ -1,6 +1,6 @@
 import { BookCopy, ListChecks, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { useConsulta } from '../api/contexto';
 import { RUTAS } from '../api/rutas';
 import { Boton } from '../componentes/Boton';
@@ -187,18 +187,23 @@ function Ficha({ plato, recargar }: { plato: Plato; recargar: () => void }) {
 
 export function DetalleDePlato() {
   const { id = '' } = useParams();
+  const conFiltros = useConFiltros();
   const consulta = useConsulta<Plato>('productos', {}, id);
   return (
     <SegunConsulta consulta={consulta} espera="Sus datos aparecerán aquí">
-      {(plato) => (
-        <Ficha
-          key={plato.id}
-          plato={plato}
-          recargar={() => {
-            if (consulta.tipo === 'lista') consulta.recargar();
-          }}
-        />
-      )}
+      {(plato) =>
+        plato.tipo === 'combo' ? (
+          <Navigate to={conFiltros(`/carta/combos/${id}`)} replace />
+        ) : (
+          <Ficha
+            key={plato.id}
+            plato={plato}
+            recargar={() => {
+              if (consulta.tipo === 'lista') consulta.recargar();
+            }}
+          />
+        )
+      }
     </SegunConsulta>
   );
 }

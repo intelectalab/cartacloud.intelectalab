@@ -9,7 +9,7 @@ use stdClass;
 
 final readonly class VentasDelPeriodo
 {
-    private const string AGRUPADAS = <<<'SQL'
+    public const string FILAS = <<<'SQL'
         , fila as (
             select h.signo, h.dia, extract(hour from h.momento at time zone h.zona)::int as hora, h.local_id, h.canal, h.persona_id,
                 linea.*, h.recargo_cent, h.propina_cent, h.icbper_cent, h.envio_cent, 1 as cuentas
@@ -27,6 +27,10 @@ final readonly class VentasDelPeriodo
                 consumo_cent, igv_cent, 0, 0, consumo_cent - igv_cent, recargo_cent, 0, 0, 0, 0
             from nota
         )
+        SQL;
+
+    private const string AGRUPADAS = self::FILAS.<<<'SQL'
+
         select case grouping(dia, hora, local_id, canal, persona_id)
                 when 31 then 'total' when 15 then 'dia' when 23 then 'hora' when 27 then 'local' when 29 then 'canal' else 'persona'
             end as grupo, coalesce(dia::text, hora::text, local_id::text, canal, persona_id::text, '') as clave, signo,

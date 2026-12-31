@@ -4,6 +4,7 @@ use Core\Auth\Acceso\ExigirSesion;
 use Illuminate\Support\Facades\Route;
 use Pos\Api\Clientes\ClientesController;
 use Pos\Api\Clientes\TarjetasDeRegaloController;
+use Pos\Api\Dispositivos\ExigirSesionODispositivo;
 use Pos\Api\Eventos\ContenidoController;
 use Pos\Api\Eventos\CotizacionesController;
 use Pos\Api\Eventos\ReporteDeEventosController;
@@ -14,6 +15,9 @@ use Pos\Infrastructure\Eventos\Cotizacion;
 foreach (['cliente', 'direccion', 'cotizacion', 'linea', 'cargo', 'adelanto', 'tarjeta'] as $parametro) {
     Route::pattern($parametro, '[1-9][0-9]{0,17}');
 }
+
+Route::post('tarjetas-regalo/consulta', [TarjetasDeRegaloController::class, 'consultar'])
+    ->middleware([ExigirSesionODispositivo::class, ExigirPermiso::enLocal(Capacidad::VentaCobrar), 'evitar-repetidos']);
 
 Route::middleware(ExigirSesion::class)->group(function (): void {
     Route::controller(ClientesController::class)->group(function (): void {
@@ -43,8 +47,6 @@ Route::middleware(ExigirSesion::class)->group(function (): void {
                 Route::post('tarjetas-regalo/{tarjeta}/anulacion', 'anular');
             });
         });
-        Route::post('tarjetas-regalo/consulta', 'consultar')
-            ->middleware([ExigirPermiso::enLocal(Capacidad::VentaCobrar), 'evitar-repetidos']);
         Route::get('reportes/pasivo-tarjetas-regalo', 'pasivo')->middleware(ExigirPermiso::enEmpresa(Capacidad::ReporteFinanciero));
     });
 

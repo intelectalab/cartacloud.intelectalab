@@ -1,5 +1,6 @@
 import { useParams } from 'react-router';
 import { useConsulta } from '../api/contexto';
+import { CopiarLocal } from '../cadena/CopiarLocal';
 import { SegunConsulta } from '../componentes/Estados';
 import { Detalle } from '../componentes/Detalle';
 import { comoTexto, type DefinicionDeCampo } from '../formulario/campos';
@@ -46,13 +47,18 @@ export function DetalleDeRecurso({ recurso: nombre }: { recurso: NombreDeRecurso
             estado={estaArchivado(recurso, fila) ? palabrasDe(recurso).hecho : undefined}
             datos={datos}
             acciones={
-              <AccionesDeRecurso
-                recurso={nombre}
-                fila={fila}
-                alCambiar={() => {
-                  if (consulta.tipo === 'lista') consulta.recargar();
-                }}
-              />
+              <>
+                {nombre === 'locales' && !estaArchivado(recurso, fila) && (
+                  <CopiarLocal id={fila.id} nombre={nombreDe(recurso, fila)} />
+                )}
+                <AccionesDeRecurso
+                  recurso={nombre}
+                  fila={fila}
+                  alCambiar={() => {
+                    if (consulta.tipo === 'lista') consulta.recargar();
+                  }}
+                />
+              </>
             }
           />
         );

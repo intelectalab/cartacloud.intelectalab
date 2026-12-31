@@ -43,6 +43,7 @@ it('el cálculo solo usa los números de la fórmula', function (string $carpeta
 })->with([
     'impuestos' => ['Calculo', []],
     'costos' => ['Costeo', [POPULARIDAD_DE_INICIO]],
+    'promociones' => ['Comercial', []],
 ]);
 
 it('rechaza', function (string $expresion) {

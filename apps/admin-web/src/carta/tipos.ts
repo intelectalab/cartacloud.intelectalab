@@ -8,6 +8,7 @@ export interface GrupoDelPlato {
 }
 
 export type Plato = Fila & {
+  tipo?: string;
   nombre: string;
   categoria_id: number;
   variante_de_id: number | null;
@@ -39,3 +40,19 @@ export interface Precio {
 }
 
 export type Agotado = Fila & { local_id: number; producto_id: number; desde: string };
+
+export type Combo = Fila &
+  Pick<
+    Plato,
+    'nombre' | 'categoria_id' | 'descripcion' | 'area_preparacion_id' | 'activo' | 'precios'
+  > & {
+    componentes: {
+      id: number;
+      producto_id: number;
+      nombre: string;
+      activo: boolean;
+      area_preparacion_id: number | null;
+      cantidad_mil: number;
+      sustitutos: { producto_id: number; nombre: string; activo: boolean; recargo_cent: number }[];
+    }[];
+  };

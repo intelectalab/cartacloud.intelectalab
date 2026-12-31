@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Pos\Api\Busqueda;
+use Pos\Api\Rangos;
 use Pos\Application\Eventos\AdministrarCotizaciones;
 use Pos\Application\Eventos\AvanzarCotizacion;
 use Pos\Domain\Eventos\EstadoDeCotizacion;
@@ -31,15 +32,35 @@ final readonly class CotizacionesController
 
     public function listar(Request $peticion): JsonResponse
     {
-        $peticion->validate(['estado' => ['nullable', Rule::enum(EstadoDeCotizacion::class)]]);
-        $consulta = Cotizacion::query()
+        $peticion->validate([
+            'estado' => ['nullable', Rule::enum(EstadoDeCotizacion::class)],
+            'tipo_evento' => ['nullable', 'string', 'max:80'],
+            'ambiente_id' => ['nullable', 'regex:/^[1-9][0-9]{0,17}$/'],
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d'],
+            'importe_desde' => ['nullable', 'regex:/^[0-9]{1,15}$/'],
+            'importe_hasta' => ['nullable', 'regex:/^[0-9]{1,15}$/'],
+        ]);
+        $consulta = Cotizacion::query()->withExists(['lineas as sin_costo' => fn ($lineas) => $lineas->where('sin_costo', true)])
             ->when($peticion->filled('local_id'), fn ($filas) => $filas->where('local_id', $peticion->integer('local_id')));
         if ($peticion->filled('estado')) {
             Cotizacion::enEstado($consulta, EstadoDeCotizacion::from($peticion->string('estado')->value()));
         }
+        if ($peticion->filled('tipo_evento')) {
+            $consulta->whereRaw('lower(trim(tipo_evento)) = lower(trim(?))', [$peticion->string('tipo_evento')->value()]);
+        }
+        Rangos::iguales($peticion, $consulta, ['ambiente_id']);
+        Rangos::deFecha($peticion, $consulta, 'desde', 'hasta', "(fecha_evento at time zone 'America/Lima')::date");
+        Rangos::deImporte($peticion, $consulta, 'total_cent');
         Busqueda::aplicar($peticion, $consulta, ['cliente_nombre', 'tipo_evento', 'codigo']);
 
-        return Pagina::de($peticion, $consulta, new Orden('cotizaciones', ['id' => 'desc']), $this->presentar->fila(...));
+        $veCostos = [];
+
+        return Pagina::de($peticion, $consulta, new Orden('cotizaciones', ['id' => 'desc']), function (Cotizacion $una) use (&$veCostos): array {
+            $veCostos[$una->local_id] ??= $this->presentar->veCostos($una->local_id);
+
+            return $this->presentar->enLista($una, $veCostos[$una->local_id]);
+        });
     }
 
     public function ver(int $cotizacion): JsonResponse

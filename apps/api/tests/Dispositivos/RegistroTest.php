@@ -43,7 +43,7 @@ it('registra el equipo con un código que sirve una sola vez', function () {
         ->assertJson(['modo' => 'caja', 'caja_id' => $this->a->cajaId, 'local_id' => $this->a->localId]);
     EquipoDePrueba::usarCodigo($codigo)->assertStatus(410)->assertJson(['codigo' => 'codigo_vencido']);
 
-    expect(seriesDeA())->toBe(['B001', 'F001'])
+    expect(seriesDeA())->toBe(['B001', 'BC01', 'F001', 'FC01'])
         ->and(verEquipo())->toMatchArray(['codigo_vence_en' => null, 'anteriores' => [], 'series_congeladas' => []])
         ->and(verEquipo()['equipo']['nombre'])->toBe('Caja principal');
 });
@@ -86,19 +86,19 @@ it('cada caja recibe series que no usa ninguna otra', function () {
     $otraCaja = Tenancy::ejecutarComo($this->a->id, fn () => DB::table('caja')->insertGetId(['tenant_id' => $this->a->id, 'local_id' => $this->a->localId, 'nombre' => 'Caja 2']));
     EquipoDePrueba::registrar($this->a->con(cajaId: $otraCaja), 'Ana', $this->ana);
     EquipoDePrueba::registrar($this->b, 'Beto', $this->beto);
-    expect(seriesDeA())->toBe(['B001', 'B002', 'F001', 'F002']);
+    expect(seriesDeA())->toBe(['B001', 'B002', 'BC01', 'BC02', 'F001', 'F002', 'FC01', 'FC02']);
 });
 
 it('un equipo perdido deja sus series congeladas y el siguiente recibe otras', function () {
     $perdido = EquipoDePrueba::registrar($this->a, 'Ana', $this->ana);
     $perdido->descargar()->assertOk();
-    expect(forzar())->toEqual(['series_congeladas' => ['B001', 'F001'], 'series_nuevas' => ['B002', 'F002']]);
+    expect(forzar())->toEqual(['series_congeladas' => ['B001', 'BC01', 'F001', 'FC01'], 'series_nuevas' => ['B002', 'BC02', 'F002', 'FC02']]);
     $perdido->descargar()->assertForbidden()->assertJson(['codigo' => 'dispositivo_revocado']);
 
     $nuevo = EquipoDePrueba::registrar($this->a, 'Ana', $this->ana);
-    expect(array_column($nuevo->descargar()->json('entidades.serie_comprobante'), 'serie'))->toBe(['B002', 'F002'])
-        ->and(seriesDeA('congelada'))->toBe(['B001', 'F001'])
-        ->and(array_column(verEquipo()['series_congeladas'], 'serie'))->toBe(['B001', 'F001'])
+    expect(array_column($nuevo->descargar()->json('entidades.serie_comprobante'), 'serie'))->toBe(['B002', 'BC02', 'F002', 'FC02'])
+        ->and(seriesDeA('congelada'))->toBe(['B001', 'BC01', 'F001', 'FC01'])
+        ->and(array_column(verEquipo()['series_congeladas'], 'serie'))->toBe(['B001', 'BC01', 'F001', 'FC01'])
         ->and(verEquipo()['anteriores'])->toHaveCount(1);
     $traspaso = Tenancy::ejecutarComo($this->a->id, fn () => DB::table('traspaso_caja')->sole());
     expect([$traspaso->clase, $traspaso->dispositivo_saliente, $traspaso->dispositivo_entrante])->toBe(['forzado', $perdido->id, $nuevo->id]);
@@ -107,7 +107,7 @@ it('un equipo perdido deja sus series congeladas y el siguiente recibe otras', f
 it('un equipo que nunca se conectó no gasta series', function () {
     EquipoDePrueba::registrar($this->a, 'Ana', $this->ana);
     expect(forzar())->toEqual(['series_congeladas' => [], 'series_nuevas' => []])
-        ->and(seriesDeA())->toBe(['B001', 'F001']);
+        ->and(seriesDeA())->toBe(['B001', 'BC01', 'F001', 'FC01']);
 });
 
 it('revocar pide un motivo y un equipo que revocar', function () {
@@ -116,23 +116,29 @@ it('revocar pide un motivo y un equipo que revocar', function () {
     EquipoDePrueba::enElPanel('Ana', $ruta, ['motivo' => 'Se perdió la tableta'])->assertConflict()->assertJson(['codigo' => 'caja_sin_equipo']);
 });
 
+/** @return list<array{serie: string, ultimo_correlativo: int}> */
+function numeros(int $deFactura): array
+{
+    return array_map(fn (string $serie): array => ['serie' => $serie, 'ultimo_correlativo' => $serie === 'F001' ? $deFactura : 0], ['F001', 'B001', 'FC01', 'BC01']);
+}
+
 it('una entrega ordenada conserva las series', function () {
     $equipo = EquipoDePrueba::registrar($this->a, 'Ana', $this->ana);
-    $series = [['serie' => 'F001', 'ultimo_correlativo' => 0], ['serie' => 'B001', 'ultimo_correlativo' => 0]];
+    $series = numeros(0);
     liberar($equipo, $series, cola: 1)->assertConflict()->assertJson(['codigo' => 'cola_pendiente']);
-    liberar($equipo, [['serie' => 'F001', 'ultimo_correlativo' => 3], ['serie' => 'B001', 'ultimo_correlativo' => 0]])->assertConflict();
+    liberar($equipo, numeros(3))->assertConflict();
     liberar($equipo, $series, persona: $this->mozo)->assertForbidden();
     liberar($equipo, $series)->assertNoContent();
     liberar($equipo, $series)->assertForbidden();
 
     EquipoDePrueba::registrar($this->a, 'Ana', $this->ana);
-    expect(seriesDeA())->toBe(['B001', 'F001'])->and(seriesDeA('congelada'))->toBe([]);
+    expect(seriesDeA())->toBe(['B001', 'BC01', 'F001', 'FC01'])->and(seriesDeA('congelada'))->toBe([]);
 });
 
 it('no se entrega una caja con el turno abierto', function () {
     $equipo = EquipoDePrueba::registrar($this->a, 'Ana', $this->ana);
     $equipo->abrirTurno();
-    liberar($equipo, [['serie' => 'F001', 'ultimo_correlativo' => 0], ['serie' => 'B001', 'ultimo_correlativo' => 0]])
+    liberar($equipo, numeros(0))
         ->assertConflict()->assertJson(['codigo' => 'turno_abierto']);
 });
 

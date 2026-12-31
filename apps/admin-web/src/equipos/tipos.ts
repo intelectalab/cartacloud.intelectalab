@@ -47,3 +47,17 @@ const DESFASE_MAXIMO_MS = 600_000;
 
 export const relojDesfasado = (desfase: number | null): boolean =>
   desfase !== null && Math.abs(desfase) > DESFASE_MAXIMO_MS;
+
+export const USOS_DEL_SALON = [
+  { valor: 'mozo', nombre: 'Mozo' },
+  { valor: 'cocina', nombre: 'Cocina o barra' },
+] as const;
+
+export interface EquipoDelSalon {
+  id: string;
+  nombre: string;
+  modo: (typeof USOS_DEL_SALON)[number]['valor'];
+  local: string;
+  desfase_ms: number | null;
+  ultimo_contacto: string | null;
+}

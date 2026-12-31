@@ -7,7 +7,7 @@ import { Boton } from '../componentes/Boton';
 import { TablaPorCursor } from '../componentes/tabla/conexiones';
 import { useConFiltros } from '../estructura/filtros';
 import { fechaCorta } from '../util/formato';
-import type { Conteo } from './tipos';
+import { ESTADOS_DE_CONTEO, type Conteo } from './tipos';
 
 export const pasoDe = ({ cerrado_en, declarado_en }: Conteo): string =>
   cerrado_en !== null ? 'Cerrado' : declarado_en !== null ? 'Por revisar' : 'Contando';
@@ -40,6 +40,7 @@ export function Conteos({ local }: { local: string }) {
       vacia="Todavía no contaste el stock de este local"
       claveDe={({ id }) => String(id)}
       destinoDe={({ id }) => `/insumos/conteos/${String(id)}`}
+      filtros={[{ id: 'estado', nombre: 'Estado', opciones: ESTADOS_DE_CONTEO }]}
       columnas={[
         { id: 'fecha', titulo: 'Empezó', valor: ({ iniciado_en }) => fechaCorta(iniciado_en) },
         { id: 'quien', titulo: 'Lo empezó', valor: ({ iniciado_por }) => iniciado_por },

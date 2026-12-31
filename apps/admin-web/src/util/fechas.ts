@@ -12,6 +12,14 @@ export interface Rango {
 
 export const hoyEnLima = (ahora = new Date()): string => enLima.format(ahora);
 
+export function hoyOperativo(horasDeCorte: readonly string[], ahora = new Date()): string {
+  const minutos = horasDeCorte.map((hora) => {
+    const [horas = 0, resto = 0] = hora.split(':').map(Number);
+    return horas * 60 + resto;
+  });
+  return hoyEnLima(new Date(ahora.getTime() - Math.max(0, ...minutos) * 60_000));
+}
+
 const comoFecha = (dia: string): Date => new Date(`${dia}T00:00:00Z`);
 const comoDia = (fecha: Date): string => fecha.toISOString().slice(0, 10);
 

@@ -1,5 +1,4 @@
 import { crearAlmacenDeToken } from '@panel/acceso/token';
-import type { NombreDeRuta } from '@panel/api/rutas';
 import { Panel } from '@panel/Panel';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -13,9 +12,9 @@ import '@panel/estilos/pantallas.css';
 import '@panel/estilos/graficos.css';
 import '@panel/estilos/acceso.css';
 import './equipo.css';
+import { LISTAS } from './listas';
 import { RUTAS_DEL_EQUIPO } from './rutas';
 
-const LISTAS: ReadonlySet<NombreDeRuta> = new Set(['sesion', 'prospectos', 'sitio']);
 const almacen = crearAlmacenDeToken(sessionStorage);
 const raiz = document.getElementById('raiz');
 

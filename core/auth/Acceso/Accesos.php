@@ -18,12 +18,16 @@ final class Accesos
             $membresia = self::membresiaDe($usuarioId) ?? self::abrir($usuarioId, $correo);
             self::anularEnlaces($membresia->id);
             $token = Token::nuevo();
-            Enlace::query()->create([
+            $enlace = Enlace::query()->create([
                 'membresia_id' => $membresia->id,
                 'token_hash' => Token::resumen($token),
                 'vence_en' => Carbon::now()->addHours(config()->integer('acceso.horas_de_enlace'))->toIso8601String(),
             ]);
             Bitacora::registrar(AccionDeAcceso::CrearEnlace, 'usuario', $usuarioId);
+            EnlacePorCorreo::encolar(
+                "acceso:$enlace->id", Cuenta::query()->findOrFail($membresia->cuenta_id)->correo,
+                config()->string('acceso.direccion_del_panel')."/crear-contrasena#$token",
+            );
 
             return $token;
         });

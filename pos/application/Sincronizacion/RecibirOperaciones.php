@@ -17,6 +17,7 @@ use Pos\Domain\Sincronizacion\TipoDeOperacion;
 use Pos\Infrastructure\Configuracion\Empresa;
 use Pos\Infrastructure\Dispositivos\Dispositivo;
 use Pos\Infrastructure\Permisos\Persona;
+use Pos\Infrastructure\Reloj;
 use Pos\Infrastructure\Sincronizacion\BandejaDeRevision;
 use Pos\Infrastructure\Sincronizacion\OperacionRecibida;
 use Pos\Infrastructure\Sincronizacion\Revision;
@@ -33,7 +34,7 @@ final readonly class RecibirOperaciones
      * @param  list<array<string, mixed>>  $operaciones
      * @return list<array<string, mixed>>
      */
-    public function recibir(Dispositivo $dispositivo, array $operaciones, DateTimeInterface $horaDelEquipo, ?string $version): array
+    public function recibir(Dispositivo $dispositivo, array $operaciones, DateTimeInterface $horaDelEquipo, ?string $version, ?int $enCola = null): array
     {
         $desfaseMs = $this->anotarContacto($dispositivo, $horaDelEquipo, $version);
         $resultados = [];
@@ -45,6 +46,10 @@ final readonly class RecibirOperaciones
             $resultados[] = ['operacion_uuid' => $original['operacion_uuid'], ...$resultado];
         }
         PersonaActual::olvidar();
+        if ($enCola !== null) {
+            $atendidas = count(array_filter($resultados, fn (array $resultado): bool => $resultado['resultado'] !== 'pendiente'));
+            Dispositivo::query()->whereKey($dispositivo->id)->update(['cola_pendiente' => max(0, $enCola - $atendidas), 'cola_informada_en' => Reloj::ahora()]);
+        }
 
         return $resultados;
     }
@@ -137,6 +142,9 @@ final readonly class RecibirOperaciones
     {
         $this->exigirEquipoVigente($operacion);
         $manejador = $this->manejadorDe($operacion->tipo());
+        if ($operacion->tipo()->exigeCaja() && $operacion->dispositivo->caja_id === null) {
+            throw new OperacionRechazada(MotivoDeRechazo::EquipoSinCaja);
+        }
         if (! config()->boolean('dispositivos.recibe_en_solo_lectura')
             && Empresa::query()->whereKey(Tenancy::actual())->value('estado_suscripcion') === 'solo_lectura') {
             throw new OperacionRechazada(MotivoDeRechazo::EmpresaSoloLectura);
@@ -179,7 +187,13 @@ final readonly class RecibirOperaciones
             TipoDeOperacion::AnularVenta => GuardarAnulacionDeVenta::class,
             TipoDeOperacion::AnularItem => GuardarAnulacionDeItem::class,
             TipoDeOperacion::EmitirComprobante => GuardarComprobante::class,
+            TipoDeOperacion::EmitirNotaDeCredito => GuardarNotaDeCredito::class,
             TipoDeOperacion::AnotarEnBitacora => GuardarAnotacion::class,
+            TipoDeOperacion::CambiarAgotado => GuardarAgotado::class,
+            TipoDeOperacion::Marcar => GuardarMarcacion::class,
+            TipoDeOperacion::RegistrarCliente => GuardarCliente::class,
+            TipoDeOperacion::RegistrarMerma => GuardarMermaDeServicio::class,
+            TipoDeOperacion::EnviarComanda => GuardarComanda::class,
         });
     }
 

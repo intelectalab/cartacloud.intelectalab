@@ -7,23 +7,22 @@ import {
   Printer,
   ReceiptText,
   Split,
+  TicketPercent,
 } from 'lucide-react';
 import { Boton } from '../componentes/Boton';
+import { eleccionEnTexto } from '../dominio/combos';
 import { Vacio } from '../componentes/Vacio';
 import type { Cuenta, Linea } from '../datos/tipos';
-import { valorizarCuenta } from '../estado/calculos';
-import { useAhora, useFoto, useHacer, usePersona, useTienda } from '../estado/contexto';
-import { totalesDe } from '../dominio/totales';
+import { valorizarCuenta, totalesConOfertas } from '../estado/calculos';
+import { useAhora, useFoto, useHacer, useNodo, usePersona, useTienda } from '../estado/contexto';
+import { mensajeDe } from '../mensajes';
+import { ErrorDelPos } from '../datos/error-del-pos';
 import { pedirLaCuenta } from '../operaciones/cuentas';
+import { imprimirPrecuenta } from '../operaciones/impresion';
 import { soles } from '../util/dinero';
 import type { AccionDeCuenta } from './Pedido';
 
 export const cantidadDe = ({ cantidadMil }: Linea): string => String(cantidadMil / 1000);
-
-const SIN_IMPRESORA =
-  'Todavía no se puede imprimir desde este equipo. Muestra la cuenta en pantalla.';
-const SIN_COCINA =
-  'Todavía no se envían pedidos a cocina desde aquí. Avísale a tu equipo de cocina.';
 
 export function DetalleDeCuenta({
   titulo,
@@ -44,7 +43,8 @@ export function DetalleDeCuenta({
   const persona = usePersona();
   const ahora = useAhora();
   const { parametros } = useTienda().puesto;
-  const { hacer } = useHacer();
+  const { hacer, ocupado } = useHacer();
+  const { conexion } = useNodo();
   const puede = (capacidad: string) => persona.capacidades.includes(capacidad);
   if (cuenta === undefined) {
     return (
@@ -56,7 +56,26 @@ export function DetalleDeCuenta({
       </div>
     );
   }
-  const totales = totalesDe(cuenta);
+  const totales = totalesConOfertas(foto, cuenta);
+  const manualCent = totales.promociones.reduce(
+    (resto, { descuentoCent }) => resto - descuentoCent,
+    totales.descuentoCent,
+  );
+  const sinNodo =
+    conexion === 'conectado'
+      ? null
+      : mensajeDe(new ErrorDelPos(conexion === 'sin_nodo' ? 'sin_nodo' : 'nodo_caido'));
+  const porEnviar = cuenta.lineas.some(({ tanda }) => tanda === null);
+  const sinCocina =
+    sinNodo ??
+    (cuenta.nodo === null
+      ? mensajeDe(new ErrorDelPos('pedido_sin_nodo'))
+      : porEnviar
+        ? null
+        : mensajeDe(new ErrorDelPos('nada_por_enviar')));
+  const quienCobra = cuenta.nodo?.enCobro;
+  const enOtraCaja =
+    quienCobra && quienCobra.dispositivoId !== foto.equipo?.dispositivoId ? quienCobra : null;
   const valorizada = valorizarCuenta(foto, cuenta, 0, ahora, parametros);
   const recargoCent = valorizada?.recargoCent ?? 0;
   const unidas = foto.carta.mesa.filter(({ id }) => cuenta.mesasUnidas.includes(id));
@@ -68,6 +87,7 @@ export function DetalleDeCuenta({
           <small>Con {unidas.map(({ numero }) => `mesa ${String(numero)}`).join(', ')}</small>
         )}
         {cuenta.porCobrarDesde !== null && <span className="chip atencion">Por cobrar</span>}
+        {enOtraCaja && <span className="chip atencion">Cobrando en {enOtraCaja.nombre}</span>}
       </header>
       {hermanas.length > 1 && (
         <nav className="segmentos" aria-label="Cuentas de la mesa">
@@ -97,7 +117,16 @@ export function DetalleDeCuenta({
               <b>{cantidadDe(linea)}</b>
               <span>
                 {linea.nombre}
-                {[...linea.modificadores.map(({ nombre }) => nombre), linea.nota]
+                {[
+                  ...eleccionEnTexto(linea),
+                  linea.nota,
+                  linea.cortesia === null ? '' : `Cortesía: ${linea.cortesia.causa}`,
+                  linea.tanda === null
+                    ? ''
+                    : linea.enviadoCocinaEn === null
+                      ? 'En cocina, sin confirmar'
+                      : `En cocina, tanda ${String(linea.tanda)}`,
+                ]
                   .filter((texto) => texto !== '')
                   .map((texto, i) => (
                     <small key={`${texto}-${String(i)}`}>{texto}</small>
@@ -112,10 +141,16 @@ export function DetalleDeCuenta({
         ))}
       </ul>
       <dl className="totales">
-        {totales.descuentoCent > 0 && (
+        {totales.promociones.map(({ promocionId, nombre, descuentoCent }) => (
+          <div key={promocionId}>
+            <dt>{nombre}</dt>
+            <dd>- {soles(descuentoCent)}</dd>
+          </div>
+        ))}
+        {manualCent > 0 && (
           <div>
             <dt>Descuento</dt>
-            <dd>- {soles(totales.descuentoCent)}</dd>
+            <dd>- {soles(manualCent)}</dd>
           </div>
         )}
         {recargoCent > 0 && (
@@ -138,6 +173,16 @@ export function DetalleDeCuenta({
         >
           Descuento
         </Boton>
+        {foto.carta.cupon.length > 0 && (
+          <Boton
+            icono={TicketPercent}
+            onClick={() => {
+              alActuar('cupon');
+            }}
+          >
+            Cupón
+          </Boton>
+        )}
         {puede('cuenta.dividir') && (
           <Boton
             icono={Split}
@@ -168,12 +213,38 @@ export function DetalleDeCuenta({
             Cambiar mesa
           </Boton>
         )}
-        <Boton icono={ChefHat} motivo={SIN_COCINA}>
-          A cocina
-        </Boton>
-        <Boton icono={Printer} motivo={SIN_IMPRESORA}>
-          Imprimir
-        </Boton>
+        {puede('comanda.enviar') && (
+          <Boton
+            icono={ChefHat}
+            variante={sinCocina === null ? 'principal' : 'secundario'}
+            motivo={sinCocina}
+            onClick={() => {
+              alActuar('cocina');
+            }}
+          >
+            A cocina
+          </Boton>
+        )}
+        {puede('precuenta.imprimir') && (
+          <Boton
+            icono={Printer}
+            motivo={sinNodo ?? (ocupado ? 'Imprimiendo' : null)}
+            onClick={() => {
+              const mozo = foto.carta.usuario.find(({ id }) => id === cuenta.abiertaPor);
+              void hacer((puesto) =>
+                imprimirPrecuenta(puesto, persona.id, {
+                  cuenta,
+                  totales,
+                  nombre: titulo,
+                  atendio: mozo?.nombre ?? persona.nombre,
+                  recargoCent,
+                }),
+              );
+            }}
+          >
+            Precuenta
+          </Boton>
+        )}
       </div>
       <div className="cuenta-cobrar">
         {cuenta.porCobrarDesde === null && cuenta.mesaId !== null && (
@@ -192,6 +263,7 @@ export function DetalleDeCuenta({
             variante="principal"
             grande
             ancho
+            motivo={foto.equipo?.cajaId === null ? 'La cuenta se cobra en la caja' : null}
             onClick={() => {
               alActuar('cobrar');
             }}

@@ -15,13 +15,14 @@ use Pos\Infrastructure\Eventos\Adelanto;
 use Pos\Infrastructure\Eventos\CargoDeCotizacion;
 use Pos\Infrastructure\Eventos\Cotizacion;
 use Pos\Infrastructure\Eventos\LineaDeCotizacion;
+use Pos\Infrastructure\Eventos\ResumenDeEventos;
 use Pos\Infrastructure\Permisos\AsignacionesGuardadas;
 
 final readonly class PresentarCotizacion
 {
     public function __construct(private AsignacionesGuardadas $asignaciones) {}
 
-    public function veCostos(int $localId): bool
+    public function veCostos(?int $localId): bool
     {
         return $this->asignaciones->permisosDe(PersonaActual::exigir())->tiene(Capacidad::RecetaVerCosto, $localId);
     }
@@ -56,6 +57,16 @@ final readonly class PresentarCotizacion
             'puede_pasar_a' => array_values(array_filter(array_column($estado->siguientes(), 'value'), fn (string $uno): bool => $yaFue || $uno !== EstadoDeCotizacion::Cerrada->value)),
             'creada_en' => $cotizacion->creada_en->toIso8601String(),
         ];
+    }
+
+    /** @return array<string, mixed> */
+    public function enLista(Cotizacion $cotizacion, bool $veCostos): array
+    {
+        $completo = $veCostos && ! (bool) $cotizacion->getAttribute('sin_costo');
+        $cotizado = $completo ? ResumenDeEventos::margen($cotizacion->valor_venta_cent, $cotizacion->costo_proyectado_cent) : null;
+        $real = $veCostos ? ResumenDeEventos::margen($cotizacion->valor_venta_cent, $cotizacion->costo_real_cent) : null;
+
+        return [...$this->fila($cotizacion), 'margen_cotizado_bp' => $cotizado, 'margen_real_bp' => $real];
     }
 
     /** @return array<string, mixed> */

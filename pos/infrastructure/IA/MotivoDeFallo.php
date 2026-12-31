@@ -25,4 +25,15 @@ enum MotivoDeFallo: string
     {
         return $this === self::Tiempo || $this === self::RespuestaInvalida;
     }
+
+    public function alProbarLaClave(): string
+    {
+        return match ($this) {
+            self::ClaveRechazada => 'OpenAI no aceptó la clave. Revisa que esté completa, que siga activa y que tenga permiso de escritura en Responses.',
+            self::SinSaldo => 'La cuenta de OpenAI no tiene saldo o llegó a su límite de gasto. Agrega saldo y vuelve a intentarlo.',
+            self::ModeloNoDisponible => 'La cuenta de OpenAI no tiene acceso al modelo configurado. Habilítalo en el proyecto de OpenAI y vuelve a intentarlo.',
+            self::PeticionRechazada => 'OpenAI rechazó la prueba. Revisa el modelo configurado con el equipo de desarrollo.',
+            default => 'No se pudo comprobar la clave porque OpenAI no respondió. Revisa la conexión a internet y vuelve a intentarlo.',
+        };
+    }
 }

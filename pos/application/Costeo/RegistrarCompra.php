@@ -17,6 +17,7 @@ use Pos\Infrastructure\Costeo\ComprasGuardadas;
 use Pos\Infrastructure\Costeo\InsumosGuardados;
 use Pos\Infrastructure\Costeo\Inventario;
 use Pos\Infrastructure\Costeo\LineaDeRecepcion;
+use Pos\Infrastructure\Costeo\OrdenesGuardadas;
 use Pos\Infrastructure\Costeo\Origen;
 use Pos\Infrastructure\Costeo\Proveedor;
 use Pos\Infrastructure\Costeo\Recepcion;
@@ -29,6 +30,8 @@ final readonly class RegistrarCompra
         private Inventario $inventario,
         private ComprasGuardadas $compras,
         private AlertaDeLaEmpresa $alerta,
+        private OrdenesGuardadas $ordenes,
+        private PagarAProveedores $pagos,
     ) {}
 
     public function recibir(CompraRecibida $compra): ResultadoDeCompra
@@ -41,6 +44,10 @@ final readonly class RegistrarCompra
                 throw Problema::de(CodigoDeError::RelacionInvalida);
             }
 
+            if ($compra->ordenId !== null) {
+                $this->revisarOrden($compra, $compra->ordenId);
+            }
+
             $ids = array_map(fn (LineaComprada $linea): int => $linea->insumoId, $compra->lineas);
             $insumos = $this->insumos->activos($ids);
             $almacenId = $this->inventario->almacenDe($compra->localId);
@@ -48,6 +55,7 @@ final readonly class RegistrarCompra
             $recepcion = Recepcion::query()->create([
                 'almacen_id' => $almacenId, 'proveedor_id' => $compra->proveedorId, 'tipo_comprobante' => $compra->comprobante->value,
                 'doc_proveedor' => $compra->documento, 'total_cent' => self::totalCent($compra), 'recibido_por' => $por,
+                'orden_compra_id' => $compra->ordenId,
             ]);
 
             $umbralBp = $this->alerta->umbralBp();
@@ -55,10 +63,30 @@ final readonly class RegistrarCompra
             foreach ($compra->lineas as $linea) {
                 $alertas[] = $this->recibirLinea($compra, $linea, new UnidadDeCompra($insumos[$linea->insumoId]->factor_conversion), $recepcion, $umbralBp);
             }
-            Bitacora::registrar(AccionDeCosteo::RecibirCompra, 'recepcion', $recepcion->id, ['total_cent' => $recepcion->total_cent], $compra->localId);
+            if ($compra->ordenId !== null) {
+                $this->ordenes->actualizarEstado($compra->ordenId);
+            }
+            Bitacora::registrar(AccionDeCosteo::RecibirCompra, 'recepcion', $recepcion->id, [
+                'total_cent' => $recepcion->total_cent, 'orden_compra_id' => $compra->ordenId,
+            ], $compra->localId);
+            $cuenta = $this->pagos->abrirCuenta($compra->localId, $recepcion);
+            if ($cuenta !== null && $compra->pago !== null) {
+                $this->pagos->registrar($cuenta, $cuenta->saldo_cent, $compra->pago, $por);
+            }
 
             return new ResultadoDeCompra($recepcion->id, array_values(array_filter($alertas)));
         });
+    }
+
+    private function revisarOrden(CompraRecibida $compra, int $ordenId): void
+    {
+        $orden = $this->ordenes->bloquear($ordenId);
+        if ($orden->local_id !== $compra->localId || $orden->proveedor_id !== $compra->proveedorId) {
+            throw ErrorDeCosteo::OrdenDeOtroProveedor->problema();
+        }
+        if (! $orden->estado->recibe()) {
+            throw ErrorDeCosteo::OrdenTerminada->problema();
+        }
     }
 
     private function recibirLinea(CompraRecibida $compra, LineaComprada $linea, UnidadDeCompra $unidad, Recepcion $recepcion, int $umbralBp): ?AlertaDeInsumo

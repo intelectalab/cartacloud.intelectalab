@@ -4,8 +4,23 @@ export interface VentaPorHora {
   cuentas: number;
 }
 
+export interface PeriodoAnterior {
+  desde: string;
+  hasta: string;
+  venta_neta_cent: number;
+}
+
+export interface VentaDelDia {
+  dia: string;
+  venta_neta_cent: number;
+  cuentas: number;
+  ticket_promedio_cent: number | null;
+  frente_al_promedio_bp: number | null;
+}
+
 export interface ReporteDeResumen {
   venta_neta_cent: number;
+  anterior: PeriodoAnterior | null;
   cuentas: number;
   ve_costos: boolean;
   costo_insumos_bp: number | null;
@@ -46,8 +61,9 @@ export interface ReporteDeVentas {
   ticket_promedio_cent: number | null;
   items_por_cuenta_mil: number | null;
   recargo_cent: number;
-  anterior: { desde: string; hasta: string; venta_neta_cent: number } | null;
-  por_dia: { dia: string; venta_neta_cent: number; cuentas: number }[];
+  anterior: PeriodoAnterior | null;
+  promedio_por_dia_cent: number | null;
+  por_dia: VentaDelDia[];
   por_hora: VentaPorHora[];
   por_plato: PlatoVendido[];
   por_canal: { nombre: string; venta_neta_cent: number }[];
@@ -68,6 +84,7 @@ export interface LocalComparado {
   cuentas: number;
   ticket_promedio_cent: number | null;
   costo_insumos_bp: number | null;
+  meta_insumos_bp: number | null;
   costo_laboral_bp: number | null;
   auditoria_bp: number | null;
 }

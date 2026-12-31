@@ -4,6 +4,7 @@ import { permite } from '../acceso/pantallasPermitidas';
 export interface Local {
   id: string;
   nombre: string;
+  horaCorte: string;
 }
 
 export interface Sesion {

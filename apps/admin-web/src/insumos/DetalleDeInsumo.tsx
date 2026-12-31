@@ -13,6 +13,7 @@ import { Tarjeta } from '../componentes/Tarjeta';
 import { TablaPorCursor } from '../componentes/tabla/conexiones';
 import { useFiltros } from '../estructura/filtros';
 import { useSesion } from '../estructura/sesion';
+import { comoOpciones } from '../compras/tipos';
 import { ElegirLocal } from '../personal/ElegirLocal';
 import { AccionesDeRecurso } from '../recursos/AccionesDeRecurso';
 import { RECURSOS, textoDe } from '../recursos/recursos';
@@ -163,6 +164,7 @@ function Kardex({ insumo }: { insumo: Insumo }) {
           sinBusqueda="Del más reciente al más antiguo"
           icono={ArrowDownUp}
           vacia="Todavía no se movió en este local"
+          filtros={[{ id: 'tipo', nombre: 'Qué pasó', opciones: comoOpciones(MOVIMIENTOS) }]}
           claveDe={({ id }) => String(id)}
           columnas={[
             { id: 'fecha', titulo: 'Fecha', valor: ({ creado_en }) => fechaCorta(creado_en) },

@@ -5,26 +5,66 @@ import {
   FolderOpen,
   Handshake,
   Percent,
+  TriangleAlert,
 } from 'lucide-react';
+import { Link } from 'react-router';
 import { useConsulta, type Consulta } from '../api/contexto';
 import { SegunConsulta, Vacio } from '../componentes/Estados';
 import { Pestanas } from '../componentes/Pestanas';
+import { TablaCompleta } from '../componentes/tabla/conexiones';
+import type { Columna, Filtro } from '../componentes/tabla/Tabla';
 import { Cifras } from '../componentes/Tarjeta';
-import { useFiltros } from '../estructura/filtros';
+import { useConFiltros, useFiltros } from '../estructura/filtros';
 import { useSesion } from '../estructura/sesion';
-import { Barras } from '../graficos/Barras';
 import { Contador } from '../graficos/Contador';
 import { ListaDeRecurso } from '../recursos/ListaDeRecurso';
-import { ESTADOS_DE_COTIZACION } from '../recursos/recursos';
-import { porcentaje, soles } from '../util/formato';
+import { ESTADOS_DE_COTIZACION, type Fila } from '../recursos/recursos';
+import { useNombres } from '../recursos/useTodo';
+import { fechaCorta, porcentaje, soles } from '../util/formato';
 
 interface ResumenDeEventos {
   cartera_cent: number;
   confirmado_cent: number;
   tasa_cierre_bp: number | null;
   margen_real_bp: number | null;
-  por_tipo: { tipo: string; eventos: number; personas: number; total_cent: number }[];
+  por_tipo: {
+    tipo: string;
+    eventos: number;
+    personas: number;
+    total_cent: number;
+    margen_real_bp: number | null;
+  }[];
+  sobre_costo: {
+    id: number;
+    cliente_nombre: string;
+    fecha_evento: string;
+    proyectado_cent: number;
+    real_cent: number;
+    exceso_bp: number | null;
+  }[];
 }
+
+type PorTipoDeEvento = ResumenDeEventos['por_tipo'][number];
+
+const VER_COSTOS = 'receta.ver_costo';
+
+const enMargen = (valor: unknown): string =>
+  typeof valor === 'number' ? porcentaje(valor) : 'Sin dato';
+
+const MARGENES: readonly Columna<Fila>[] = [
+  {
+    id: 'margen_cotizado_bp',
+    titulo: 'Margen cotizado',
+    numerica: true,
+    valor: (fila) => enMargen(fila['margen_cotizado_bp']),
+  },
+  {
+    id: 'margen_real_bp',
+    titulo: 'Margen real',
+    numerica: true,
+    valor: (fila) => enMargen(fila['margen_real_bp']),
+  },
+];
 
 const ESTADO = { id: 'estado', nombre: 'Estado', opciones: ESTADOS_DE_COTIZACION };
 
@@ -32,6 +72,7 @@ const cifra = (valor: number | null | undefined, formato: (valor: number) => str
   valor == null ? {} : { valor: <Contador valor={valor} formato={formato} /> };
 
 function PorTipo({ consulta }: { consulta: Consulta<ResumenDeEventos> }) {
+  const { capacidades } = useSesion();
   const vacio = {
     icono: ChartPie,
     titulo: 'Tus tipos de evento aparecerán aquí',
@@ -48,14 +89,43 @@ function PorTipo({ consulta }: { consulta: Consulta<ResumenDeEventos> }) {
         tipos.length === 0 ? (
           <Vacio {...vacio} />
         ) : (
-          <Barras
-            nombre="Venta por tipo de evento"
-            barras={tipos.map(({ tipo, eventos, personas, total_cent }) => ({
-              nombre: tipo,
-              valor: total_cent,
-              texto: soles(total_cent),
-              detalle: `${String(eventos)} ${eventos === 1 ? 'evento' : 'eventos'}, ${String(personas)} personas`,
-            }))}
+          <TablaCompleta<PorTipoDeEvento>
+            nombre="tipos de evento"
+            consulta={consulta}
+            filasDe={tipos}
+            vacia={vacio.titulo}
+            claveDe={({ tipo }) => tipo}
+            destinoDe={({ tipo }) =>
+              `/eventos?ver=cotizaciones&tipo_evento=${encodeURIComponent(tipo)}`
+            }
+            columnas={[
+              { id: 'tipo', titulo: 'Tipo de evento', valor: ({ tipo }) => tipo },
+              { id: 'eventos', titulo: 'Eventos', numerica: true, valor: ({ eventos }) => eventos },
+              {
+                id: 'personas',
+                titulo: 'Personas',
+                numerica: true,
+                valor: ({ personas }) => personas,
+              },
+              {
+                id: 'total',
+                titulo: 'Venta',
+                numerica: true,
+                valor: ({ total_cent }) => total_cent,
+                celda: ({ total_cent }) => soles(total_cent),
+              },
+              ...(capacidades.has(VER_COSTOS)
+                ? [
+                    {
+                      id: 'margen',
+                      titulo: 'Margen real',
+                      numerica: true,
+                      valor: ({ margen_real_bp }: PorTipoDeEvento) => margen_real_bp,
+                      celda: ({ margen_real_bp }: PorTipoDeEvento) => enMargen(margen_real_bp),
+                    },
+                  ]
+                : []),
+            ]}
           />
         )
       }
@@ -104,7 +174,16 @@ function ConResumen() {
       <Pestanas
         nombre="Eventos"
         pestanas={[
-          { id: 'cotizaciones', nombre: 'Cotizaciones', contenido: <Cotizaciones /> },
+          {
+            id: 'cotizaciones',
+            nombre: 'Cotizaciones',
+            contenido: (
+              <>
+                <SobreCosto eventos={datos?.sobre_costo ?? []} />
+                <Cotizaciones tipos={datos?.por_tipo.map(({ tipo }) => tipo)} />
+              </>
+            ),
+          },
           {
             id: 'tipos',
             nombre: 'Por tipo de evento',
@@ -116,9 +195,59 @@ function ConResumen() {
   );
 }
 
-const Cotizaciones = () => (
-  <ListaDeRecurso recurso="cotizaciones" icono={CalendarHeart} filtros={[ESTADO]} />
-);
+function SobreCosto({ eventos }: { eventos: ResumenDeEventos['sobre_costo'] }) {
+  const conFiltros = useConFiltros();
+  if (eventos.length === 0) return null;
+  return (
+    <ul className="avisos-vigentes" aria-label="Eventos que costaron más de lo cotizado">
+      {eventos.map(
+        ({ id, cliente_nombre, fecha_evento, proyectado_cent, real_cent, exceso_bp }) => (
+          <li key={id}>
+            <span className="aviso-icono">
+              <TriangleAlert size={19} aria-hidden />
+            </span>
+            <div>
+              <Link to={conFiltros(`/eventos/cotizaciones/${String(id)}`)}>
+                {`${cliente_nombre} costó ${exceso_bp === null ? 'más' : `${porcentaje(exceso_bp)} más`} de lo cotizado`}
+              </Link>
+              <p>
+                {`Evento del ${fechaCorta(fecha_evento).slice(0, 10)}. Calculaste ${soles(proyectado_cent)} y gastaste ${soles(real_cent)}.`}
+              </p>
+            </div>
+          </li>
+        ),
+      )}
+    </ul>
+  );
+}
+
+function Cotizaciones({ tipos = [] }: { tipos?: readonly string[] | undefined }) {
+  const { capacidades } = useSesion();
+  const { local } = useFiltros();
+  const ambientes = useNombres('ambientes', { local_id: local });
+  const como = (id: string, nombre: string, opciones: Filtro['opciones']) =>
+    opciones.length === 0 ? [] : [{ id, nombre, opciones }];
+  return (
+    <ListaDeRecurso
+      recurso="cotizaciones"
+      icono={CalendarHeart}
+      filtros={[
+        ESTADO,
+        ...como(
+          'tipo_evento',
+          'Tipo de evento',
+          tipos.map((tipo) => ({ valor: tipo, nombre: tipo })),
+        ),
+        ...como(
+          'ambiente_id',
+          'Ambiente',
+          [...ambientes].map(([valor, nombre]) => ({ valor, nombre })),
+        ),
+      ]}
+      otrasColumnas={capacidades.has(VER_COSTOS) ? MARGENES : []}
+    />
+  );
+}
 
 export function Eventos() {
   const { capacidades } = useSesion();

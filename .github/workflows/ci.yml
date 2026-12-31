@@ -61,6 +61,7 @@ jobs:
       - run: npm run ts:panel
       - run: npm run ts:pos
       - run: npm run ts:sitio
+      - run: npm run ts:carta
       - run: npm run ts:interno
       - run: npm run ts:eslint
       - run: npm run ts:formato

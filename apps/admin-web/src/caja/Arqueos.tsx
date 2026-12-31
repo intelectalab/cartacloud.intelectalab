@@ -13,6 +13,7 @@ export function Arqueos() {
     <TablaPorCursor<TurnoDeCaja>
       nombre="arqueos"
       ruta="turnosDeCaja"
+      exportar="turnos"
       parametros={{ local_id: local, desde, hasta }}
       icono={Scale}
       vacia="Tus turnos de caja aparecerán aquí"

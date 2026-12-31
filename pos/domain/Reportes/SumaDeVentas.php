@@ -16,7 +16,7 @@ final readonly class SumaDeVentas
         int $consumoCent = 0,
         int $igvCent = 0,
         public int $recargoCent = 0,
-        int $propinaCent = 0,
+        public int $propinaCent = 0,
         int $icbperCent = 0,
         int $envioCent = 0,
         public int $cuentas = 0,

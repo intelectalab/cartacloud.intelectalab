@@ -56,6 +56,17 @@ const CON_EQUIPO = {
   ],
 };
 
+const DEL_SALON = [
+  {
+    id: '6f9619ff-8b86-4d01-b42d-00cf4fc964ff',
+    nombre: 'Tableta de Memo',
+    modo: 'mozo',
+    local: 'Centro',
+    desfase_ms: 900_000,
+    ultimo_contacto: '2026-12-31T15:00:00+00:00',
+  },
+];
+
 function abrir(ruta: string, caja: object) {
   const api = apiDePrueba(
     ({ metodo, ruta: pedida }) => {
@@ -68,9 +79,11 @@ function abrir(ruta: string, caja: object) {
               : undefined
           : pedida === '/v1/equipos'
             ? { datos: [caja], siguiente_cursor: null }
-            : pedida === '/v1/equipos/1'
-              ? caja
-              : undefined;
+            : pedida === '/v1/equipos-salon'
+              ? { datos: DEL_SALON, siguiente_cursor: null }
+              : pedida === '/v1/equipos/1'
+                ? caja
+                : undefined;
       return cuerpo === undefined ? undefined : new Response(JSON.stringify(cuerpo));
     },
     { sesion: { ...SESION, capacidades: ['dispositivo.registrar'], capacidades_de_empresa: [] } },
@@ -138,6 +151,40 @@ describe('equipos de caja', () => {
     await waitFor(() => {
       expect(enviadas()).toMatchObject([
         { ruta: '/v1/cajas/1/traspaso-forzado', cuerpo: { motivo: 'Robo de la tableta' } },
+      ]);
+    });
+  });
+
+  it('activa la tableta de cocina con un código', async () => {
+    const { usuario, enviadas } = abrir('/configuracion/equipos', CON_EQUIPO);
+    expect(await screen.findByText('Tableta de Memo')).toBeTruthy();
+    expect(screen.getByText(/Corrige su hora/)).toBeTruthy();
+    await usuario.click(screen.getByRole('button', { name: 'Activar equipo' }));
+    expect(panel().getByRole('button', { name: 'Crear código' }).ariaDisabled).toBe('true');
+    await usuario.click(panel().getByRole('button', { name: /^Local/ }));
+    await usuario.click(screen.getByRole('option', { name: SESION.locales[0]?.nombre ?? '' }));
+    await usuario.click(panel().getByRole('button', { name: /^Lo usará/ }));
+    await usuario.click(screen.getByRole('option', { name: 'Cocina o barra' }));
+    await usuario.click(panel().getByRole('button', { name: 'Crear código' }));
+    expect(await panel().findByDisplayValue('7-K7QX-ABCD')).toBeTruthy();
+    expect(enviadas()).toMatchObject([
+      { ruta: '/v1/equipos-salon/enlace', cuerpo: { local_id: 1, modo: 'cocina' } },
+    ]);
+    expect(tieneTextoInterno(textoVisible(document))).toBeNull();
+  });
+
+  it('retira la tableta de un mozo con motivo', async () => {
+    const { usuario, enviadas } = abrir('/configuracion/equipos', CON_EQUIPO);
+    await screen.findByText('Tableta de Memo');
+    await usuario.click(screen.getByRole('button', { name: /Retirar/ }));
+    await usuario.type(panel().getByLabelText('Motivo'), 'Se rompió la pantalla');
+    await usuario.click(panel().getByRole('button', { name: 'Retirar' }));
+    await waitFor(() => {
+      expect(enviadas()).toMatchObject([
+        {
+          ruta: `/v1/equipos-salon/${DEL_SALON[0]?.id ?? ''}/retiro`,
+          cuerpo: { motivo: 'Se rompió la pantalla' },
+        },
       ]);
     });
   });

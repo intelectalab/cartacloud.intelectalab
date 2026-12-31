@@ -4,4 +4,8 @@ export * from './calculo/division.ts';
 export * from './calculo/entero-exacto.ts';
 export * from './calculo/linea.ts';
 export * from './calculo/redondeo.ts';
+export * from './comercial/combo.ts';
+export * from './comercial/promociones.ts';
+export * from './comercial/puntos.ts';
+export * from './comercial/reparto.ts';
 export * from './precios/eleccion-de-precio.ts';

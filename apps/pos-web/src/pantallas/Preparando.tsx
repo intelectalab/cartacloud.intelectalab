@@ -7,11 +7,11 @@ export function Preparando() {
   const { trabajando, enLinea } = useSincronizacion();
   return (
     <Marco
-      titulo="Preparando la caja"
+      titulo="Preparando este equipo"
       detalle={
         trabajando || enLinea
           ? 'Estamos guardando la carta, las mesas y los precios en este equipo.'
-          : 'Conecta este equipo a internet para guardar la carta. Después podrás vender sin conexión.'
+          : 'Conecta este equipo a internet para guardar la carta. Después funcionará sin conexión.'
       }
     >
       <div className={trabajando ? 'avance' : 'avance avance-quieto'} role="status">

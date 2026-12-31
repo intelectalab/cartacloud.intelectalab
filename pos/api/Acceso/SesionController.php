@@ -38,7 +38,7 @@ final readonly class SesionController
             'toda_la_empresa' => $enTodaLaEmpresa,
             'ayuda_encendida' => Empresa::actual()->ayuda_encendida,
             'marca' => (object) Personalizacion::de('marca', 'colores', 'vocabulario'),
-            'locales' => $locales->map(fn (Local $local): array => ['id' => $local->id, 'nombre' => $local->nombre])->all(),
+            'locales' => $locales->map(fn (Local $local): array => ['id' => $local->id, 'nombre' => $local->nombre, 'hora_corte' => substr($local->hora_corte, 0, 5)])->all(),
         ]);
     }
 

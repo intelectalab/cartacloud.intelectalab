@@ -1,39 +1,55 @@
 import {
   ArrowDownUp,
+  CircleOff,
   Ellipsis,
+  Gift,
   LayoutGrid,
   LogOut,
   Moon,
+  PackageOpen,
   ReceiptText,
+  ScrollText,
+  Server,
   Sun,
   Vault,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Boton } from '../componentes/Boton';
 import { Hoja } from '../componentes/Hoja';
-import { useTema } from '../estado/aplicacion';
-import { useFoto, useLugar, usePersona } from '../estado/contexto';
+import { useMarca, useTema } from '../estado/aplicacion';
+import { useFoto, useHacer, useLugar, useNodo, usePersona } from '../estado/contexto';
+import { abrirCajon } from '../operaciones/impresion';
 import type { Destino } from '../operaciones/cuentas';
-import logoClaro from '../imagenes/logo-claro.png';
-import logoOscuro from '../imagenes/logo-oscuro.png';
 import { AbrirTurno } from './AbrirTurno';
+import { Agotados } from './Agotados';
+import { Autorizar } from './Autorizar';
 import { AvisosFijos } from './Avisos';
+import { AvisosDelNodo } from './AvisosDelNodo';
 import { Cierre } from './Cierre';
 import { Conexion } from './Conexion';
 import { Estado } from './Estado';
 import { MoverCaja } from './MoverCaja';
 import { Pedido } from './Pedido';
 import { Pedidos } from './Pedidos';
+import { ProgramaDelLocal } from './ProgramaDelLocal';
 import { Salon } from './Salon';
+import { VenderTarjeta } from './VenderTarjeta';
+import { VentasCobradas } from './VentasCobradas';
 
 type Zona = 'salon' | 'pedidos';
-type Panel = 'estado' | 'menu' | 'mover' | null;
+type Panel =
+  'estado' | 'menu' | 'mover' | 'agotados' | 'ventas' | 'nodo' | 'cajon' | 'tarjeta' | null;
 
 export function Puesto({ alSalir }: { alSalir: () => void }) {
   const { turno, equipo, carta, cuentas } = useFoto();
   const { local } = useLugar();
   const persona = usePersona();
+  const { conexion } = useNodo();
+  const { hacer } = useHacer();
+  const conCaja = equipo?.cajaId != null;
   const [tema, cambiarTema] = useTema();
+  const marca = useMarca();
+  const logo = tema === 'claro' ? marca.logoClaro : marca.logoOscuro;
   const conSalon = equipo?.modo !== 'mostrador' && !local.modoMostrador;
   const [zona, setZona] = useState<Zona>(conSalon ? 'salon' : 'pedidos');
   const [destino, setDestino] = useState<Destino | null>(null);
@@ -55,7 +71,7 @@ export function Puesto({ alSalir }: { alSalir: () => void }) {
         />
       );
     }
-    if (turno === null) return <AbrirTurno />;
+    if (turno === null && conCaja) return <AbrirTurno />;
     if (destino !== null) {
       return (
         <Pedido
@@ -73,12 +89,12 @@ export function Puesto({ alSalir }: { alSalir: () => void }) {
   return (
     <div className="puesto">
       <header className="barra">
-        <img className="barra-logo" src={tema === 'claro' ? logoClaro : logoOscuro} alt="" />
+        <img className="barra-logo" src={logo} alt="" />
         <div className="barra-lugar">
           <strong>{local.nombre}</strong>
-          <small>{caja}</small>
+          <small>{caja ?? equipo?.nombre}</small>
         </div>
-        {turno !== null && !cerrando && conSalon && (
+        {(turno !== null || !conCaja) && !cerrando && conSalon && (
           <nav className="segmentos" aria-label="Zonas de venta">
             <button
               type="button"
@@ -122,13 +138,60 @@ export function Puesto({ alSalir }: { alSalir: () => void }) {
         </div>
       </header>
       <AvisosFijos />
+      <AvisosDelNodo
+        alConectar={() => {
+          setPanel('nodo');
+        }}
+      />
       <main className="contenido">{contenido()}</main>
 
       {panel === 'estado' && <Estado alCerrar={cerrarPanel} />}
       {panel === 'mover' && <MoverCaja alCerrar={cerrarPanel} />}
+      {panel === 'agotados' && <Agotados alCerrar={cerrarPanel} />}
+      {panel === 'ventas' && <VentasCobradas alCerrar={cerrarPanel} />}
+      {panel === 'tarjeta' && <VenderTarjeta alCerrar={cerrarPanel} />}
+      {panel === 'nodo' && <ProgramaDelLocal alCerrar={cerrarPanel} />}
+      {panel === 'cajon' && equipo && (
+        <Autorizar
+          titulo="Autorizar la apertura del cajón"
+          capacidad="cajon.abrir_sin_venta"
+          objetoTipo="dispositivo"
+          objetoId={equipo.dispositivoId}
+          alAutorizar={(autorizacion) => {
+            cerrarPanel();
+            void hacer((puesto) =>
+              abrirCajon(puesto, persona.id, {
+                dispositivoId: equipo.dispositivoId,
+                autorizacion,
+              }),
+            );
+          }}
+          alCerrar={cerrarPanel}
+        />
+      )}
       {panel === 'menu' && (
         <Hoja titulo={persona.nombre} alCerrar={cerrarPanel}>
           <div className="menu">
+            {persona.capacidades.includes('agotado.marcar') && (
+              <Boton
+                icono={CircleOff}
+                onClick={() => {
+                  setPanel('agotados');
+                }}
+              >
+                Platos agotados
+              </Boton>
+            )}
+            {conCaja && persona.capacidades.includes('venta.cobrar') && (
+              <Boton
+                icono={ScrollText}
+                onClick={() => {
+                  setPanel('ventas');
+                }}
+              >
+                Ventas cobradas
+              </Boton>
+            )}
             {turno !== null && !cerrando && persona.capacidades.includes('caja.movimiento') && (
               <Boton
                 icono={ArrowDownUp}
@@ -137,6 +200,16 @@ export function Puesto({ alSalir }: { alSalir: () => void }) {
                 }}
               >
                 Ingreso o salida de efectivo
+              </Boton>
+            )}
+            {turno !== null && !cerrando && persona.capacidades.includes('caja.movimiento') && (
+              <Boton
+                icono={Gift}
+                onClick={() => {
+                  setPanel('tarjeta');
+                }}
+              >
+                Vender tarjeta de regalo
               </Boton>
             )}
             {turno !== null && !cerrando && persona.capacidades.includes('turno.cerrar') && (
@@ -151,6 +224,31 @@ export function Puesto({ alSalir }: { alSalir: () => void }) {
                 Cerrar turno
               </Boton>
             )}
+            {conCaja && conexion === 'conectado' && (
+              <Boton
+                icono={PackageOpen}
+                onClick={() => {
+                  if (!persona.capacidades.includes('cajon.abrir_sin_venta')) {
+                    setPanel('cajon');
+                    return;
+                  }
+                  cerrarPanel();
+                  void hacer((puesto) =>
+                    abrirCajon(puesto, persona.id, { dispositivoId: equipo.dispositivoId }),
+                  );
+                }}
+              >
+                Abrir el cajón
+              </Boton>
+            )}
+            <Boton
+              icono={Server}
+              onClick={() => {
+                setPanel('nodo');
+              }}
+            >
+              Programa del local
+            </Boton>
             <Boton icono={tema === 'claro' ? Moon : Sun} onClick={cambiarTema}>
               {tema === 'claro' ? 'Tema oscuro' : 'Tema claro'}
             </Boton>

@@ -89,7 +89,7 @@ describe('platos', () => {
       peticiones.findLast(
         ({ ruta, parametros }) => ruta === '/v1/productos' && parametros['limite'] === '10',
       )?.parametros,
-    ).toEqual({ limite: '10', categoria_id: '2' });
+    ).toEqual({ limite: '10', categoria_id: '2', tipo: 'simple' });
   });
 
   it('solo ofrece platos principales como origen de una variante', async () => {
@@ -369,6 +369,6 @@ describe('secciones según los permisos', () => {
       within(indice)
         .getAllByRole('link')
         .map(({ textContent }) => textContent),
-    ).toEqual(['Platos', 'Categorías', 'Opciones']);
+    ).toEqual(['Platos', 'Combos', 'Categorías', 'Opciones', 'Sugerencias']);
   });
 });

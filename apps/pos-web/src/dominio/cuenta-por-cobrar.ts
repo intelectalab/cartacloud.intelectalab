@@ -5,10 +5,17 @@ import {
   type ComprobanteCalculado,
 } from '@cartacloud/dominio-ts';
 import { ErrorDelPos } from '../datos/error-del-pos';
-import type { Cuenta, LineaDeComprobante } from '../datos/tipos';
+import type { LineaDeComprobante, PromocionAplicada } from '../datos/tipos';
 import type { Parametros } from '../parametros';
 import type { TasaAplicable } from './impuestos';
-import { calcularConTasa, lineasParaComprobante, totalesDe, type LineaConTotal } from './totales';
+import type { Ofertas } from './promociones';
+import {
+  calcularConTasa,
+  lineasParaComprobante,
+  totalesDe,
+  type CuentaPorSumar,
+  type LineaConTotal,
+} from './totales';
 
 export interface CuentaValorizada {
   lineas: LineaConTotal[];
@@ -19,6 +26,7 @@ export interface CuentaValorizada {
   recargoCent: number;
   icbperCent: number;
   totalCent: number;
+  promociones: PromocionAplicada[];
 }
 
 export interface ParteDeComprobante {
@@ -27,7 +35,8 @@ export interface ParteDeComprobante {
 }
 
 interface Condiciones {
-  cuenta: Pick<Cuenta, 'lineas' | 'descuento'>;
+  cuenta: CuentaPorSumar;
+  ofertas?: Ofertas;
   bolsas: number;
   montoPorBolsaCent: number;
   recargoBp: number;
@@ -37,6 +46,7 @@ interface Condiciones {
 
 export function valorizar({
   cuenta,
+  ofertas,
   bolsas,
   montoPorBolsaCent,
   recargoBp,
@@ -44,7 +54,7 @@ export function valorizar({
   parametros,
 }: Condiciones): CuentaValorizada {
   if (cuenta.lineas.length === 0) throw new ErrorDelPos('cuenta_vacia');
-  const { lineas, brutoCent, descuentoCent, consumoCent } = totalesDe(cuenta);
+  const { lineas, brutoCent, descuentoCent, consumoCent, promociones } = totalesDe(cuenta, ofertas);
   const lineasDeVenta = lineasParaComprobante(lineas, tasa.tasaBp, 'sumado');
   const calculado = calcularComprobante({
     lineas: lineasDeVenta,
@@ -61,6 +71,7 @@ export function valorizar({
     recargoCent: calculado.totalRecargoCent,
     icbperCent: calculado.totalIcbperCent,
     totalCent: calculado.importeTotalCent,
+    promociones,
   };
 }
 
@@ -74,7 +85,7 @@ export function comprobantesDe(
 ): ParteDeComprobante[] {
   if (cantidad === 1) {
     const lineas = lineasParaComprobante(
-      valorizada.lineas,
+      valorizada.lineas.filter(({ linea }) => linea.cortesia === null),
       tasa.tasaBp,
       parametros.modificadorEnComprobante,
     );
@@ -82,7 +93,9 @@ export function comprobantesDe(
   }
   if (bolsas > 0) throw new ErrorDelPos('division_invalida');
   const [afectacionIgv, ...otras] = new Set(
-    valorizada.lineasDeVenta.map((linea) => linea.afectacionIgv),
+    valorizada.lineas
+      .filter(({ linea }) => linea.cortesia === null)
+      .map(({ linea }) => linea.afectacionIgv),
   );
   if (afectacionIgv === undefined || otras.length > 0) {
     throw new ErrorDelPos('afectaciones_mixtas');

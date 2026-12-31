@@ -8,24 +8,13 @@ use Pos\Domain\Permisos\RolDeFabrica;
 use Pos\Infrastructure\Sitio\Documento;
 use Tests\Acceso\Entrada;
 use Tests\Aislamiento\Fabrica;
+use Tests\Interno\Equipo;
 
-const CLAVE_DEL_EQUIPO = 'clave-del-equipo-1';
-
-beforeEach(function () {
-    $this->tokenDelEquipo = null;
-    AccesoInterno::crearContrasena(AccesoInterno::invitar('Geral', 'geral@ejemplo.com'), CLAVE_DEL_EQUIPO);
-});
-
-function entrarAlEquipo(string $contrasena = CLAVE_DEL_EQUIPO): TestResponse
-{
-    return test()->postJson('v1/backoffice/sesion', ['correo' => 'Geral@ejemplo.com ', 'contrasena' => $contrasena]);
-}
+beforeEach(fn () => Equipo::preparar());
 
 function comoEquipo(string $metodo, string $uri, array $datos = []): TestResponse
 {
-    test()->tokenDelEquipo ??= entrarAlEquipo()->assertCreated()->json('token');
-
-    return test()->withToken(test()->tokenDelEquipo)->json($metodo, "v1/backoffice/$uri", $datos);
+    return Equipo::pide($metodo, $uri, $datos);
 }
 
 function crearPagina(array $cambios = []): TestResponse
@@ -42,7 +31,7 @@ function idDePagina(): int
 }
 
 it('ingresa, dice quién es y cierra la sesión', function () {
-    entrarAlEquipo('otra-clave-1')->assertUnauthorized();
+    Equipo::entrar(['contrasena' => 'otra-clave-1'])->assertUnauthorized();
     comoEquipo('GET', 'sesion')->assertOk()->assertJson(['nombre' => 'Geral', 'correo' => 'geral@ejemplo.com']);
     comoEquipo('POST', 'sesion/cierre')->assertNoContent();
     comoEquipo('GET', 'sesion')->assertUnauthorized();
@@ -53,8 +42,8 @@ it('separa las cuentas del equipo de las de los restaurantes', function () {
     Entrada::persona($empresa->id, 'Ana', RolDeFabrica::Dueno);
 
     $this->withToken(Entrada::token('Ana'))->getJson('v1/backoffice/prospectos')->assertUnauthorized();
-    $this->withToken(entrarAlEquipo()->json('token'))->getJson('v1/sesion')->assertUnauthorized();
-    $this->postJson('v1/sesion', ['correo' => 'geral@ejemplo.com', 'contrasena' => CLAVE_DEL_EQUIPO])->assertUnauthorized();
+    $this->withToken(Equipo::entrar()->json('token'))->getJson('v1/sesion')->assertUnauthorized();
+    $this->postJson('v1/sesion', ['correo' => 'geral@ejemplo.com', 'contrasena' => Equipo::CLAVE])->assertUnauthorized();
     expect(fn () => AccesoInterno::invitar('Ana', Entrada::correo('Ana')))->toThrow('correo_en_uso');
 });
 
@@ -66,8 +55,8 @@ it('un enlace nuevo anula el anterior y sirve una sola vez', function () {
     $usar($viejo)->assertUnprocessable();
     $usar($nuevo)->assertNoContent();
     $usar($nuevo)->assertUnprocessable();
-    entrarAlEquipo()->assertUnauthorized();
-    entrarAlEquipo('clave-distinta-2')->assertCreated();
+    Equipo::entrar()->assertUnauthorized();
+    Equipo::entrar(['contrasena' => 'clave-distinta-2'])->assertCreated();
 });
 
 it('sin sesión del equipo la base no muestra interesados ni borradores', function () {

@@ -14,4 +14,6 @@ enum MotivoDeRechazo: string
     case SinLineas = 'sin_lineas';
     case PartesInvalidas = 'partes_invalidas';
     case FueraDeRango = 'fuera_de_rango';
+    case PromocionInvalida = 'promocion_invalida';
+    case PuntosInvalidos = 'puntos_invalidos';
 }

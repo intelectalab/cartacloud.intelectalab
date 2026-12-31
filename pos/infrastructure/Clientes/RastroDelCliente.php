@@ -5,6 +5,8 @@ namespace Pos\Infrastructure\Clientes;
 use Core\Auth\Tenancy\Tenancy;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Pos\Infrastructure\Canales\GrupoEnFila;
+use Pos\Infrastructure\Canales\PedidoEnLinea;
 use Pos\Infrastructure\Eventos\Adelanto;
 use Pos\Infrastructure\Eventos\Cotizacion;
 use Pos\Infrastructure\Eventos\Reserva;
@@ -46,6 +48,7 @@ final class RastroDelCliente
             ->update([...$sinContacto, 'telefono' => null]);
         DB::table('marketplace_pedido')->where('tenant_id', Tenancy::actual())->whereIn('venta_id', self::ventas($clienteId)->select('id'))
             ->update(['payload' => '{}']);
+        self::borrarDeLosCanales($clienteId);
         self::ventas($clienteId)->update(['cliente_id' => null]);
         Direccion::query()->where('cliente_id', $clienteId)->update([...$sinContacto, 'retirada_en' => DB::raw('coalesce(retirada_en, now())')]);
         Consentimiento::query()->where('cliente_id', $clienteId)->update(['texto_aceptado' => '']);
@@ -57,6 +60,16 @@ final class RastroDelCliente
         Cliente::query()->whereKey($clienteId)->update([
             'tipo_doc' => null, 'num_doc' => null, 'nombre' => null, 'telefono' => null, 'correo' => null, 'anonimizado_en' => DB::raw('now()'),
         ]);
+    }
+
+    private static function borrarDeLosCanales(int $clienteId): void
+    {
+        $suTelefono = Cliente::query()->select('telefono')->whereKey($clienteId)->whereNotNull('telefono');
+        PedidoEnLinea::query()->where(fn ($suyos) => $suyos->whereIn('telefono', $suTelefono)->orWhereIn('venta_id', self::ventas($clienteId)->select('id')))
+            ->update(['nombre' => DB::raw("case when nombre is null then null else 'Cliente eliminado' end"), 'telefono' => null, 'referencia' => null,
+                'direccion' => DB::raw("case when direccion is null then null else '' end"), 'nota' => null]);
+        Reserva::query()->whereIn('telefono', $suTelefono)->update(['nombre' => self::NOMBRE_ELIMINADO, 'telefono' => null, 'nota' => null]);
+        GrupoEnFila::query()->whereIn('telefono', $suTelefono)->update(['nombre' => self::NOMBRE_ELIMINADO, 'telefono' => null]);
     }
 
     private static function ventas(int $clienteId): Builder

@@ -24,6 +24,7 @@ interface Peticion {
   cuerpo?: unknown;
   clave?: string;
   senal?: AbortSignal | undefined;
+  archivo?: boolean;
 }
 
 export interface Cliente {
@@ -36,6 +37,7 @@ export interface Cliente {
   ) => Promise<Pagina<T>>;
   crear: <T>(ruta: string, cuerpo: unknown, clave: string) => Promise<T>;
   modificar: <T>(ruta: string, cuerpo: unknown) => Promise<T>;
+  descargar: (ruta: string, cuerpo: unknown) => Promise<Blob>;
 }
 
 function direccion(base: string, ruta: string, parametros: Parametros): string {
@@ -72,7 +74,7 @@ export function crearCliente(ajustes: Ajustes): Cliente {
   async function pedir(
     ruta: string,
     parametros: Parametros,
-    { metodo, cuerpo, clave, senal }: Peticion,
+    { metodo, cuerpo, clave, senal, archivo = false }: Peticion,
   ): Promise<unknown> {
     const cabeceras = new Headers({ Accept: 'application/json' });
     const token = ajustes.obtenerToken();
@@ -90,6 +92,7 @@ export function crearCliente(ajustes: Ajustes): Cliente {
     });
 
     if (respuesta.status === 202 || respuesta.status === 204) return undefined;
+    if (respuesta.ok && archivo) return respuesta.blob();
     const contenido = await leerJson(respuesta);
     if (!respuesta.ok) {
       const problema = leerProblema(contenido, respuesta.status, segundosDeEspera(respuesta));
@@ -121,6 +124,9 @@ export function crearCliente(ajustes: Ajustes): Cliente {
 
     crear: (ruta, cuerpo, clave) =>
       pedir(ruta, {}, { metodo: 'POST', cuerpo, clave }) as Promise<never>,
+
+    descargar: (ruta, cuerpo) =>
+      pedir(ruta, {}, { metodo: 'POST', cuerpo, archivo: true }) as Promise<Blob>,
 
     modificar: (ruta, cuerpo) => pedir(ruta, {}, { metodo: 'PATCH', cuerpo }) as Promise<never>,
   };

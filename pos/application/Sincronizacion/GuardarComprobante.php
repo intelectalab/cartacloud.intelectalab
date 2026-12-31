@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Pos\Domain\Calculo\AfectacionIgv;
 use Pos\Domain\Sincronizacion\MotivoDeRechazo;
-use Pos\Infrastructure\Dispositivos\Serie;
+use Pos\Infrastructure\Comprobantes\Comprobante;
 use Pos\Infrastructure\Dispositivos\SeriesDeCaja;
 use Pos\Infrastructure\Sincronizacion\BandejaDeRevision;
 use Pos\Infrastructure\Sincronizacion\ComprobanteRecibido;
@@ -21,7 +21,7 @@ final readonly class GuardarComprobante implements Manejador
         'total_gravado_cent', 'total_exonerado_cent', 'total_inafecto_cent', 'total_igv_cent', 'total_icbper_cent', 'total_recargo_cent',
     ];
 
-    public function __construct(private SeriesDeCaja $series) {}
+    public function __construct(private SeriesDeCaja $series, private NumeracionDelEquipo $numeracion) {}
 
     public function guardar(OperacionDelEquipo $operacion): array
     {
@@ -30,17 +30,10 @@ final readonly class GuardarComprobante implements Manejador
         if ($datos['tipo'] === '01' && preg_match('/\A\d{11}\z/', $datos['cliente']['num_doc']) !== 1) {
             throw OperacionRechazada::porDatos(['cliente.num_doc' => 'Una factura necesita el RUC del cliente, de 11 cifras.']);
         }
-        $serie = Serie::query()->where('caja_id', $equipo->caja_id)->where('tipo', $datos['tipo'])->where('serie', $datos['serie'])->lockForUpdate()->first()
-            ?? throw new OperacionRechazada(MotivoDeRechazo::SerieAjena);
-        $emitido = CarbonImmutable::parse($datos['emitido_en']);
-        if ($serie->congelada_en !== null && $operacion->enHoraDelServidor($emitido)->greaterThan(CarbonImmutable::parse($serie->congelada_en))) {
-            throw new OperacionRechazada(MotivoDeRechazo::SerieCongelada);
-        }
-        if (ComprobanteRecibido::query()->where('tipo', $serie->tipo)->where('serie', $serie->serie)->where('correlativo', $datos['correlativo'])->exists()) {
-            throw new OperacionRechazada(MotivoDeRechazo::CorrelativoRepetido);
-        }
+        $serie = $this->numeracion->serie($operacion, $datos['tipo'], null, $datos);
         $venta = VentaRecibida::query()->whereKey($datos['venta_id'])->where('caja_id', $equipo->caja_id)->first()
             ?? throw new OperacionRechazada(MotivoDeRechazo::VentaNoEncontrada);
+        $reemplazado = self::reemplazado($datos, $venta);
 
         $cliente = $datos['cliente'] ?? [];
         ComprobanteRecibido::query()->create([
@@ -50,23 +43,21 @@ final readonly class GuardarComprobante implements Manejador
             'cliente_nombre' => $cliente['nombre'] ?? null, 'cliente_direccion' => $cliente['direccion'] ?? null,
             ...array_map(fn (?int $importe): int => $importe ?? 0, array_intersect_key($datos, array_flip(self::TOTALES))),
             'importe_total_cent' => $datos['importe_total_cent'], 'regimen_igv' => $datos['regimen_igv'], 'dispositivo_id' => $equipo->id,
+            'reemplaza_a' => $reemplazado?->id,
         ]);
         $this->guardarDetalle($datos['comprobante_id'], $datos['detalle']);
-        $this->revisar($equipo->local_id, $serie, $venta, $datos);
+        $this->numeracion->revisar($equipo->local_id, $serie, $datos['comprobante_id'], $datos['correlativo']);
+        $reemplazado === null
+            ? $this->revisar($equipo->local_id, $venta, $datos)
+            : $this->compararConElReemplazado($equipo->local_id, $reemplazado, $datos);
         $this->series->avanzar($serie, $datos['correlativo']);
 
         return ['comprobante_id' => $datos['comprobante_id'], 'estado' => 'emitido'];
     }
 
     /** @param  array<string, mixed>  $datos */
-    private function revisar(int $localId, Serie $serie, VentaRecibida $venta, array $datos): void
+    private function revisar(int $localId, VentaRecibida $venta, array $datos): void
     {
-        $esperado = $serie->ultimo_correlativo_recibido + 1;
-        if ($datos['correlativo'] !== $esperado) {
-            BandejaDeRevision::anotar(TipoDeRevision::NumeracionIrregular, $localId, 'comprobante', $datos['comprobante_id'], [
-                'serie' => $serie->serie, 'esperado' => $esperado, 'recibido' => $datos['correlativo'],
-            ]);
-        }
         $mismaHora = $venta->cobrada_en !== null && CarbonImmutable::parse($venta->cobrada_en)->equalTo(CarbonImmutable::parse($datos['emitido_en']));
         if (! $mismaHora) {
             BandejaDeRevision::anotar(TipoDeRevision::CalculoDifiere, $localId, 'comprobante', $datos['comprobante_id'], ['diferencias' => ['emitido_en']]);
@@ -74,9 +65,31 @@ final readonly class GuardarComprobante implements Manejador
         $this->compararConLaVenta($localId, $venta);
     }
 
+    /** @param  array<string, mixed>  $datos */
+    private function compararConElReemplazado(int $localId, Comprobante $reemplazado, array $datos): void
+    {
+        if ($datos['importe_total_cent'] !== $reemplazado->importe_total_cent) {
+            BandejaDeRevision::anotar(TipoDeRevision::CalculoDifiere, $localId, 'comprobante', $datos['comprobante_id'], [
+                'diferencias' => ['importe_total'], 'esperado_cent' => $reemplazado->importe_total_cent, 'emitido_cent' => $datos['importe_total_cent'],
+            ]);
+        }
+    }
+
+    /** @param  array<string, mixed>  $datos */
+    private static function reemplazado(array $datos, VentaRecibida $venta): ?Comprobante
+    {
+        if (($datos['reemplaza_a'] ?? null) === null) {
+            return null;
+        }
+        $boleta = Comprobante::query()->whereKey($datos['reemplaza_a'])->where('venta_id', $venta->id)->where('tipo', Comprobante::BOLETA)->first();
+
+        return $datos['tipo'] === Comprobante::FACTURA && $boleta?->notas()->exists() ? $boleta
+            : throw new OperacionRechazada(MotivoDeRechazo::ComprobanteNoEncontrado);
+    }
+
     private function compararConLaVenta(int $localId, VentaRecibida $venta): void
     {
-        $emitidoCent = (int) ComprobanteRecibido::query()->where('venta_id', $venta->id)->whereIn('tipo', ['01', '03'])->sum('importe_total_cent');
+        $emitidoCent = (int) ComprobanteRecibido::query()->where('venta_id', $venta->id)->whereIn('tipo', ['01', '03'])->whereNull('reemplaza_a')->sum('importe_total_cent');
         BandejaDeRevision::resolver(TipoDeRevision::CalculoDifiere, 'comprobantes_de_venta', $venta->id);
         if ($emitidoCent !== $venta->total_cent) {
             BandejaDeRevision::anotar(TipoDeRevision::CalculoDifiere, $localId, 'comprobantes_de_venta', $venta->id, [
@@ -103,6 +116,7 @@ final readonly class GuardarComprobante implements Manejador
         return $operacion->validate([
             'comprobante_id' => ['required', 'uuid'],
             'venta_id' => ['required', 'uuid'],
+            'reemplaza_a' => ['nullable', 'uuid'],
             'tipo' => ['required', 'string', Rule::in(['01', '03'])],
             'serie' => ['required', 'string', 'regex:/\A[A-Z0-9]{4}\z/'],
             'correlativo' => ['required', 'integer:strict', 'min:1', 'max:99999999'],

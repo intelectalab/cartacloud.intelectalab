@@ -31,7 +31,7 @@ function cuantas(string $tabla, array $donde = []): int
     return comoA(fn () => DB::table($tabla)->where($donde)->count());
 }
 
-function porRevisar(): array
+function tiposPorRevisar(): array
 {
     return comoA(fn () => DB::table('bandeja_revision')->orderBy('id')->pluck('tipo')->all());
 }
@@ -50,7 +50,7 @@ it('sube una venta y repetirla no la duplica', function () {
     expect($primera)->toMatchArray(['resultado' => 'aceptada'])->and($primera['respuesta']['verificacion'])->toBe('coincide')
         ->and($segunda)->toEqual([...$primera, 'resultado' => 'repetida'])
         ->and(cuantas('venta', ['turno_id' => $turno]))->toBe(1)
-        ->and(cuantas('venta_detalle'))->toBe(1)->and(cuantas('venta_pago'))->toBe(1)->and(porRevisar())->toBe([]);
+        ->and(cuantas('venta_detalle'))->toBe(1)->and(cuantas('venta_pago'))->toBe(1)->and(tiposPorRevisar())->toBe([]);
     $guardada = comoA(fn () => DB::table('venta')->where('turno_id', $turno)->sole());
     expect([$guardada->total_cent, $guardada->venta_neta_cent, $guardada->estado, $guardada->caja_id, $guardada->dispositivo_id, $guardada->cajero_id])
         ->toBe([7000, 7000, 'cobrada', $this->a->cajaId, $this->equipo->id, $this->ana]);
@@ -63,7 +63,7 @@ it('rechaza un identificador repetido con otros datos u otra persona', function 
     foreach ([['datos' => $this->equipo->venta($turno)], ['usuario_id' => $this->memo]] as $cambio) {
         expect($this->equipo->subir([[...$venta, ...$cambio]])->json('resultados.0'))->toMatchArray(['resultado' => 'rechazada', 'motivo' => 'operacion_reutilizada']);
     }
-    expect(cuantas('venta', ['turno_id' => $turno]))->toBe(1)->and(porRevisar())->toBe(['rechazo_sync']);
+    expect(cuantas('venta', ['turno_id' => $turno]))->toBe(1)->and(tiposPorRevisar())->toBe(['rechazo_sync']);
 });
 
 it('la misma venta con otro identificador de operación tampoco se duplica', function () {
@@ -81,7 +81,7 @@ it('un rechazo se repite igual y no detiene a las demás', function () {
     expect(array_column($rechazo, 'resultado'))->toBe(['rechazada', 'aceptada'])
         ->and($rechazo[0])->toMatchArray(['motivo' => 'datos_invalidos'])->and($rechazo[0]['campos'])->toHaveKey('lineas')
         ->and($this->equipo->subir([$mala])->json('resultados.0'))->toEqual($rechazo[0])
-        ->and(porRevisar())->toBe(['rechazo_sync']);
+        ->and(tiposPorRevisar())->toBe(['rechazo_sync']);
 });
 
 it('respeta de qué depende cada operación', function () {
@@ -109,7 +109,7 @@ it('no procesa nada si el lote está mal formado', function (Closure $lote) {
 
 it('rechaza lo que no conoce o no puede atribuir', function () {
     $turno = $this->equipo->abrirTurno();
-    expect($this->equipo->hacer('comanda.enviar', ['x' => 1])['motivo'])->toBe('tipo_no_disponible')
+    expect($this->equipo->hacer('propina.repartir', ['x' => 1])['motivo'])->toBe('tipo_no_disponible')
         ->and($this->equipo->hacer('venta.registrar', $this->equipo->venta($turno), ['usuario_id' => $this->beto])['motivo'])->toBe('persona_no_valida')
         ->and($this->equipo->hacer('venta.registrar', $this->equipo->venta((string) Str::uuid()))['motivo'])->toBe('turno_no_encontrado')
         ->and($this->equipo->hacer('venta.registrar', $this->equipo->venta($turno, ['mesa_id' => $this->b->mesaId]))['campos'])->toHaveKey('mesa_id')
@@ -122,7 +122,7 @@ it('acepta una venta que no cuadra y la deja por revisar', function (array $camb
     $turno = $this->equipo->abrirTurno();
     $respuesta = $this->equipo->hacer('venta.registrar', $this->equipo->venta($turno, $cambios, $linea));
     expect($respuesta['resultado'])->toBe('aceptada')->and($respuesta['respuesta'])->toMatchArray(['verificacion' => 'difiere', 'diferencias' => $diferencias])
-        ->and(porRevisar())->toBe(['calculo_difiere']);
+        ->and(tiposPorRevisar())->toBe(['calculo_difiere']);
 })->with([
     'total' => [['totales' => ['consumo_cent' => 7000, 'descuento_cent' => 0, 'recargo_cent' => 0, 'icbper_cent' => 0, 'propina_cent' => 0, 'total_cent' => 7001]], [], ['total', 'cobro:pagos_no_cuadran']],
     'tasa que no es la de su fecha' => [[], ['afectacion_igv' => '10', 'tasa_bp' => 1050, 'valor_venta_cent' => 6335, 'igv_cent' => 665], ['tasa']],
@@ -162,12 +162,12 @@ it('descuenta la receta y copia su costo sin frenar la venta por falta de stock'
     expect(comoA(fn () => Cocina::saldo($pollo))[0])->toBe($antes[0] - 400000)
         ->and(comoA(fn () => Cocina::saldo($sal))[0])->toBe(0)
         ->and($linea->receta_version_id)->not->toBeNull()->and($linea->costo_unit_mc)->toBeGreaterThan(0)
-        ->and(cuantas('movimiento_inventario', ['tipo' => 'venta']))->toBe(1)->and(porRevisar())->toBe([]);
+        ->and(cuantas('movimiento_inventario', ['tipo' => 'venta']))->toBe(1)->and(tiposPorRevisar())->toBe([]);
 
     foreach ([1, 2] as $vez) {
         expect($this->equipo->hacer('venta.registrar', $this->equipo->venta($turno, ['cobrada_en' => $despues], ['producto_id' => $plato]))['resultado'])->toBe('aceptada');
     }
-    expect(comoA(fn () => Cocina::saldo($pollo))[0])->toBe($antes[0] - 1200000)->and(porRevisar())->toBe(['stock_negativo']);
+    expect(comoA(fn () => Cocina::saldo($pollo))[0])->toBe($antes[0] - 1200000)->and(tiposPorRevisar())->toBe(['stock_negativo']);
 });
 
 it('anula una venta y el dinero sale del turno que lo devuelve', function () {
@@ -215,20 +215,20 @@ it('cierra el turno con lo que recibió y marca lo que llegue después', functio
         ->and($this->equipo->hacer('turno.cerrar', cierreCon($turno, 15000))['respuesta'])->toMatchArray(['esperado_cent' => 15000, 'diferencia_cent' => 0])
         ->and($this->equipo->hacer('turno.cerrar', cierreCon($turno, 15000))['motivo'])->toBe('turno_ya_cerrado')
         ->and($this->equipo->hacer('venta.registrar', $this->equipo->venta($turno))['resultado'])->toBe('aceptada')
-        ->and(array_count_values(porRevisar()))->toBe(['rechazo_sync' => 3, 'fuera_de_turno' => 1]);
+        ->and(array_count_values(tiposPorRevisar()))->toBe(['rechazo_sync' => 3, 'fuera_de_turno' => 1]);
 });
 
 it('acepta lo que hizo alguien sin permiso, pero lo señala', function () {
     $turno = $this->equipo->abrirTurno();
     $movimiento = fn (array $mas = []) => ['movimiento_id' => (string) Str::uuid(), 'turno_id' => $turno, 'tipo' => 'egreso', 'monto_cent' => 100, 'causa' => 'Hielo', 'ocurrido_en' => now('UTC')->toIso8601ZuluString(), ...$mas];
-    expect($this->equipo->hacer('caja.movimiento', $movimiento(), ['usuario_id' => $this->memo])['resultado'])->toBe('aceptada')->and(porRevisar())->toBe(['sin_permiso']);
+    expect($this->equipo->hacer('caja.movimiento', $movimiento(), ['usuario_id' => $this->memo])['resultado'])->toBe('aceptada')->and(tiposPorRevisar())->toBe(['sin_permiso']);
 
     $autorizacion = (string) Str::uuid();
     $permiso = ['autorizacion_id' => $autorizacion, 'capacidad' => 'caja.movimiento', 'solicitado_por' => $this->memo, 'autorizado_por' => $this->ana, 'objeto_tipo' => 'turno_caja', 'objeto_id' => $turno, 'ocurrido_en' => now('UTC')->toIso8601ZuluString()];
     expect($this->equipo->hacer('autorizacion.registrar', $permiso)['resultado'])->toBe('aceptada')
         ->and($this->equipo->hacer('autorizacion.registrar', $permiso)['resultado'])->toBe('aceptada')
         ->and($this->equipo->hacer('caja.movimiento', $movimiento(['autorizacion_id' => $autorizacion]), ['usuario_id' => $this->memo])['resultado'])->toBe('aceptada')
-        ->and(cuantas('autorizacion'))->toBe(1)->and(porRevisar())->toBe(['sin_permiso']);
+        ->and(cuantas('autorizacion'))->toBe(1)->and(tiposPorRevisar())->toBe(['sin_permiso']);
 });
 
 it('anula un plato ya preparado como merma de servicio', function () {
@@ -246,12 +246,12 @@ it('guarda el número que puso la caja y protege la numeración', function () {
     $venta = $this->equipo->venta($turno);
     $this->equipo->hacer('venta.registrar', $venta);
     $emitir = fn (string $serie, int $numero, array $cambios = []) => $this->equipo->hacer('comprobante.emitir', $this->equipo->comprobante($venta, $serie, $numero, $cambios));
-    expect($emitir('B001', 1)['respuesta']['estado'])->toBe('emitido')->and(porRevisar())->toBe([])
+    expect($emitir('B001', 1)['respuesta']['estado'])->toBe('emitido')->and(tiposPorRevisar())->toBe([])
         ->and($emitir('B001', 1)['motivo'])->toBe('correlativo_repetido')
         ->and($emitir('B009', 1)['motivo'])->toBe('serie_ajena')
         ->and($emitir('B001', 4)['resultado'])->toBe('aceptada')
         ->and($emitir('F001', 1, ['tipo' => '01'])['campos'])->toHaveKey('cliente')
-        ->and(array_count_values(porRevisar()))->toBe(['rechazo_sync' => 3, 'numeracion_irregular' => 1, 'calculo_difiere' => 1])
+        ->and(array_count_values(tiposPorRevisar()))->toBe(['rechazo_sync' => 3, 'numeracion_irregular' => 1, 'calculo_difiere' => 1])
         ->and(comoA(fn () => DB::table('serie_comprobante')->where('serie', 'B001')->value('ultimo_correlativo_recibido')))->toBe(4)
         ->and(cuantas('comprobante_envio'))->toBe(0);
 });
@@ -292,7 +292,7 @@ it('avisa una sola vez que el reloj está mal', function () {
     foreach ([0, 20, 21] as $minutos) {
         $this->equipo->subir([], now('UTC')->addMinutes($minutos)->toIso8601ZuluString())->assertOk();
     }
-    expect(porRevisar())->toBe(['reloj_desfasado']);
+    expect(tiposPorRevisar())->toBe(['reloj_desfasado']);
 });
 
 it('anota en la bitácora lo que pasó en el equipo', function () {

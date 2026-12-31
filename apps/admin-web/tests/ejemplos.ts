@@ -2,8 +2,12 @@ import { crearCliente } from '../src/api/cliente';
 import { RUTAS, type NombreDeRuta } from '../src/api/rutas';
 import { crearAlmacenDeToken } from '../src/acceso/token';
 import { crearAccesoDePrueba, SESION } from './accesoDePrueba';
+import { AJUSTES_DE_CANALES, canalesDePrueba } from './canalesDePrueba';
 import { crearCartaDePrueba } from './cartaDePrueba';
+import { comercialDePrueba } from './comercialDePrueba';
 import { eventosDePrueba } from './eventosDePrueba';
+import { crearCadenaDePrueba } from './cadenaDePrueba';
+import { crearGestionDePrueba } from './gestionDePrueba';
 import { crearInsumosDePrueba } from './insumosDePrueba';
 import { crearPersonalDePrueba } from './personalDePrueba';
 
@@ -46,8 +50,64 @@ export const COMPROBANTES = [
   total_icbper_cent: 0,
   total_recargo_cent: 0,
   importe_total_cent: 11050 * (i + 1),
-  pdf_url: 'https://ejemplo.test/a.pdf',
-  xml_url: 'javascript:alert(1)',
+  total_exonerado_cent: 0,
+  total_inafecto_cent: 0,
+  local_id: 1,
+  local: 'Local de prueba A',
+  venta_id: '00000000-0000-4000-9000-000000000001',
+  serie: i % 2 === 0 ? 'B001' : 'F001',
+  cliente_tipo_doc: i % 2 === 0 ? null : '6',
+  cliente_num_doc: i % 2 === 0 ? null : '20131312955',
+  cliente_nombre: i % 2 === 0 ? null : 'Cliente de prueba S.A.',
+  cliente_direccion: null,
+  motivo_nota: null,
+  emisor: {
+    ruc: '20111111111',
+    razon_social: 'Empresa de prueba S.A.C.',
+    nombre_comercial: null,
+    direccion: 'Av. Uno 123',
+  },
+  lineas: [
+    {
+      orden: 1,
+      descripcion: 'Lomo saltado',
+      cantidad_mil: 2000,
+      precio_unit_cent: 5525 * (i + 1),
+      valor_venta_cent: 10000 * (i + 1),
+      igv_cent: 1050 * (i + 1),
+      icbper_bolsas: null,
+    },
+  ],
+  que_paso: 'Qué pasó con el envío.',
+  que_hacer: estado === 'rechazado' ? 'Qué hacer ahora.' : null,
+  envios:
+    estado === 'rechazado'
+      ? [
+          {
+            intento: 1,
+            enviado_en: '2026-12-21T20:00:00Z',
+            resultado: 'rechazado',
+            codigo_sunat: '2329',
+            mensaje: 'La fecha no es correcta',
+          },
+        ]
+      : [],
+  resumen: null,
+  baja: null,
+  modifica: null,
+  reemplaza_a: null,
+  notas: [],
+  tiene_xml: estado !== 'emitido',
+  tiene_constancia: false,
+  qr: '20111111111|01|F001|2|10.50|110.50|2026-12-21|6|20131312955|',
+  valor_resumen: null,
+  puede: {
+    nota: estado === 'aceptado',
+    baja: estado === 'aceptado',
+    factura: estado === 'aceptado',
+    reenvio: false,
+    emitir_de_nuevo: estado === 'rechazado',
+  },
 }));
 
 export const PLATOS = [
@@ -69,8 +129,22 @@ export const PLATOS = [
 }));
 
 const RESPUESTAS: Record<string, unknown> = {
+  '/v1/comprobantes/resumen': {
+    total: 8,
+    por_estado: { emitido: 1, enviado: 1, aceptado: 3, observado: 1, rechazado: 1, baja: 1 },
+  },
+  '/v1/configuracion/sunat': {
+    ambiente: null,
+    situacion: 'sin_datos',
+    ruc: '20111111111',
+    pendientes: 3,
+    detenidos: 0,
+    atrasados: 0,
+    credencial: null,
+  },
   '/v1/reportes/resumen': {
     venta_neta_cent: 1284550,
+    anterior: { desde: '2026-12-01', hasta: '2026-12-14', venta_neta_cent: 1027640 },
     cuentas: 214,
     ve_costos: true,
     costo_insumos_bp: 3120,
@@ -100,11 +174,14 @@ const RESPUESTAS: Record<string, unknown> = {
     anterior: { desde: '2026-12-01', hasta: '2026-12-14', venta_neta_cent: 1027640 },
     items_por_cuenta_mil: 2840,
     recargo_cent: 96200,
+    promedio_por_dia_cent: 1545143,
     por_dia: [812, 940, 1105, 1290, 1875, 2410, 2130, 860, 905, 1180, 1340, 1960, 2580, 2245].map(
       (soles, i) => ({
         dia: `2026-12-${String(i + 15)}`,
         venta_neta_cent: soles * 1000,
         cuentas: Math.ceil(soles / 6),
+        ticket_promedio_cent: 6000,
+        frente_al_promedio_bp: Math.round((soles / 1545.143 - 1) * 1000) * 10,
       }),
     ),
     por_hora: [
@@ -172,7 +249,43 @@ const RESPUESTAS: Record<string, unknown> = {
       costo_insumos_bp: insumos,
       costo_laboral_bp: laboral,
       auditoria_bp: auditoria,
+      meta_insumos_bp: null,
     })),
+  },
+  '/v1/pronostico': {
+    estado: 'listo',
+    dias_que_faltan: 0,
+    dias: [
+      {
+        fecha: '2027-01-01',
+        venta_neta_cent: 123400,
+        cuentas: 20,
+        feriado: 'Año Nuevo',
+        feriado_sin_comparacion: true,
+        franjas: [{ hora: 13, venta_neta_cent: 123400, cuentas: 20 }],
+      },
+    ],
+  },
+  '/v1/anomalias': {
+    estado: 'listo',
+    datos: [
+      {
+        id: 7,
+        tipo: 'venta_baja',
+        severidad: 'alerta',
+        dia: '2026-12-28',
+        valor: 50000,
+        habitual: 120000,
+        vista: false,
+      },
+    ],
+  },
+  '/v1/resumen-diario': {
+    dia: '2026-12-30',
+    estado: 'listo',
+    texto: 'Vendiste S/ 1,234.00 sin IGV en 20 cuentas.',
+    redactado_por: 'plantilla',
+    cifras: {},
   },
   '/v1/reportes/impacto': {
     estado: 'comparable',
@@ -250,7 +363,7 @@ const RESPUESTAS: Record<string, unknown> = {
     horas_sin_subir: 24,
   },
   '/v1/configuracion/empresa': { razon_social: 'Empresa de prueba', nombre_comercial: null },
-  '/v1/configuracion/canales': { confirma_mozo: true },
+  '/v1/configuracion/canales': AJUSTES_DE_CANALES,
   '/v1/configuracion/recargo': { recargo_consumo_bp: 0, recargo_texto: null },
   '/v1/configuracion/ayuda': { ayuda_encendida: true },
   '/v1/suscripcion': { ruc: '20123456789', plan: 'local', estado_suscripcion: 'activa' },
@@ -265,9 +378,25 @@ const RESPUESTAS: Record<string, unknown> = {
 const LISTAS: Record<string, readonly Record<string, unknown>[]> = {
   '/v1/insumos': INSUMOS,
   '/v1/comprobantes': COMPROBANTES,
+  '/v1/comprobantes/por-atender': COMPROBANTES.slice(1, 4).map((uno, i) => ({
+    ...uno,
+    mensaje: null,
+    que_paso: [
+      'SUNAT no lo aceptó: para SUNAT este comprobante no existe.',
+      'SUNAT lo aceptó con una observación. El comprobante es válido.',
+      'SUNAT lo recibió y todavía no responde.',
+    ][i],
+    que_hacer: [
+      'Corrige el dato que indica SUNAT y emite uno nuevo desde la venta. Ese número no se vuelve a usar.',
+      'Lee la observación y corrige ese dato para los siguientes.',
+      null,
+    ][i],
+  })),
   '/v1/locales': [{ id: 1, nombre: 'Local de prueba A', tipo: 'restaurante', activo: true }],
   '/v1/cajas': [{ id: 1, nombre: 'Caja de prueba', activa: true }],
   '/v1/equipos': [],
+  '/v1/equipos-salon': [],
+  '/v1/nodos': [],
   '/v1/ambientes': [{ id: 1, nombre: 'Terraza', caja_id: 1, activo: true }],
   '/v1/mesas': [{ id: 1, numero: 4, ambiente: 'Terraza', capacidad: 4, activa: true }],
   '/v1/impresoras': [{ id: 1, nombre: 'Barra', ip: '192.168.1.50', activa: true }],
@@ -301,6 +430,8 @@ export function apiDePrueba(
   const carta = crearCartaDePrueba();
   const personal = crearPersonalDePrueba();
   const insumos = crearInsumosDePrueba();
+  const gestion = crearGestionDePrueba();
+  const cadena = crearCadenaDePrueba();
   const cliente = crearCliente({
     base: '',
     obtenerToken: almacen.leer,
@@ -318,9 +449,13 @@ export function apiDePrueba(
       const intervenida =
         intervenir(peticion) ??
         acceso(peticion) ??
+        gestion(peticion) ??
+        cadena(peticion) ??
         insumos(peticion) ??
+        comercialDePrueba(peticion) ??
         carta(peticion) ??
         personal(peticion) ??
+        canalesDePrueba(peticion) ??
         eventosDePrueba(peticion);
       if (intervenida) return Promise.resolve(intervenida);
       if (peticion.metodo !== 'GET') return Promise.resolve(responder({ id: 99 }, 201));

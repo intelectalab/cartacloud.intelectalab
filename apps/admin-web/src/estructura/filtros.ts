@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
-import { hoyEnLima, rangoDe, type Rango } from '../util/fechas';
+import { hoyOperativo, rangoDe, type Rango } from '../util/fechas';
 import { useSesion } from './sesion';
 
 const COMPARTIDOS = ['local', 'periodo'] as const;
@@ -22,6 +22,11 @@ export function useFiltros(): Filtros {
       ? null
       : (sesion.locales[0]?.id ?? null);
   const periodo = parametros.get('periodo') ?? 'hoy';
+  const hoy = hoyOperativo(
+    sesion.locales
+      .filter(({ id }) => local === null || id === local)
+      .map(({ horaCorte }) => horaCorte),
+  );
 
   return useMemo(() => {
     const cambiar = (nombre: string, valor: string | null) => {
@@ -34,7 +39,7 @@ export function useFiltros(): Filtros {
     return {
       local,
       periodo,
-      ...rangoDe(periodo, hoyEnLima()),
+      ...rangoDe(periodo, hoy),
       elegirLocal: (valor) => {
         cambiar('local', valor);
       },
@@ -42,7 +47,7 @@ export function useFiltros(): Filtros {
         cambiar('periodo', valor === 'hoy' ? null : valor);
       },
     };
-  }, [local, periodo, setParametros]);
+  }, [hoy, local, periodo, setParametros]);
 }
 
 export function conFiltros(destino: string, actuales: URLSearchParams): string {

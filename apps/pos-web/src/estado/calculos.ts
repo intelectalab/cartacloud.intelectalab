@@ -1,10 +1,29 @@
 import type { Canal, Cuenta, Producto } from '../datos/tipos';
 import { precioVigente } from '../dominio/carta';
+import { ofertasDe, type Ofertas } from '../dominio/promociones';
+import { totalesDe, type Totales } from '../dominio/totales';
 import { valorizar, type CuentaValorizada } from '../dominio/cuenta-por-cobrar';
 import { fechaEn } from '../dominio/fechas';
 import { montoPorBolsa, tasaVigente } from '../dominio/impuestos';
 import type { Parametros } from '../parametros';
 import type { Foto } from './tienda';
+
+const ofertasPorCarta = new WeakMap<Foto['carta'], Ofertas>();
+
+export function ofertasDeLaCarta(carta: Foto['carta']): Ofertas {
+  const guardadas = ofertasPorCarta.get(carta);
+  if (guardadas) return guardadas;
+  const ofertas = ofertasDe(
+    carta.promocion,
+    carta.producto,
+    carta.empresa[0]?.zonaHoraria ?? 'UTC',
+  );
+  ofertasPorCarta.set(carta, ofertas);
+  return ofertas;
+}
+
+export const totalesConOfertas = ({ carta }: Foto, cuenta: Cuenta): Totales =>
+  totalesDe(cuenta, ofertasDeLaCarta(carta));
 
 export function valorizarCuenta(
   { carta, equipo }: Foto,
@@ -21,6 +40,7 @@ export function valorizarCuenta(
   if (tasa === null) return null;
   return valorizar({
     cuenta,
+    ofertas: ofertasDeLaCarta(carta),
     bolsas,
     montoPorBolsaCent: montoPorBolsa(fecha, carta.tasa_impuesto) ?? 0,
     recargoBp: local.recargoConsumoBp,

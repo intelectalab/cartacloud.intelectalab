@@ -83,7 +83,9 @@ it('muestra las existencias del local y lo que falta comprar', function () {
     ])->assertJsonPath('datos.1.estado', 'bajo_minimo');
     expect(array_column(Costos::pedir('GET', 'existencias', [...$aqui, 'por_comprar' => 'true'])->json('datos'), 'nombre'))->toBe(['Pollo'])
         ->and(array_column(Costos::pedir('GET', 'existencias', [...$aqui, 'q' => 'arr'])->json('datos'), 'nombre'))->toBe(['Arroz']);
-    Costos::pedir('GET', 'reportes/existencias', $aqui)->assertOk()->assertExactJson(['insumos' => 2, 'por_comprar' => 1, 'en_negativo' => 0, 'valor_cent' => 3000]);
+    Costos::pedir('GET', 'reportes/existencias', $aqui)->assertOk()->assertExactJson(['insumos' => 2, 'por_comprar' => 1, 'en_negativo' => 0, 'valor_cent' => 3000, 'por_modo' => [
+        ['modo' => 'receta', 'insumos' => 2, 'ejemplos' => ['Arroz', 'Pollo']], ['modo' => 'conteo', 'insumos' => 0, 'ejemplos' => []], ['modo' => 'ninguna', 'insumos' => 0, 'ejemplos' => []],
+    ]]);
     Costos::pedir('GET', 'existencias', ['local_id' => $this->surco])->assertJsonPath('datos.0.cantidad_mil', 0);
 });
 
@@ -131,7 +133,12 @@ it('registra mermas de almacén y las suma por periodo', function () {
     Costos::pedir('GET', 'mermas', $aqui, 'Sara')->assertJsonPath('datos.0.costo_cent', null);
     Costos::pedir('GET', 'mermas', [...$aqui, 'desde' => '2020-01-01', 'hasta' => '2020-01-31'])->assertJsonCount(0, 'datos');
     $hoy = Tenancy::ejecutarComo($this->a->id, fn () => Calendario::diaOperativo($this->centro));
-    Costos::pedir('GET', 'reportes/mermas', [...$aqui, 'desde' => $hoy, 'hasta' => $hoy])->assertOk()->assertExactJson(['registros' => 2, 'costo_cent' => 1000]);
+    Costos::pedir('GET', 'reportes/mermas', [...$aqui, 'desde' => $hoy, 'hasta' => $hoy])->assertOk()->assertExactJson(['registros' => 2, 'costo_cent' => 1000, 'por_clase' => [
+        ['clase' => 'preparacion', 'registros' => null, 'costo_cent' => 0, 'parte_bp' => 0],
+        ['clase' => 'almacen', 'registros' => 2, 'costo_cent' => 1000, 'parte_bp' => 10000],
+        ['clase' => 'servicio', 'registros' => 0, 'costo_cent' => 0, 'parte_bp' => 0],
+    ]]);
+    Costos::pedir('GET', 'reportes/mermas', $aqui, 'Sara')->assertJsonPath('costo_cent', null)->assertJsonPath('por_clase.*.costo_cent', [null, null, null])->assertJsonPath('por_clase.*.parte_bp', [null, null, null]);
     Costos::pedir('GET', 'existencias', $aqui)->assertJsonPath('datos.0.cantidad_mil', 9000000);
 });
 

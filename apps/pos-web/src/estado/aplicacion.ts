@@ -1,22 +1,58 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { marcaDesde } from '@panel/marca/desde';
+import { MARCA_DE_FABRICA } from '@panel/marca/marca';
+import { variablesDeMarca } from '@panel/marca/variables';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useFoto } from './contexto';
 
 const CLAVE_DEL_TEMA = 'pos-tema';
 export type Tema = 'claro' | 'oscuro';
 
+const oyentesDelTema = new Set<() => void>();
+const escucharTema = (oyente: () => void) => {
+  oyentesDelTema.add(oyente);
+  return () => oyentesDelTema.delete(oyente);
+};
+const leerTema = (): Tema =>
+  localStorage.getItem(CLAVE_DEL_TEMA) === 'oscuro' ? 'oscuro' : 'claro';
+
 export function useTema(): [Tema, () => void] {
-  const [tema, setTema] = useState<Tema>(() =>
-    localStorage.getItem(CLAVE_DEL_TEMA) === 'oscuro' ? 'oscuro' : 'claro',
-  );
+  const tema = useSyncExternalStore(escucharTema, leerTema);
   useEffect(() => {
     document.documentElement.dataset['tema'] = tema;
-    localStorage.setItem(CLAVE_DEL_TEMA, tema);
   }, [tema]);
   return [
     tema,
     () => {
-      setTema(tema === 'claro' ? 'oscuro' : 'claro');
+      localStorage.setItem(CLAVE_DEL_TEMA, tema === 'claro' ? 'oscuro' : 'claro');
+      for (const oyente of oyentesDelTema) oyente();
     },
   ];
+}
+
+export function useMarca() {
+  const { personalizacion } = useFoto().carta;
+  return useMemo(() => {
+    const valores = (cual: string) =>
+      personalizacion.find(({ seccion }) => seccion === cual)?.valores ?? {};
+    const textos = Object.entries({ ...valores('marca'), ...valores('colores') }).filter(
+      (par): par is [string, string] => typeof par[1] === 'string',
+    );
+    return marcaDesde(Object.fromEntries(textos), MARCA_DE_FABRICA);
+  }, [personalizacion]);
+}
+
+export function useVestirDeMarca(): void {
+  const marca = useMarca();
+  const tema = useSyncExternalStore(escucharTema, leerTema);
+  useEffect(() => {
+    const { style } = document.documentElement;
+    const variables = Object.entries(variablesDeMarca(marca, tema));
+    for (const [nombre, valor] of variables) style.setProperty(nombre, valor);
+    document.title = marca.nombre;
+    return () => {
+      for (const [nombre] of variables) style.removeProperty(nombre);
+    };
+  }, [marca, tema]);
 }
 
 interface PedidoDeInstalacion extends Event {

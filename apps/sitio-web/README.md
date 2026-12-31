@@ -15,7 +15,7 @@ Sitio de venta de CartaCloud: páginas, blog y formulario de demo.
 
 | Variable | Para qué |
 |---|---|
-| `VITE_PANEL_URL` | Adónde lleva Ingresar |
+| `VITE_PANEL_URL` | Dirección del panel. El botón Ingresar abre su `/ingresar` |
 | `VITE_PANEL_INTERNO_URL` | Único panel que puede usar la vista previa |
 | `SITIO_API` | De dónde se lee el contenido al compilar. Sin ella se usa el inicial |
 | `SITIO_URL` | Dirección pública |

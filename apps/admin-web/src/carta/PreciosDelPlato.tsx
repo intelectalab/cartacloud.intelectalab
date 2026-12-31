@@ -14,9 +14,10 @@ import { AnularPrecio } from './AnularPrecio';
 import { NuevoPrecio } from './NuevoPrecio';
 import type { ListaDePrecio, Plato, Precio } from './tipos';
 
+type PlatoConPrecio = Pick<Plato, 'id' | 'activo' | 'precios'>;
 type Programado = Precio & { lista: string };
 
-function Programados({ plato, version }: { plato: Plato; version: number }) {
+function Programados({ plato, version }: { plato: PlatoConPrecio; version: number }) {
   const [anulando, setAnulando] = useState<Programado | null>(null);
   const consulta = usePeticion(
     'listasDePrecio',
@@ -87,7 +88,13 @@ function Programados({ plato, version }: { plato: Plato; version: number }) {
   );
 }
 
-export function PreciosDelPlato({ plato, recargar }: { plato: Plato; recargar: () => void }) {
+export function PreciosDelPlato({
+  plato,
+  recargar,
+}: {
+  plato: PlatoConPrecio;
+  recargar: () => void;
+}) {
   const { capacidades } = useSesion();
   const conFiltros = useConFiltros();
   const [creando, setCreando] = useState(false);

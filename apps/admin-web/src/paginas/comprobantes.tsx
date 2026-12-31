@@ -22,8 +22,7 @@ export interface Comprobante {
   total_icbper_cent: number;
   total_recargo_cent: number;
   importe_total_cent: number;
-  pdf_url: string | null;
-  xml_url: string | null;
+  cliente_nombre: string | null;
 }
 
 export const TIPOS: Record<Comprobante['tipo'], string> = {

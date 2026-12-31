@@ -20,10 +20,19 @@ Route::prefix('backoffice')->group(function (): void {
     Route::post('sesion', [AccesoInternoController::class, 'entrar']);
     Route::post('acceso/contrasena', [AccesoInternoController::class, 'crearContrasena']);
 
-    Route::middleware(ExigirOperador::class)->group(function (): void {
+    Route::middleware(ExigirOperador::AUN_SIN_SEGUNDO_FACTOR)->group(function (): void {
         Route::get('sesion', [AccesoInternoController::class, 'ver']);
         Route::post('sesion/cierre', [AccesoInternoController::class, 'salir']);
+        Route::post('sesion/segundo-factor', [AccesoInternoController::class, 'prepararSegundoFactor']);
+        Route::post('sesion/segundo-factor/confirmacion', [AccesoInternoController::class, 'confirmarSegundoFactor']);
+        Route::post('sesion/segundo-factor/baja', [AccesoInternoController::class, 'quitarSegundoFactor']);
+    });
+
+    Route::middleware(ExigirOperador::class)->group(function (): void {
         Route::get('prospectos', [InteresadosController::class, 'listar']);
+        Route::get('prospectos/resumen', [InteresadosController::class, 'resumen']);
+        Route::get('prospectos/tablero', [InteresadosController::class, 'tablero']);
+        Route::post('prospectos/descarga', [InteresadosController::class, 'descargar']);
         Route::get('prospectos/{prospecto}', [InteresadosController::class, 'ver']);
         Route::patch('prospectos/{prospecto}', [InteresadosController::class, 'atender']);
         Route::get('sitio', [SitioController::class, 'listar']);

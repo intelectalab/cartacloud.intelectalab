@@ -6,7 +6,6 @@ use Illuminate\Console\Command;
 use Pos\Application\IA\GuardarClave;
 use Pos\Infrastructure\IA\Clave;
 use Pos\Infrastructure\IA\ClaveMalEscrita;
-use Pos\Infrastructure\IA\MotivoDeFallo;
 
 class GuardarClaveDeIa extends Command
 {
@@ -32,13 +31,7 @@ class GuardarClaveDeIa extends Command
             return self::SUCCESS;
         }
 
-        $this->error(match ($motivo) {
-            MotivoDeFallo::ClaveRechazada => 'OpenAI no aceptó la clave. Revisa que esté completa, que siga activa y que tenga permiso de escritura en Responses.',
-            MotivoDeFallo::SinSaldo => 'La cuenta de OpenAI no tiene saldo o llegó a su límite de gasto. Agrega saldo y vuelve a intentarlo.',
-            MotivoDeFallo::ModeloNoDisponible => 'La cuenta de OpenAI no tiene acceso al modelo configurado. Habilítalo en el proyecto de OpenAI y vuelve a intentarlo.',
-            MotivoDeFallo::PeticionRechazada => 'OpenAI rechazó la prueba. Revisa el modelo configurado con el equipo de desarrollo.',
-            default => 'No se pudo comprobar la clave porque OpenAI no respondió. Revisa la conexión a internet y vuelve a intentarlo.',
-        });
+        $this->error($motivo->alProbarLaClave());
         $this->line('No se guardó nada. Si ya había una clave, sigue siendo la misma.');
 
         return self::FAILURE;

@@ -44,11 +44,12 @@ final class EquipoInterno
      */
     public static function ejecutar(Closure $accion): mixed
     {
+        $antes = self::$activo;
         self::marcar(true);
         try {
             return $accion();
         } finally {
-            self::marcar(false);
+            self::marcar($antes);
         }
     }
 

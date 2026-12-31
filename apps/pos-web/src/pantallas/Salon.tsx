@@ -3,8 +3,8 @@ import { useState, type CSSProperties } from 'react';
 import { Segmentos } from '../componentes/Segmentos';
 import { Vacio } from '../componentes/Vacio';
 import type { Cuenta, Mesa } from '../datos/tipos';
-import { totalesDe } from '../dominio/totales';
-import { useAhora, useFoto } from '../estado/contexto';
+import { totalesConOfertas } from '../estado/calculos';
+import { useAhora, useAmbientes, useFoto } from '../estado/contexto';
 import type { Destino } from '../operaciones/cuentas';
 import { clases } from '../util/clases';
 import { soles } from '../util/dinero';
@@ -32,9 +32,13 @@ export function FiguraDeMesa({
   elegida?: boolean;
   alElegir: () => void;
 }) {
+  const foto = useFoto();
   const { clave, nombre } = estadoDe(cuentas);
   const [primera] = cuentas;
-  const consumo = cuentas.reduce((suma, cuenta) => suma + totalesDe(cuenta).consumoCent, 0);
+  const consumo = cuentas.reduce(
+    (suma, cuenta) => suma + totalesConOfertas(foto, cuenta).consumoCent,
+    0,
+  );
   const tiempo = primera ? Math.max(0, ahora - Date.parse(primera.abiertaEn)) : 0;
   return (
     <button
@@ -61,16 +65,19 @@ export function FiguraDeMesa({
 
 export function Salon({ alAbrir }: { alAbrir: (destino: Destino) => void }) {
   const { carta, cuentas, equipo } = useFoto();
+  const ambientes = useAmbientes();
   const ahora = useAhora();
-  const ambientes = carta.ambiente
-    .filter(({ cajaId }) => cajaId === equipo?.cajaId)
-    .sort((a, b) => a.orden - b.orden);
   const [elegido, setElegido] = useState<number | null>(null);
   const ambiente = ambientes.find(({ id }) => id === elegido) ?? ambientes[0];
   if (ambiente === undefined) {
     return (
-      <Vacio icono={LayoutGrid} titulo="Esta caja no tiene mesas">
-        Asigna un ambiente a esta caja en el panel, o vende desde Pedidos.
+      <Vacio
+        icono={LayoutGrid}
+        titulo={equipo?.cajaId == null ? 'Este local no tiene mesas' : 'Esta caja no tiene mesas'}
+      >
+        {equipo?.cajaId == null
+          ? 'Agrégalas en el panel, en Red.'
+          : 'Asigna un ambiente a esta caja en el panel, o vende desde Pedidos.'}
       </Vacio>
     );
   }

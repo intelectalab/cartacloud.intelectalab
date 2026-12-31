@@ -84,6 +84,14 @@ final class AdministrarLocales
         if ($impresora->area_preparacion_id !== null && AdministrarCarta::activo(Area::class, $impresora->area_preparacion_id, 'activa')->local_id !== $impresora->local_id) {
             throw Problema::de(CodigoDeError::DatosInvalidos, ['area_preparacion_id' => 'Elige un área del mismo local.']);
         }
+        $falta = match (true) {
+            $impresora->conexion === 'sistema' && $impresora->nombre_sistema === null => ['nombre_sistema' => 'Elige la impresora de la computadora.'],
+            $impresora->conexion !== 'sistema' && $impresora->ip === null => ['ip' => 'Escribe la dirección IP de la impresora.'],
+            default => [],
+        };
+        if ($falta !== []) {
+            throw Problema::de(CodigoDeError::DatosInvalidos, $falta);
+        }
     }
 
     private static function exigirSin(ErrorDeConfiguracion $error, Builder ...$usos): void

@@ -10,6 +10,7 @@ import { useFiltros } from '../estructura/filtros';
 import {
   aBorrador,
   desdeBorrador,
+  errorDelCampo,
   type Borrador,
   type DefinicionDeCampo,
   type Errores,
@@ -84,7 +85,10 @@ export function FormularioDeRecurso({
       ? enviar('crear', rutaDeCreacion ?? ruta, cuerpo)
       : enviar('modificar', `${ruta}/${encodeURIComponent(fila.id)}`, cuerpo));
     if (hecho === null) return;
-    avisar('bien', `Se guardó ${nombreDe(recurso, { ...fila, ...leido.valores })}.`);
+    avisar(
+      'bien',
+      recurso.guardado ?? `Se guardó ${nombreDe(recurso, { ...fila, ...leido.valores })}.`,
+    );
     alGuardar((hecho.respuesta as Partial<Fila> | undefined)?.id);
   };
 
@@ -125,7 +129,7 @@ export function FormularioDeRecurso({
           <AvisoDeProblema problema={problema} />
           {campos.map((campo) => {
             const valor = borrador[campo.clave] ?? '';
-            const error = errores[campo.clave] ?? problema?.campos[campo.clave];
+            const error = errores[campo.clave] ?? errorDelCampo(problema?.campos, campo.clave);
             const alCambiar = (nuevoValor: string | boolean) => {
               setBorrador((anterior) => ({ ...anterior, [campo.clave]: nuevoValor }));
               setErrores(({ [campo.clave]: _corregido, ...resto }) => resto);

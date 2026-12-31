@@ -49,6 +49,15 @@ const ENTIDADES: Record<Entidad, true> = {
   modificador: true,
   producto_modificador_grupo: true,
   combo_componente: true,
+  combo_sustituto: true,
+  area_preparacion: true,
+  impresora: true,
+  personalizacion: true,
+  ultima_marca: true,
+  pedido_del_dia: true,
+  nodo_local: true,
+  promocion: true,
+  cupon: true,
   lista_precio: true,
   precio: true,
   agotado: true,
@@ -128,6 +137,7 @@ export function leerDescarga(contenido: unknown): Descarga {
         ultimoCorrelativo: fila['ultimoCorrelativoRecibido'] as number,
         estado: fila['estado'] as Serie['estado'],
         ultimaEmision: null,
+        modificaTipo: (fila['modificaTipo'] ?? null) as string | null,
       }));
     } else if (entidad === 'turno_caja') {
       turno = (traducidas[0] as TurnoRecibido | undefined) ?? null;

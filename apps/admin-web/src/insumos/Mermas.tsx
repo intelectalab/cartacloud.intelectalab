@@ -2,13 +2,32 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { RUTAS } from '../api/rutas';
 import { Boton } from '../componentes/Boton';
+import { Grupos } from '../componentes/Grupos';
 import { TablaPorCursor } from '../componentes/tabla/conexiones';
 import { useFiltros } from '../estructura/filtros';
 import type { Borrador, DefinicionDeCampo } from '../formulario/campos';
-import { fechaCorta, soles } from '../util/formato';
+import { fechaCorta, porcentaje, soles } from '../util/formato';
 import { conUnidad } from './cantidades';
 import { FormularioDeInsumo } from './FormularioDeInsumo';
-import { CAUSAS_DE_MERMA, CLASES_DE_MERMA, nombreDeOpcion, type Merma } from './tipos';
+import {
+  CAUSAS_DE_MERMA,
+  CLASES_DE_MERMA,
+  nombreDeOpcion,
+  type Merma,
+  type ResumenDeMermas,
+} from './tipos';
+
+const RESUMEN_POR_CLASE: Record<string, { nombre: string; explica: string }> = {
+  preparacion: {
+    nombre: 'De preparación',
+    explica: 'Cáscara, hueso y limpieza. Ya está en tus recetas.',
+  },
+  almacen: { nombre: 'De almacén', explica: 'Lo que se venció, se dañó o faltó.' },
+  servicio: { nombre: 'De servicio', explica: 'Platos anulados después de ir a cocina.' },
+};
+
+const contadas = (cuantas: number) =>
+  `${String(cuantas)} ${cuantas === 1 ? 'pérdida' : 'pérdidas'}`;
 
 const camposDe = (borrador: Borrador, unidad: string): readonly DefinicionDeCampo[] => [
   {
@@ -38,10 +57,12 @@ const camposDe = (borrador: Borrador, unidad: string): readonly DefinicionDeCamp
 
 export function Mermas({
   local,
+  resumen,
   conCostos,
   alCambiar,
 }: {
   local: string;
+  resumen: ResumenDeMermas | null;
   conCostos: boolean;
   alCambiar: () => void;
 }) {
@@ -50,16 +71,39 @@ export function Mermas({
   const [version, setVersion] = useState(0);
   return (
     <>
+      {resumen !== null && (
+        <Grupos
+          nombre="Mermas por clase"
+          grupos={resumen.por_clase
+            .filter(({ clase }) => conCostos || clase !== 'preparacion')
+            .map(({ clase, registros, costo_cent, parte_bp }) => ({
+              nombre: RESUMEN_POR_CLASE[clase]?.nombre ?? 'Otra',
+              valor: costo_cent === null ? contadas(registros ?? 0) : soles(costo_cent),
+              detalle: [
+                parte_bp === null || parte_bp === 0 ? null : porcentaje(parte_bp),
+                RESUMEN_POR_CLASE[clase]?.explica,
+              ]
+                .filter(Boolean)
+                .join(': '),
+              ...(clase === 'preparacion' ? {} : { destino: `/insumos?ver=mermas&clase=${clase}` }),
+            }))}
+        />
+      )}
       <TablaPorCursor<Merma>
         key={local}
         nombre="mermas"
         ruta="mermas"
+        exportar="mermas"
         parametros={{ local_id: local, desde, hasta }}
         version={version}
         sinBusqueda="Elige las fechas arriba"
         icono={Trash2}
         vacia="No hay mermas en estas fechas"
         claveDe={({ id }) => String(id)}
+        filtros={[
+          { id: 'clase', nombre: 'Clase', opciones: CLASES_DE_MERMA },
+          { id: 'causa', nombre: 'Causa', opciones: CAUSAS_DE_MERMA },
+        ]}
         columnas={[
           { id: 'fecha', titulo: 'Fecha', valor: ({ ocurrido_en }) => fechaCorta(ocurrido_en) },
           {

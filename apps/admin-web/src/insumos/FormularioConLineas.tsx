@@ -28,7 +28,8 @@ export function FormularioConLineas({
   lineasIniciales,
   agregar,
   acepta = () => true,
-  despues = [],
+  despues: definidosDespues = [],
+  metodo = 'crear',
   ruta,
   cuerpoDe,
   aviso,
@@ -42,7 +43,8 @@ export function FormularioConLineas({
   lineasIniciales: readonly Linea[];
   agregar: string;
   acepta?: (insumo: Insumo) => boolean;
-  despues?: readonly DefinicionDeCampo[];
+  despues?: readonly DefinicionDeCampo[] | ((borrador: Borrador) => readonly DefinicionDeCampo[]);
+  metodo?: 'crear' | 'modificar';
   ruta: string;
   cuerpoDe: (valores: Registro, filas: Record<string, number>[]) => unknown;
   aviso: string;
@@ -60,6 +62,8 @@ export function FormularioConLineas({
   const [descartar, setDescartar] = useState(false);
   const insumos = activos.filter(acepta);
   const campos = camposDe(borrador);
+  const despues =
+    typeof definidosDespues === 'function' ? definidosDespues(borrador) : definidosDespues;
   const camposDeLinea = camposDeLineaDe(borrador);
   const cambio =
     hayCambios(inicial, borrador) || JSON.stringify(lineas) !== JSON.stringify(lineasIniciales);
@@ -73,7 +77,7 @@ export function FormularioConLineas({
     setErrores(hallados);
     setErrorDeLinea(leidas.error ?? null);
     if (Object.keys(hallados).length > 0 || leidas.filas === undefined) return;
-    const hecho = await enviar('crear', ruta, cuerpoDe(valores, leidas.filas));
+    const hecho = await enviar(metodo, ruta, cuerpoDe(valores, leidas.filas));
     if (hecho === null) return;
     avisar('bien', aviso);
     alTerminar(hecho.respuesta);

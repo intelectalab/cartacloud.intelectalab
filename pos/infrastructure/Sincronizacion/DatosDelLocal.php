@@ -8,6 +8,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Pos\Domain\Permisos\Capacidad;
+use Pos\Infrastructure\Comercial\DatosComerciales;
 use Pos\Infrastructure\Costeo\Calendario;
 use Pos\Infrastructure\Dispositivos\Dispositivo;
 use Pos\Infrastructure\Permisos\AsignacionesGuardadas;
@@ -17,6 +18,10 @@ final readonly class DatosDelLocal
 {
     private const array SECCIONES_DEL_POS = ['marca', 'colores', 'vocabulario', 'documentos'];
 
+    private const int DIAS_DE_PEDIDOS = 2;
+
+    private const int DIAS_DE_MARCAS = 3;
+
     public function __construct(private AsignacionesGuardadas $asignaciones) {}
 
     /** @return array<string, list<array<string, mixed>>> */
@@ -25,8 +30,6 @@ final readonly class DatosDelLocal
         $localId = $dispositivo->local_id;
         $cajaId = $dispositivo->caja_id;
         $listas = self::tabla('lista_precio')->where(fn (Builder $lista) => $lista->whereNull('local_id')->orWhere('local_id', $localId));
-        $combos = self::tabla('producto')->select('id')->where('activo', true)->where('tipo', 'combo');
-        $componentes = self::tabla('combo_componente')->whereIn('combo_id', $combos);
 
         return [
             'empresa' => self::filas(DB::table('empresa')->where('id', Tenancy::actual()),
@@ -36,7 +39,7 @@ final readonly class DatosDelLocal
                 'id', 'nombre', 'direccion', 'ubigeo', 'codigo_sunat', DB::raw("to_char(hora_corte, 'HH24:MI') as hora_corte"),
                 'recargo_consumo_bp', 'recargo_texto', 'modo_mostrador', 'horas_sin_subir', 'confirma_mozo',
             ]),
-            'caja' => self::filas(self::tabla('caja')->where('local_id', $localId)->where('activa', true)->orderBy('id'), ['id', 'nombre']),
+            'caja' => self::filas(self::tabla('caja')->where('local_id', $localId)->where('activa', true)->orderBy('id'), ['id', 'nombre', self::ordenDeCaja()]),
             'ambiente' => self::filas($this->ambientes($localId)->orderBy('orden')->orderBy('id'), ['id', 'nombre', 'orden', 'caja_id']),
             'mesa' => self::filas(self::tabla('mesa')->where('activa', true)->whereIn('ambiente_id', $this->ambientes($localId)->select('id'))->orderBy('id'),
                 ['id', 'ambiente_id', 'numero', 'capacidad', 'forma', 'pos_x', 'pos_y']),
@@ -45,28 +48,79 @@ final readonly class DatosDelLocal
             'impresora' => self::filas(self::tabla('impresora')->where('local_id', $localId)->where('activa', true)->orderBy('id'),
                 ['id', 'nombre', DB::raw('host(ip) as ip'), 'puerto', 'ancho_mm', 'area_preparacion_id', 'uso', 'abre_cajon']),
             'categoria' => self::filas(self::tabla('categoria')->where('activa', true)->orderBy('orden')->orderBy('id'), ['id', 'nombre', 'orden']),
-            'producto' => self::filas(self::tabla('producto')->where('activo', true)->orderBy('id'), [
+            'producto' => self::conAreaDelLocal($localId, self::filas(self::tabla('producto')->where('activo', true)->orderBy('id'), [
                 'id', 'categoria_id', 'variante_de_id', 'tipo', 'nombre', 'descripcion', 'codigo_sunat', 'afectacion_igv',
                 'area_preparacion_id', 'tanda_sugerida', 'foto_url', 'aplica_icbper',
-            ]),
+            ])),
             'modificador_grupo' => self::filas(self::tabla('modificador_grupo')->where('activo', true)->orderBy('id'), ['id', 'nombre', 'minimo', 'maximo']),
             'modificador' => self::filas(self::tabla('modificador')->where('activo', true)->orderBy('id'), ['id', 'grupo_id', 'nombre', 'precio_cent']),
             'producto_modificador_grupo' => self::filas(self::tabla('producto_modificador_grupo')->where('activo', true)
                 ->orderBy('producto_id')->orderBy('orden')->orderBy('grupo_id'), ['producto_id', 'grupo_id', 'orden']),
-            'combo_componente' => self::filas((clone $componentes)->orderBy('id'), ['id', 'combo_id', 'producto_id', 'cantidad_mil']),
-            'combo_sustituto' => self::filas(self::tabla('combo_sustituto')->whereIn('componente_id', (clone $componentes)->select('id'))
-                ->orderBy('componente_id')->orderBy('producto_id'), ['componente_id', 'producto_id', 'recargo_cent']),
             'lista_precio' => self::filas((clone $listas)->orderBy('id'), ['id', 'nombre', 'canal', 'local_id']),
             'precio' => self::filas(self::preciosUtiles()->whereIn('lista_precio_id', (clone $listas)->select('id'))->orderBy('id'),
                 ['id', 'lista_precio_id', 'producto_id', 'precio_cent', self::instante('vigente_desde')]),
             'agotado' => self::filas(self::tabla('agotado')->where('local_id', $localId)->whereNull('hasta')->orderBy('id'), ['id', 'producto_id', self::instante('desde')]),
             ...self::tasas(),
-            'serie_comprobante' => self::filas(self::tabla('serie_comprobante')->where('caja_id', $cajaId)->where('estado', 'activa')->orderBy('serie'),
-                ['id', 'tipo', 'serie', 'ultimo_correlativo_recibido', 'estado']),
+            'serie_comprobante' => self::filas(self::tabla('serie_comprobante')->where('caja_id', $cajaId)->where('estado', 'activa')->where('emisor', 'equipo')->orderBy('serie'),
+                ['id', 'tipo', 'serie', 'ultimo_correlativo_recibido', 'estado', 'modifica_tipo']),
             'turno_caja' => self::filas(self::tabla('turno_caja')->where('caja_id', $cajaId)->where('estado', 'abierto'),
                 ['id', 'dia_operativo', 'abierto_por', self::instante('abierto_en'), 'fondo_cent']),
             'usuario' => $this->personas($localId),
+            'pedido_del_dia' => self::pedidosDeLaCaja($cajaId),
+            'ultima_marca' => self::ultimasMarcas($localId),
+            'nodo_local' => self::filas(self::tabla('nodo_local')->where('local_id', $localId)->whereNull('revocado_en'), ['id', DB::raw('host(ip_local) as ip')]),
+            ...DatosComerciales::para($localId),
         ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $platos
+     * @return list<array<string, mixed>>
+     */
+    private static function conAreaDelLocal(int $localId, array $platos): array
+    {
+        $areas = self::tabla('area_preparacion')->orderBy('id')->get(['id', 'local_id', 'copiada_de_id', 'activa'])->keyBy('id');
+        $propias = [];
+        foreach ($areas->where('local_id', $localId)->where('activa', true) as $area) {
+            for ($origen = $area->copiada_de_id; $origen !== null && ! isset($propias[$origen]); $origen = $areas->get($origen)?->copiada_de_id) {
+                $propias[$origen] = $area->id;
+            }
+        }
+
+        return array_map(fn (array $plato): array => ($areas->get($plato['area_preparacion_id'])->local_id ?? $localId) === $localId
+            ? $plato
+            : [...$plato, 'area_preparacion_id' => $propias[$plato['area_preparacion_id']] ?? $plato['area_preparacion_id']], $platos);
+    }
+
+    private static function ordenDeCaja(): Expression
+    {
+        return DB::raw('(select count(*) from caja as anterior where anterior.tenant_id = caja.tenant_id and anterior.local_id = caja.local_id and anterior.id <= caja.id) as orden');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function pedidosDeLaCaja(?int $cajaId): array
+    {
+        if ($cajaId === null) {
+            return [];
+        }
+
+        return self::filas(
+            self::tabla('venta')->where('caja_id', $cajaId)->whereNotNull('numero_pedido')
+                ->where('dia_operativo', '>=', Carbon::now(Calendario::ZONA)->subDays(self::DIAS_DE_PEDIDOS)->toDateString())
+                ->groupBy('dia_operativo')->orderBy('dia_operativo'),
+            ['dia_operativo', DB::raw('max(numero_pedido) as numero')],
+        );
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function ultimasMarcas(int $localId): array
+    {
+        return self::filas(
+            self::tabla('marcacion')->where('local_id', $localId)->whereNull('anulada_en')
+                ->where('ocurrido_en', '>=', Carbon::now('UTC')->subDays(self::DIAS_DE_MARCAS)->format('Y-m-d H:i:sP'))
+                ->distinct('usuario_id')->orderBy('usuario_id')->orderByDesc('marcacion.ocurrido_en'),
+            [DB::raw('usuario_id as id'), 'tipo', self::instante('marcacion.ocurrido_en', 'ocurrido_en')],
+        );
     }
 
     private function ambientes(int $localId): Builder
@@ -150,10 +204,13 @@ final readonly class DatosDelLocal
         return DB::table($tabla)->where("$tabla.tenant_id", Tenancy::actual());
     }
 
-    /** @param  literal-string  $columna */
-    private static function instante(string $columna): Expression
+    /**
+     * @param  literal-string  $columna
+     * @param  literal-string|null  $nombre
+     */
+    private static function instante(string $columna, ?string $nombre = null): Expression
     {
-        return DB::raw("to_char($columna at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') as $columna");
+        return DB::raw("to_char($columna at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') as ".($nombre ?? $columna));
     }
 
     /**

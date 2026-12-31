@@ -5,6 +5,7 @@ namespace Pos\Application\Sincronizacion;
 use Core\Audit\Bitacora;
 use Core\Auth\Tenancy\Tenancy;
 use Illuminate\Support\Facades\DB;
+use Pos\Application\Comercial\LoComercialDeLaVenta;
 use Pos\Domain\Caja\FormaDePago;
 use Pos\Domain\Caja\TipoDeMovimiento;
 use Pos\Domain\Permisos\Capacidad;
@@ -14,7 +15,7 @@ use Pos\Infrastructure\Sincronizacion\VentaRecibida;
 
 final readonly class GuardarAnulacionDeVenta implements Manejador
 {
-    public function __construct(private TurnosDelEquipo $turnos) {}
+    public function __construct(private TurnosDelEquipo $turnos, private LoComercialDeLaVenta $comercial, private PagosConTarjeta $tarjetas) {}
 
     public function guardar(OperacionDelEquipo $operacion): array
     {
@@ -37,6 +38,8 @@ final readonly class GuardarAnulacionDeVenta implements Manejador
             'estado' => 'anulada', 'anulado_en' => $datos['anulado_en'], 'anulado_por' => $operacion->personaId(),
             'anulado_motivo' => $datos['motivo'], 'anulado_turno_id' => $turno->id,
         ]);
+        $this->comercial->anular($venta->id);
+        $this->tarjetas->devolver($venta->id);
         if ($venta->turno_id !== $turno->id) {
             $this->devolverEfectivo($operacion, $venta, $datos);
         }

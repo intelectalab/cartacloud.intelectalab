@@ -4,6 +4,7 @@ namespace Pos\Infrastructure\Costeo;
 
 use Core\Api\CodigoDeError;
 use Core\Api\Problema;
+use Illuminate\Database\Eloquent\Builder;
 
 final class InsumosGuardados
 {
@@ -19,6 +20,16 @@ final class InsumosGuardados
         }
 
         return $insumos;
+    }
+
+    /**
+     * @param  Builder<Insumo>  $insumos
+     * @return Builder<Insumo>
+     */
+    public static function delProveedor(Builder $insumos, int $proveedorId): Builder
+    {
+        return $insumos->whereIn('insumo.id', LineaDeRecepcion::query()->select('insumo_id')
+            ->whereIn('recepcion_id', Recepcion::query()->select('id')->where('proveedor_id', $proveedorId)));
     }
 
     public function bloquear(int $id): Insumo

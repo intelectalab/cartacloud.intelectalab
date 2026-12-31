@@ -15,6 +15,7 @@ use Pos\Infrastructure\Permisos\DeUnLocal;
  * @property int|null $recibido_por
  * @property string $recibido_en
  * @property int $total_cent
+ * @property int|null $orden_compra_id
  */
 final class Recepcion extends Model implements DeUnLocal
 {

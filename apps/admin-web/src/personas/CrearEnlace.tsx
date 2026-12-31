@@ -30,6 +30,7 @@ export function CrearEnlace({ persona, alCerrar }: { persona: Persona; alCerrar:
   const id = useId();
   const [correo, setCorreo] = useState(persona.correo ?? '');
   const [enlace, setEnlace] = useState<string | null>(null);
+  const [porCorreo, setPorCorreo] = useState(false);
   const motivo = enviando
     ? 'Creando el enlace'
     : /^\S+@\S+\.\S+$/.test(correo.trim())
@@ -44,7 +45,8 @@ export function CrearEnlace({ persona, alCerrar }: { persona: Persona; alCerrar:
       correo: correo.trim(),
     });
     if (hecho === null) return;
-    const respuesta = hecho.respuesta as { enlace: string };
+    const respuesta = hecho.respuesta as { enlace: string; por_correo?: boolean };
+    setPorCorreo(respuesta.por_correo === true);
     setEnlace(`${location.origin}/crear-contrasena#${respuesta.enlace}`);
   };
 
@@ -112,7 +114,9 @@ export function CrearEnlace({ persona, alCerrar }: { persona: Persona; alCerrar:
               <span className="renglon-icono">
                 <Mail size={19} aria-hidden />
               </span>
-              Envíaselo solo a {persona.nombre}
+              {porCorreo
+                ? `También se lo enviamos a ${correo.trim()}`
+                : `Envíaselo solo a ${persona.nombre}`}
             </li>
             <li>
               <span className="renglon-icono">

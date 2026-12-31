@@ -1,0 +1,23 @@
+[Unit]
+Description=CartaCloud, programa del local
+After=network-online.target cups.service
+Wants=network-online.target
+
+[Service]
+User=cartacloud-nodo
+Group=cartacloud-nodo
+SupplementaryGroups=lp
+ExecStart=/opt/cartacloud-nodo/node /opt/cartacloud-nodo/src/principal.ts iniciar --datos /var/lib/cartacloud-nodo
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+StateDirectory=cartacloud-nodo
+StateDirectoryMode=0700
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target

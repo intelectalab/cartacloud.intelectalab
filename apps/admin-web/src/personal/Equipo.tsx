@@ -54,7 +54,7 @@ export function Equipo({
   costo: Consulta<CostoLaboral>;
   alCambiar: () => void;
 }) {
-  const { local } = useFiltros();
+  const { local, desde, hasta } = useFiltros();
   const [version, setVersion] = useState(0);
   const [elegida, setElegida] = useState<Integrante | null>(null);
   const equipo = useEquipo(local, version);
@@ -69,6 +69,7 @@ export function Equipo({
       <TablaCompleta<Fila>
         nombre="equipo"
         consulta={consulta}
+        exportar={{ reporte: 'costo_laboral', parametros: { local_id: local, desde, hasta } }}
         filasDe={filas}
         icono={Users}
         vacia="Tu equipo aparecerá aquí"

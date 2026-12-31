@@ -9,6 +9,8 @@ enum AccionDeSincronizacion: string
     case MoverCaja = 'caja.mover';
     case AnularVenta = 'venta.anular';
     case AnularItem = 'item.anular';
+    case EmitirNota = 'comprobante.emitir_nota';
+    case Marcar = 'marcacion.marcar';
     case Entrar = 'pos.entrar';
     case Salir = 'pos.salir';
     case FallarPin = 'pos.fallar_pin';
@@ -18,6 +20,7 @@ enum AccionDeSincronizacion: string
     case TransferirCuenta = 'pos.transferir_cuenta';
     case ImprimirPrecuenta = 'pos.imprimir_precuenta';
     case Reimprimir = 'pos.reimprimir';
+    case AbrirCajon = 'pos.abrir_cajon';
 
     /** @return list<string> */
     public static function delEquipo(): array

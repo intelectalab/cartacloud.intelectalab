@@ -1,5 +1,7 @@
 import { enTransaccion, guardarAjuste, leerAjuste, type Escritura } from '../datos/base';
-import type { Operacion, Serie } from '../datos/tipos';
+import type { Operacion, Serie, UltimaMarca } from '../datos/tipos';
+import { anotarAgotado, type CambioDeAgotado } from '../operaciones/agotados';
+import { anotarUltimaMarca } from '../operaciones/marcacion';
 import type { Puesto } from '../operaciones/puesto';
 import { FallaDelServidor, type Servidor } from './api';
 import type { Descarga, ResultadoDeOperacion, TurnoRecibido } from './traductor';
@@ -126,7 +128,12 @@ export class MotorDeSincronizacion {
       const lote = await this.#puesto.base.getAll('cola', undefined, OPERACIONES_POR_LOTE);
       if (lote.length === 0) return revocado ? 'revocado' : null;
       const antes = this.#puesto.ahora();
-      const respuesta = await this.#servidor.subir(token, lote, new Date(antes).toISOString());
+      const respuesta = await this.#servidor.subir(
+        token,
+        lote,
+        new Date(antes).toISOString(),
+        await this.#puesto.base.count('cola'),
+      );
       const porUuid = new Map(respuesta.resultados.map((fila) => [fila.operacionUuid, fila]));
       const resueltas = await enTransaccion(this.#puesto.base, async (escritura) => {
         await this.#anotarHora(escritura, antes, respuesta.horaServidor);
@@ -176,6 +183,7 @@ export class MotorDeSincronizacion {
     await enTransaccion(this.#puesto.base, async (escritura) => {
       await this.#anotarHora(escritura, antes, descarga.horaServidor);
       await reemplazarMaestros(escritura, descarga);
+      await conservarLoPendiente(escritura);
       if (descarga.series) await actualizarSeries(escritura, descarga.series);
       if (descarga.turno) await continuarTurno(escritura, descarga.turno);
       await guardarAjuste(escritura, 'marca', descarga.marca);
@@ -204,6 +212,17 @@ async function reemplazarMaestros(escritura: Escritura, { maestros }: Descarga):
       await almacen.delete(clave);
     }
     for (const fila of filas) await almacen.put(fila);
+  }
+}
+
+async function conservarLoPendiente(escritura: Escritura): Promise<void> {
+  for (const { tipo, usuarioId, datos } of await escritura.objectStore('cola').getAll()) {
+    if (tipo === 'agotado.cambiar') {
+      await anotarAgotado(escritura, datos as unknown as CambioDeAgotado);
+    } else if (tipo === 'marcacion.registrar') {
+      const { tipo: marca, ocurridoEn } = datos as unknown as UltimaMarca;
+      await anotarUltimaMarca(escritura, { id: usuarioId, tipo: marca, ocurridoEn });
+    }
   }
 }
 

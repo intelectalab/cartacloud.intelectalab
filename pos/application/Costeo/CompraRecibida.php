@@ -13,5 +13,7 @@ final readonly class CompraRecibida
         public ComprobanteDeCompra $comprobante,
         public ?string $documento,
         public array $lineas,
+        public ?int $ordenId = null,
+        public ?PagoNuevo $pago = null,
     ) {}
 }

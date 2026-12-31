@@ -1,6 +1,14 @@
 import type { NombreDeRecurso } from '../recursos/recursos';
 import type { Opcion } from '../componentes/ListaDesplegable';
 import { esDia } from '../util/fechas';
+import {
+  comoComponentes,
+  comoEfectos,
+  elegidosEn,
+  escribirComponentes,
+  escribirEfectos,
+  escribirElegidos,
+} from './compuestos';
 import { comoModificadores } from './opciones';
 
 interface Base {
@@ -29,6 +37,10 @@ export type DefinicionDeCampo = Base &
       }
     | { tipo: 'local'; ninguno: string }
     | { tipo: 'opciones' }
+    | { tipo: 'componentes' }
+    | { tipo: 'efectos' }
+    | { tipo: 'varios'; opciones: readonly Opcion[]; numerica?: boolean }
+    | { tipo: 'de_la_lista'; recurso: NombreDeRecurso }
     | { tipo: 'interruptor' }
     | { tipo: 'fecha' }
     | { tipo: 'fecha_hora' }
@@ -70,6 +82,11 @@ export function aBorrador(campos: readonly DefinicionDeCampo[], registro: Regist
     campos.map((campo): [string, string | boolean] => {
       const valor = registro[campo.clave] ?? campo.inicial;
       if (campo.tipo === 'interruptor') return [campo.clave, valor === true];
+      if (Array.isArray(valor)) {
+        if (campo.tipo === 'componentes') return [campo.clave, escribirComponentes(valor)];
+        if (campo.tipo === 'efectos') return [campo.clave, escribirEfectos(valor)];
+        return [campo.clave, escribirElegidos(valor)];
+      }
       if (campo.tipo === 'decimal' && typeof valor === 'number') {
         return [campo.clave, deEntero(valor, campo.decimales)];
       }
@@ -105,6 +122,8 @@ function leerCampo(campo: DefinicionDeCampo, borrador: Borrador): Leido {
   if (campo.tipo === 'interruptor') return { valor: crudo === true };
   const texto = typeof crudo === 'string' ? crudo.trim() : '';
   if (campo.tipo === 'opciones') return comoModificadores(texto);
+  if (campo.tipo === 'componentes') return comoComponentes(texto);
+  if (campo.tipo === 'efectos') return comoEfectos(texto);
   if (texto === '') return campo.obligatorio ? { error: 'Completa este dato.' } : { valor: null };
 
   switch (campo.tipo) {
@@ -131,6 +150,10 @@ function leerCampo(campo: DefinicionDeCampo, borrador: Borrador): Leido {
         return { error: campo.patron.mensaje };
       }
       return { valor: texto };
+    case 'varios':
+      return { valor: campo.numerica ? elegidosEn(texto).map(Number) : elegidosEn(texto) };
+    case 'de_la_lista':
+      return { valor: elegidosEn(texto).map(Number) };
     case 'lista':
       return { valor: campo.numerica ? Number(texto) : texto };
     default:
@@ -147,4 +170,12 @@ export function desdeBorrador(campos: readonly DefinicionDeCampo[], borrador: Bo
     else valores[campo.clave] = leido.valor;
   }
   return { valores, errores };
+}
+
+export function errorDelCampo(errores: Errores | undefined, clave: string): string | undefined {
+  if (errores === undefined) return undefined;
+  const suyo = Object.keys(errores).find(
+    (una) => una === clave || una.startsWith(`${clave}.`) || una.endsWith(`.${clave}`),
+  );
+  return suyo === undefined ? undefined : errores[suyo];
 }

@@ -202,7 +202,7 @@ export function crearAccesoDePrueba(inicial: DatosDeSesion = SESION) {
       if (accion === 'pin') persona.tiene_pin = true;
       if (accion === 'acceso') {
         persona.correo = String(datos['correo']);
-        return responder({ enlace: 'enlace-de-prueba' }, 201);
+        return responder({ enlace: 'enlace-de-prueba', por_correo: true }, 201);
       }
       if (accion === 'asignaciones') {
         const nueva = asignar(Number(datos['rol_id']), datos['local_id'] as number | null);

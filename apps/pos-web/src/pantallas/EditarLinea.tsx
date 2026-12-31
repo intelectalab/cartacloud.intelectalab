@@ -1,4 +1,4 @@
-import { Percent, Trash2 } from 'lucide-react';
+import { Ban, Gift, Percent, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Boton } from '../componentes/Boton';
 import { Campo } from '../componentes/Campo';
@@ -7,6 +7,8 @@ import { Hoja } from '../componentes/Hoja';
 import type { Cuenta, Linea } from '../datos/tipos';
 import { useHacer, usePersona } from '../estado/contexto';
 import { cambiarCantidad, cambiarNota, quitarLinea } from '../operaciones/cuentas';
+import { AnularEnviado } from './AnularEnviado';
+import { PonerCortesia } from './PonerCortesia';
 import { PonerDescuento } from './PonerDescuento';
 
 export function EditarLinea({
@@ -24,9 +26,34 @@ export function EditarLinea({
   const { hacer, ocupado } = useHacer();
   const [cantidad, setCantidad] = useState(linea.cantidadMil / 1000);
   const [nota, setNota] = useState(linea.nota);
-  const [descontando, setDescontando] = useState(false);
+  const [ajuste, setAjuste] = useState<'descuento' | 'cortesia' | 'anular' | null>(null);
   const cual = { cuentaId: cuenta.id, lineaId: linea.id };
-  if (descontando) return <PonerDescuento cuenta={cuenta} linea={linea} alCerrar={alCerrar} />;
+  if (ajuste === 'descuento') {
+    return <PonerDescuento cuenta={cuenta} linea={linea} alCerrar={alCerrar} />;
+  }
+  if (ajuste === 'cortesia') {
+    return <PonerCortesia cuenta={cuenta} linea={linea} alCerrar={alCerrar} />;
+  }
+
+  if (ajuste === 'anular') {
+    return (
+      <AnularEnviado
+        cuenta={cuenta}
+        linea={linea}
+        alTerminar={({ lineas }) => {
+          alCerrar();
+          if (lineas.length === 0) alVaciar();
+        }}
+        alCerrar={() => {
+          setAjuste(null);
+        }}
+      />
+    );
+  }
+  const enviado = linea.tanda !== null;
+  const conParte =
+    linea.parteDe !== null || cuenta.lineas.some(({ parteDe }) => parteDe === linea.id);
+  const fija = conParte ? 'Quita la cortesía de este plato antes de cambiarlo' : null;
 
   const guardar = async () => {
     const hecho = await hacer(async (puesto) => {
@@ -43,34 +70,54 @@ export function EditarLinea({
       titulo={linea.nombre}
       alCerrar={alCerrar}
       pie={
-        <Boton
-          variante="principal"
-          grande
-          ancho
-          motivo={ocupado ? 'Guardando' : null}
-          onClick={() => {
-            void guardar();
-          }}
-        >
-          Guardar
-        </Boton>
+        enviado || conParte ? undefined : (
+          <Boton
+            variante="principal"
+            grande
+            ancho
+            motivo={ocupado ? 'Guardando' : null}
+            onClick={() => {
+              void guardar();
+            }}
+          >
+            Guardar
+          </Boton>
+        )
       }
     >
       <div className="formulario">
-        <div className="fila">
+        {enviado && <p className="tenue">Ya se envió a cocina, en la tanda {linea.tanda}.</p>}
+        {!enviado && !conParte && (
           <Cantidad nombre="porciones" valor={cantidad} minimo={1} alCambiar={setCantidad} />
+        )}
+        <div className="fila">
           <Boton
             icono={Percent}
+            motivo={linea.cortesia === null ? fija : 'Un plato de cortesía no lleva descuento'}
             onClick={() => {
-              setDescontando(true);
+              setAjuste('descuento');
             }}
           >
             Descuento
           </Boton>
           <Boton
-            icono={Trash2}
-            variante="tenue"
+            icono={Gift}
+            motivo={linea.cortesia === null ? fija : null}
             onClick={() => {
+              setAjuste('cortesia');
+            }}
+          >
+            Cortesía
+          </Boton>
+          <Boton
+            icono={enviado ? Ban : Trash2}
+            variante="tenue"
+            motivo={fija}
+            onClick={() => {
+              if (enviado) {
+                setAjuste('anular');
+                return;
+              }
               void hacer((puesto) => quitarLinea(puesto, persona.id, cual)).then((hecha) => {
                 if (!hecha) return;
                 alCerrar();
@@ -78,10 +125,12 @@ export function EditarLinea({
               });
             }}
           >
-            Quitar
+            {enviado ? 'Anular' : 'Quitar'}
           </Boton>
         </div>
-        <Campo nombre="Nota para la cocina" valor={nota} alCambiar={setNota} />
+        {!enviado && !conParte && (
+          <Campo nombre="Nota para la cocina" valor={nota} alCambiar={setNota} />
+        )}
       </div>
     </Hoja>
   );
