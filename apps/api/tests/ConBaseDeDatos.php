@@ -53,10 +53,15 @@ trait ConBaseDeDatos
         $dueno = DB::connection('dueno');
         self::exigirBaseDePruebas($dueno->scalar('select current_database()'));
 
-        $dueno->unprepared("set lock_timeout = '10s'; drop schema public cascade; create schema public;");
+        $dueno->unprepared("set lock_timeout = '10s'; drop schema if exists nucleo cascade; drop schema public cascade; create schema public;");
 
         if (Artisan::call('migrate', ['--database' => 'dueno', '--force' => true]) !== 0) {
             throw new RuntimeException(Artisan::output());
         }
+
+        $dueno->unprepared(<<<'SQL'
+            select setval(format('%I.%I', schemaname, sequencename)::regclass, 100000 * row_number() over (order by schemaname, sequencename))
+            from pg_sequences where schemaname in ('public', 'nucleo')
+            SQL);
     }
 }

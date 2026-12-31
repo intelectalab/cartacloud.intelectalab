@@ -35,7 +35,7 @@ final class TraductorDeErrores
 
         $campos = $falla instanceof ValidationException
             ? array_map(fn (array $mensajes): string => (string) $mensajes[0], $falla->errors())
-            : [];
+            : self::campoRepetido($falla);
 
         return Problema::de($codigo, $campos)->conCabeceras(self::cabeceras($falla));
     }
@@ -133,6 +133,22 @@ final class TraductorDeErrores
         $esDeIntegridad = str_starts_with(self::estadoDePostgres($falla), '23');
 
         return $esDeIntegridad && preg_match('/constraint "([^"]+)"/', $falla->getMessage(), $partes) === 1 ? $partes[1] : null;
+    }
+
+    /** @return array<string, string> */
+    private static function campoRepetido(Throwable $falla): array
+    {
+        if (! $falla instanceof PDOException || self::estadoDePostgres($falla) !== '23505') {
+            return [];
+        }
+        $restriccion = self::restriccion($falla) ?? '';
+        $campo = array_find(
+            request()->keys(),
+            fn (int|string $enviado): bool => str_ends_with($restriccion, "_tenant_id_{$enviado}_key")
+                || (str_starts_with($restriccion, 'ux_') && str_ends_with($restriccion, "_$enviado")),
+        );
+
+        return $campo === null ? [] : [(string) $campo => 'Ya está en uso. Escribe otro.'];
     }
 
     private static function fallaDeLaBase(?Throwable $falla): ?PDOException

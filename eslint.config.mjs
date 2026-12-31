@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 const sinComentarios = {
@@ -43,6 +44,7 @@ export default defineConfig([
     'plantillas/',
     '.claude/',
     '.agents/',
+    '**/dist/',
   ]),
   js.configs.recommended,
   {
@@ -52,7 +54,7 @@ export default defineConfig([
   },
   {
     files: ['**/*.mjs'],
-    languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
+    languageOptions: { globals: { console: 'readonly', fetch: 'readonly', process: 'readonly' } },
   },
   {
     files: ['packages/*/src/**/*.ts'],
@@ -62,8 +64,25 @@ export default defineConfig([
     },
   },
   {
-    files: ['packages/*/tests/**/*.ts', '*.config.ts'],
+    files: [
+      'packages/*/tests/**/*.ts',
+      '*.config.ts',
+      'apps/{admin-web,pos-web,sitio-web,backoffice}/*.config.ts',
+    ],
     extends: [tseslint.configs.strict],
+  },
+  {
+    files: ['apps/{admin-web,pos-web,sitio-web,backoffice}/{src,tests}/**/*.{ts,tsx}'],
+    extends: [tseslint.configs.strictTypeChecked, reactHooks.configs.flat['recommended-latest']],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^_', argsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+    },
   },
   {
     files: ['packages/dominio-ts/src/**/*.ts'],

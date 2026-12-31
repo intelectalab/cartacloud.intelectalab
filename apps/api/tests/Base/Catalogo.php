@@ -8,7 +8,11 @@ final class Catalogo
 {
     public const array TABLAS_SIN_TENANT = [
         'alergeno', 'alerta_local', 'capacidad', 'empresa', 'feriado',
-        'migrations', 'prospecto', 'prospecto_nota', 'tasa_impuesto',
+        'migrations', 'prospecto', 'prospecto_nota', 'sitio_cambio', 'sitio_documento', 'tasa_impuesto',
+    ];
+
+    public const array TABLAS_DE_ACCESO = [
+        'nucleo.cuenta', 'nucleo.enlace_de_acceso', 'nucleo.ia_clave', 'nucleo.ia_modelo', 'nucleo.membresia', 'nucleo.operador', 'nucleo.sesion',
     ];
 
     private const string TABLAS = <<<'SQL'

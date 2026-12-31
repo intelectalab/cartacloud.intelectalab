@@ -3,11 +3,11 @@
 namespace Core\Api;
 
 use Closure;
+use Core\Auth\PersonaActual;
 use Core\Auth\Tenancy\Tenancy;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -53,6 +53,7 @@ final class EvitarRepetidos
         self::limitarEspera(config()->integer('api.espera_de_repetidos_ms').'ms');
         $reservadas = OperacionEnLinea::query()->insertOrIgnore([
             'tenant_id' => Tenancy::actual(), 'clave' => $clave, 'huella' => $huella,
+            'usuario_id' => PersonaActual::id(),
         ]);
         self::limitarEspera($esperaNormal);
 
@@ -99,7 +100,7 @@ final class EvitarRepetidos
             $peticion->getMethod(),
             $peticion->getPathInfo(),
             (string) $peticion->getQueryString(),
-            (string) Auth::id(),
+            (string) PersonaActual::id(),
             $peticion->getContent(),
             ...self::formulario($peticion),
         ];

@@ -11,6 +11,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Pos\Api\ExigirPermiso;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 ini_set('zend.exception_ignore_args', '1');
@@ -28,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(LimpiarTenancy::class);
         $middleware->api(prepend: [ExigirJsonValido::class]);
         $middleware->alias(['evitar-repetidos' => EvitarRepetidos::class]);
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ExigirPermiso::class);
         $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -1,0 +1,456 @@
+[data-tema='claro'] {
+  --serie-1: #257de0;
+  --serie-2: #f47230;
+  --serie-3: #00b894;
+  --serie-4: #f2a600;
+  --serie-5: #ee7fac;
+  --serie-otros: #8795a8;
+}
+
+[data-tema='oscuro'] {
+  --serie-1: #338ced;
+  --serie-2: #e76624;
+  --serie-3: #00a888;
+  --serie-4: #d28e05;
+  --serie-5: #e24d8b;
+  --serie-otros: #66778c;
+}
+
+.serie-1 {
+  --serie: var(--serie-1);
+}
+
+.serie-2 {
+  --serie: var(--serie-2);
+}
+
+.serie-3 {
+  --serie: var(--serie-3);
+}
+
+.serie-4 {
+  --serie: var(--serie-4);
+}
+
+.serie-5 {
+  --serie: var(--serie-5);
+}
+
+.serie-otros {
+  --serie: var(--serie-otros);
+}
+
+@keyframes crecer-alto {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes crecer-ancho {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes trazar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes brotar {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes completar {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+.serie {
+  display: grid;
+  gap: 8px;
+}
+
+.serie-lienzo {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--borde) 0 1px,
+    transparent 1px calc((100% - 1px) / 4)
+  );
+  border-radius: 4px;
+  cursor: crosshair;
+  height: 210px;
+  position: relative;
+  touch-action: pan-y;
+}
+
+.columnas {
+  align-items: end;
+  display: flex;
+  gap: clamp(2px, 0.7vw, 10px);
+  height: 100%;
+}
+
+.columnas i {
+  animation: crecer-alto 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--turno) * 18ms);
+  background: var(--acento);
+  border-radius: 5px 5px 0 0;
+  flex: 1;
+  height: var(--alto);
+  margin: 0 auto;
+  max-width: 72px;
+  opacity: 0.42;
+  transform-origin: bottom;
+  transition: opacity 0.15s;
+}
+
+.columnas i.cima {
+  opacity: 1;
+}
+
+.serie-lienzo:hover .columnas i,
+.serie-lienzo:focus-visible .columnas i {
+  opacity: 0.3;
+}
+
+.serie-lienzo .columnas i.activa {
+  opacity: 1;
+}
+
+.linea {
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  position: absolute;
+  width: 100%;
+}
+
+.linea-area {
+  animation: aparecer 0.7s 0.45s ease backwards;
+  fill: var(--acento);
+  fill-opacity: 0.1;
+}
+
+.linea-trazo {
+  animation: trazar 1s cubic-bezier(0.4, 0, 0.2, 1);
+  fill: none;
+  stroke: var(--acento);
+  stroke-dasharray: 1 0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.linea-guia {
+  background: var(--borde-control);
+  height: 100%;
+  position: absolute;
+  top: 0;
+  width: 1px;
+}
+
+.linea-punto {
+  background: var(--acento);
+  border: 2px solid var(--superficie);
+  border-radius: 50%;
+  height: 12px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 12px;
+}
+
+.serie-globo {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  bottom: calc(100% + 6px);
+  box-shadow: var(--sombra-alta);
+  color: var(--tinta-2);
+  display: grid;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 8px 12px;
+  pointer-events: none;
+  position: absolute;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.serie-globo strong {
+  color: var(--tinta);
+  font-family: var(--letra-titulos);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.serie-eje {
+  color: var(--tinta-3);
+  display: flex;
+  font-size: 12.5px;
+}
+
+.serie-eje span {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.serie-eje .activa {
+  color: var(--tinta);
+}
+
+.anillo {
+  align-items: center;
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+}
+
+.anillo-dibujo {
+  aspect-ratio: 1;
+  position: relative;
+}
+
+.anillo-dibujo svg {
+  overflow: visible;
+  transform: rotate(-90deg);
+  width: 100%;
+}
+
+.anillo-parte {
+  fill: none;
+  stroke: var(--serie);
+  stroke-width: 11;
+  transition:
+    opacity 0.15s,
+    stroke-width 0.15s;
+}
+
+.anillo-parte.activa {
+  stroke-width: 14;
+}
+
+.apagada {
+  opacity: 0.35;
+}
+
+.anillo-aparece {
+  animation: completar 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  fill: none;
+  stroke: #fff;
+  stroke-dasharray: 100 0;
+  stroke-width: 18;
+}
+
+.anillo-centro {
+  align-content: center;
+  display: grid;
+  inset: 20%;
+  justify-items: center;
+  pointer-events: none;
+  position: absolute;
+  text-align: center;
+}
+
+.anillo-centro strong {
+  font-family: var(--letra-titulos);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.anillo-centro span {
+  color: var(--tinta-3);
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.anillo-leyenda li {
+  align-items: center;
+  border-radius: 8px;
+  display: flex;
+  gap: 10px;
+  padding: 7px 9px;
+  transition:
+    background-color 0.15s,
+    opacity 0.15s;
+}
+
+.anillo-leyenda li:hover {
+  background: var(--sobrevuelo);
+}
+
+.anillo-leyenda i {
+  background: var(--serie);
+  border-radius: 4px;
+  height: 12px;
+  width: 12px;
+}
+
+.anillo-leyenda strong {
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+.avance {
+  align-items: center;
+  color: var(--tinta-3);
+  display: inline-flex;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  gap: 8px;
+}
+
+.avance svg {
+  height: 22px;
+  transform: rotate(-90deg);
+  width: 22px;
+}
+
+.avance circle {
+  fill: none;
+  stroke: var(--hundido);
+  stroke-width: 5;
+}
+
+.avance .avance-hecho {
+  stroke: var(--acento);
+  transition: stroke-dasharray 0.35s ease;
+}
+
+.barras {
+  display: grid;
+  gap: 4px;
+}
+
+.barras li {
+  border-radius: 9px;
+  display: grid;
+  gap: 7px;
+  grid-template-columns: 1fr auto;
+  margin: 0 -10px;
+  padding: 9px 10px;
+  transition: background-color 0.15s;
+}
+
+.barras li:hover {
+  background: var(--sobrevuelo);
+}
+
+.barras-nombre {
+  font-weight: 500;
+}
+
+.barras-valor {
+  font-variant-numeric: tabular-nums;
+}
+
+.barras-riel {
+  background: var(--hundido);
+  border-radius: 5px;
+  grid-column: 1 / -1;
+  height: 9px;
+  overflow: hidden;
+}
+
+.barras-riel i {
+  animation: crecer-ancho 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--turno) * 55ms);
+  background: var(--acento);
+  border-radius: 0 5px 5px 0;
+  display: block;
+  height: 100%;
+  transform-origin: left;
+}
+
+.zonas rect {
+  fill-opacity: 0.055;
+}
+
+.mira {
+  animation: aparecer 0.15s;
+}
+
+.mira line {
+  stroke: var(--tinta-3);
+  stroke-dasharray: 2 4;
+}
+
+.punto-marca {
+  animation: brotar 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  animation-delay: calc(min(var(--turno), 24) * 26ms);
+}
+
+.plato {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plato-linea {
+  animation: trazar 1.3s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  stroke-dasharray: 1;
+  stroke-width: 2.5;
+}
+
+.plato-interior {
+  animation-delay: 0.25s;
+  opacity: 0.45;
+}
+
+.plato-detalle {
+  animation: servir 1.5s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  stroke: var(--detalle);
+  stroke-dasharray: 13 87;
+  stroke-width: 6;
+  transform: rotate(-72deg);
+  transform-origin: 240px 200px;
+}
+
+@keyframes trazar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes servir {
+  from {
+    opacity: 0;
+    transform: rotate(-300deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .anillo {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .anillo-dibujo {
+    width: 190px;
+  }
+
+  .anillo-leyenda {
+    width: 100%;
+  }
+
+  .serie-lienzo {
+    height: 180px;
+  }
+}

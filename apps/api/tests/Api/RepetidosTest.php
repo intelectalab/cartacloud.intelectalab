@@ -1,5 +1,6 @@
 <?php
 
+use Core\Auth\Tenancy\Tenancy;
 use Illuminate\Auth\GenericUser;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -7,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\Aislamiento\Trabajos\TrabajoDePrueba;
+use Tests\Permisos\Servidor\Equipo;
 
 conDosEmpresas();
 beforeEach(fn () => $this->clave = (string) Str::uuid());
@@ -79,9 +81,10 @@ it('la misma clave en otra ruta responde clave_reutilizada', function (string $u
 
 it('la misma clave de otra persona responde clave_reutilizada', function () {
     rutaProtegida(crearLocal(...));
-    $this->actingAs(new GenericUser(['id' => 1]));
+    [$una, $otra] = Tenancy::ejecutarComo($this->a->id, fn () => [Equipo::persona('una'), Equipo::persona('otra')]);
+    $this->actingAs(new GenericUser(['id' => $una]));
     enviar()->assertCreated();
-    $this->actingAs(new GenericUser(['id' => 2]));
+    $this->actingAs(new GenericUser(['id' => $otra]));
 
     enviar()->assertUnprocessable()->assertJsonPath('codigo', 'clave_reutilizada');
 });

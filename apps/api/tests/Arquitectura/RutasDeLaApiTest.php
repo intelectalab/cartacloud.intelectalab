@@ -1,12 +1,15 @@
 <?php
 
+use Core\Api\EvitarRepetidos;
 use Illuminate\Support\Facades\Route;
+use Pos\Api\ExigirPermiso;
+use Pos\Domain\Permisos\Capacidad;
 use Tests\Arquitectura\RutasDeLaApi;
 
-function incumplimientosDe(Closure $registrar): array
+function incumplimientosDe(Closure $registrar, bool $conPermiso = true): array
 {
     $antes = Route::getRoutes()->getRoutes();
-    $registrar();
+    $conPermiso ? Route::middleware(ExigirPermiso::enEmpresa(Capacidad::CatalogoEditar))->group($registrar) : $registrar();
 
     return RutasDeLaApi::incumplimientos(array_filter(
         Route::getRoutes()->getRoutes(),
@@ -46,4 +49,20 @@ it('acepta las rutas correctas y las excepciones', function () {
             Route::post("v1/$excepcion", fn () => []);
         }
     }))->toBe([]);
+});
+
+it('toda ruta declara su permiso, salvo las excepciones', function () {
+    expect(incumplimientosDe(function () {
+        Route::get('v1/locales', fn () => []);
+        Route::post('v1/prospectos', fn () => []);
+    }, conPermiso: false))->toBe(['GET v1/locales: no declara su permiso']);
+});
+
+it('el permiso se comprueba antes que los repetidos y que la búsqueda de registros', function () {
+    $permiso = ExigirPermiso::enEmpresa(Capacidad::CatalogoEditar);
+
+    expect(incumplimientosDe(function () use ($permiso) {
+        Route::post('v1/correcta', fn () => [])->middleware(['api', $permiso, 'evitar-repetidos']);
+        Route::post('v1/al-reves', fn () => [])->middleware([EvitarRepetidos::class, $permiso]);
+    }, conPermiso: false))->toBe(['POST v1/al-reves: evita repetidos antes de comprobar el permiso']);
 });

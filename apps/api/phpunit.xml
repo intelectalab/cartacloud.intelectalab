@@ -5,31 +5,18 @@
          colors="true"
 >
     <testsuites>
-        <testsuite name="Arquitectura">
-            <directory>tests/Arquitectura</directory>
-        </testsuite>
-        <testsuite name="Base">
-            <directory>tests/Base</directory>
-        </testsuite>
-        <testsuite name="Aislamiento">
-            <directory>tests/Aislamiento</directory>
-        </testsuite>
-        <testsuite name="Api">
-            <directory>tests/Api</directory>
-        </testsuite>
-        <testsuite name="Calculo">
-            <directory>tests/Calculo</directory>
-        </testsuite>
-        <testsuite name="Feature">
-            <directory>tests/Feature</directory>
+        <testsuite name="Todas">
+            <directory>tests</directory>
+            <exclude>tests/Violaciones</exclude>
         </testsuite>
     </testsuites>
     <php>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="pgsql" force="true"/>
-        <env name="DB_DATABASE" value="cartacloud_pruebas" force="true"/>
+        <env name="DB_DATABASE" value="cartacloud_pruebas"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

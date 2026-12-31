@@ -26,8 +26,10 @@ function permisosEsperados(object $tabla): string
 {
     return match (true) {
         $tabla->es_particion => '',
-        $tabla->tabla === 'auditoria' => 'SELECT INSERT',
+        in_array($tabla->tabla, ['auditoria', 'arqueo_declaracion', 'arqueo_detalle', 'costo_hora', 'liquidacion', 'liquidacion_linea'], true) => 'SELECT INSERT',
         $tabla->tabla === 'empresa' => 'SELECT UPDATE',
+        in_array($tabla->tabla, ['prospecto', 'sitio_documento'], true) => 'SELECT INSERT UPDATE',
+        in_array($tabla->tabla, ['prospecto_nota', 'sitio_cambio'], true) => 'SELECT INSERT',
         in_array($tabla->tabla, ['tasa_impuesto', 'capacidad', 'alergeno', 'feriado'], true) => 'SELECT',
         $tabla->con_tenant => 'SELECT INSERT UPDATE',
         default => '',

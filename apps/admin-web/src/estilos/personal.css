@@ -1,0 +1,146 @@
+.semana-barra {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.semana-barra strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.semana-costo {
+  align-items: end;
+  display: grid;
+  gap: 18px 28px;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+  margin-bottom: 18px;
+}
+
+.semana-costo .datos {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.semana-costo .insignia {
+  margin-left: 8px;
+}
+
+.semana {
+  overflow-x: auto;
+  position: relative;
+}
+
+.semana table {
+  border-collapse: collapse;
+  min-width: 960px;
+  width: 100%;
+}
+
+.semana th,
+.semana td {
+  border-bottom: 1px solid var(--borde);
+  padding: 9px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.semana th {
+  font-weight: 600;
+}
+
+.semana th small {
+  color: var(--tinta-3);
+  display: block;
+  font-weight: 400;
+}
+
+.semana th:first-child {
+  background: var(--superficie);
+  left: 0;
+  max-width: 150px;
+  overflow-wrap: anywhere;
+  position: sticky;
+}
+
+.turno {
+  background: var(--hundido);
+  border: 0;
+  border-radius: var(--radio-control);
+  color: var(--tinta);
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 5px;
+  min-height: 36px;
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+
+.turno:hover {
+  box-shadow: inset 0 0 0 1px var(--borde-control);
+}
+
+.reparto {
+  grid-column: 1 / -1;
+}
+
+.impedimentos {
+  display: grid;
+  gap: 9px;
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+
+.impedimentos li {
+  align-items: start;
+  background: var(--atencion-suave);
+  border-radius: var(--radio-control);
+  color: var(--tinta);
+  display: flex;
+  gap: 10px;
+  padding: 11px 13px;
+}
+
+.impedimentos svg {
+  color: var(--atencion);
+  flex: none;
+  margin-top: 2px;
+}
+
+.tabla-de-reparto {
+  margin-top: 16px;
+}
+
+@media (width <= 760px) {
+  .semana-costo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  body:has(.imprimible) * {
+    visibility: hidden;
+  }
+
+  body .imprimible,
+  body .imprimible * {
+    --tinta: #000;
+    --tinta-2: #333;
+    --tinta-3: #444;
+    --superficie: #fff;
+    box-shadow: none;
+    visibility: visible;
+  }
+
+  .imprimible {
+    inset: 0 0 auto;
+    position: absolute;
+  }
+
+  body .imprimible .tarjeta-accion * {
+    visibility: hidden;
+  }
+}

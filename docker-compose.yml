@@ -19,5 +19,25 @@ services:
       timeout: 3s
       retries: 30
 
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDISCLI_AUTH" --appendonly yes --maxmemory-policy noeviction
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6381}:6379'
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Ejecuta npm run base:claves}
+    volumes:
+      - datos_redis:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
 volumes:
+  datos_redis:
   datos_postgres:

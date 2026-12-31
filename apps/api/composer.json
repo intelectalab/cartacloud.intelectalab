@@ -5,7 +5,9 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "laravel/framework": "^13.17"
+        "laravel/framework": "^13.17",
+        "pragmarx/google2fa": "^9.1",
+        "predis/predis": "^3.9"
     },
     "require-dev": {
         "larastan/larastan": "^3.0",

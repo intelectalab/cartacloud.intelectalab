@@ -3,8 +3,18 @@
 use Core\Auth\Tenancy\Tenancy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Pos\Domain\Permisos\RolDeFabrica;
+use Pos\Infrastructure\Configuracion\Impresora;
+use Tests\Acceso\Entrada;
+use Tests\Aislamiento\EmpresaDePrueba;
 use Tests\Aislamiento\Modelos\LocalDePrueba;
 use Tests\Aislamiento\RecorridoDeRutas;
+use Tests\Carta\CartaDePrueba;
+use Tests\Clientes\ClientesDePrueba;
+use Tests\Costeo\Servidor\CostosDePrueba;
+use Tests\Dispositivos\EquipoDePrueba;
+use Tests\Permisos\Servidor\Equipo;
+use Tests\Personal\Servidor\PersonalDePrueba;
 
 conDosEmpresas();
 
@@ -18,8 +28,23 @@ function rutaDeA(string $uri, Closure $responder): void
     });
 }
 
+function fugasDeLasRutas(): array
+{
+    $conEquipo = fn (EmpresaDePrueba $empresa, string $nombre) => $empresa->con(...[
+        'usuarioId' => Entrada::persona($empresa->id, $nombre, RolDeFabrica::Dueno),
+        'rolId' => Tenancy::ejecutarComo($empresa->id, fn () => Equipo::rol(RolDeFabrica::Mozo)),
+        ...CartaDePrueba::crear($empresa),
+        ...PersonalDePrueba::crear($empresa),
+        'impresoraId' => Tenancy::ejecutarComo($empresa->id, fn () => Impresora::query()->create(['local_id' => $empresa->localId, 'nombre' => 'Barra', 'ip' => '192.168.1.50', 'uso' => 'ambos'])->id),
+    ]);
+    $propia = CostosDePrueba::agregarA(ClientesDePrueba::agregarA($conEquipo(test()->a, 'Ana')));
+    $ajena = CostosDePrueba::agregarA(ClientesDePrueba::agregarA($conEquipo(test()->b, 'Beto')));
+
+    return RecorridoDeRutas::fugas($propia, $ajena, Entrada::token('Ana'), EquipoDePrueba::tokenDelActivo($propia));
+}
+
 it('las rutas reales no muestran datos ajenos', function () {
-    expect(RecorridoDeRutas::fugas($this->a, $this->b))->toBe([]);
+    expect(fugasDeLasRutas())->toBe([]);
 });
 
 it('acepta un listado y un detalle correctos', function () {
@@ -31,7 +56,7 @@ it('acepta un listado y un detalle correctos', function () {
         return ['datos' => DB::table('caja')->where('id', $caja)->first() ?? abort(404)];
     });
 
-    expect(RecorridoDeRutas::fugas($this->a, $this->b))->toBe([]);
+    expect(fugasDeLasRutas())->toBe([]);
 });
 
 it('nombra la ruta incorrecta', function (string $uri, Closure $responder, string $motivo) {
@@ -39,10 +64,10 @@ it('nombra la ruta incorrecta', function (string $uri, Closure $responder, strin
     rutaDeA($uri, $responder);
     Route::get('interna/fuga', fn () => ['id' => $this->b->localId]);
 
-    expect(RecorridoDeRutas::fugas($this->a, $this->b))->toBe(["$uri: $motivo"]);
+    expect(fugasDeLasRutas())->toBe(["$uri: $motivo"]);
 })->with([
     'listado con la conexión del dueño' => [
-        'v1/empresas', fn () => ['datos' => DB::connection('dueno')->table('empresa')->get(['id'])],
+        'v1/empresas', fn () => ['datos' => DB::connection('dueno')->table('empresa')->whereIn('ruc', ['20111111111', '20222222222'])->orderBy('id')->get(['id'])],
         'muestra un dato ajeno en datos.1.id',
     ],
     'dato ajeno a varios niveles' => [

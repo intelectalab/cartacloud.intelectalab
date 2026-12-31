@@ -9,7 +9,27 @@ const [rutaDocumentada = 'docs/schema.sql', ...rutasIndicadas] = process.argv.sl
 const rutasMigradas =
   rutasIndicadas.length > 0
     ? rutasIndicadas
-    : [`${ESQUEMA}/inicial.sql`, `${ESQUEMA}/operacion_en_linea.sql`];
+    : [
+        `${ESQUEMA}/inicial.sql`,
+        `${ESQUEMA}/operacion_en_linea.sql`,
+        `${ESQUEMA}/roles_y_permisos.sql`,
+        `${ESQUEMA}/acceso.sql`,
+        `${ESQUEMA}/caja_de_ambiente.sql`,
+        `${ESQUEMA}/declaraciones_de_arqueo.sql`,
+        `${ESQUEMA}/costos.sql`,
+        `${ESQUEMA}/carta.sql`,
+        `${ESQUEMA}/listas_de_precio.sql`,
+        `${ESQUEMA}/pin_y_autorizacion_propia.sql`,
+        `${ESQUEMA}/alerta_de_precio.sql`,
+        `${ESQUEMA}/configuracion_y_personalizacion.sql`,
+        `${ESQUEMA}/personal.sql`,
+        `${ESQUEMA}/alergenos_y_compras.sql`,
+        `${ESQUEMA}/dispositivos_y_sincronizacion.sql`,
+        `${ESQUEMA}/clientes_y_eventos.sql`,
+        `${ESQUEMA}/indices_de_reportes.sql`,
+        `${ESQUEMA}/ia.sql`,
+        `${ESQUEMA}/sitio_y_equipo_interno.sql`,
+      ];
 const bases = {
   cartacloud_comparar_documentado: [rutaDocumentada],
   cartacloud_comparar_migrado: rutasMigradas,

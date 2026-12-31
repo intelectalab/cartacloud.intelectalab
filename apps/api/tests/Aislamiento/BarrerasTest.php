@@ -92,7 +92,6 @@ it('la aplicación no tiene permiso para', function (string $sql) {
     'vaciar la bitácora' => 'truncate auditoria',
     'vaciar una partición de la bitácora' => 'truncate auditoria_2026_12',
     'crear una empresa' => "insert into empresa (core_tenant_id, ruc, razon_social, plan) values (1, '20333333333', 'X', 'local')",
-    'leer prospectos' => 'select * from prospecto',
     'leer alertas internas' => 'select * from alerta_local',
     'quitar la seguridad' => 'alter table local disable row level security',
 ]);

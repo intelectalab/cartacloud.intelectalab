@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "casos": [
+    {
+      "descripcion": "delivery en Miraflores usa su propia lista",
+      "local_id": 10,
+      "canal": "delivery",
+      "precios": [
+        {
+          "lista_precio_id": 1,
+          "local_id": null,
+          "canal": null,
+          "precio_cent": 3500
+        },
+        {
+          "lista_precio_id": 2,
+          "local_id": null,
+          "canal": "delivery",
+          "precio_cent": 3800
+        },
+        {
+          "lista_precio_id": 3,
+          "local_id": 10,
+          "canal": null,
+          "precio_cent": 4000
+        },
+        {
+          "lista_precio_id": 4,
+          "local_id": 10,
+          "canal": "delivery",
+          "precio_cent": 4200
+        }
+      ],
+      "lista_elegida": 4
+    },
+    {
+      "descripcion": "sin lista de local y canal, gana la del local",
+      "local_id": 10,
+      "canal": "delivery",
+      "precios": [
+        {
+          "lista_precio_id": 1,
+          "local_id": null,
+          "canal": null,
+          "precio_cent": 3500
+        },
+        {
+          "lista_precio_id": 2,
+          "local_id": null,
+          "canal": "delivery",
+          "precio_cent": 3800
+        },
+        {
+          "lista_precio_id": 3,
+          "local_id": 10,
+          "canal": null,
+          "precio_cent": 4000
+        }
+      ],
+      "lista_elegida": 3
+    },
+    {
+      "descripcion": "sin lista del local, gana la del canal",
+      "local_id": 10,
+      "canal": "delivery",
+      "precios": [
+        {
+          "lista_precio_id": 1,
+          "local_id": null,
+          "canal": null,
+          "precio_cent": 3500
+        },
+        {
+          "lista_precio_id": 2,
+          "local_id": null,
+          "canal": "delivery",
+          "precio_cent": 3800
+        }
+      ],
+      "lista_elegida": 2
+    },
+    {
+      "descripcion": "sin otra lista, vale la general",
+      "local_id": 10,
+      "canal": "delivery",
+      "precios": [
+        {
+          "lista_precio_id": 1,
+          "local_id": null,
+          "canal": null,
+          "precio_cent": 3500
+        }
+      ],
+      "lista_elegida": 1
+    },
+    {
+      "descripcion": "otro local no usa el precio de Miraflores",
+      "local_id": 20,
+      "canal": "delivery",
+      "precios": [
+        {
+          "lista_precio_id": 4,
+          "local_id": 10,
+          "canal": "delivery",
+          "precio_cent": 4200
+        },
+        {
+          "lista_precio_id": 3,
+          "local_id": 10,
+          "canal": null,
+          "precio_cent": 4000
+        },
+        {
+          "lista_precio_id": 2,
+          "local_id": null,
+          "canal": "delivery",
+          "precio_cent": 3800
+        },
+        {
+          "lista_precio_id": 1,
+          "local_id": null,
+          "canal": null,
+          "precio_cent": 3500
+        }
+      ],
+      "lista_elegida": 2
+    },
+    {
+      "descripcion": "salon en Miraflores no usa la lista de delivery",
+      "local_id": 10,
+      "canal": "salon",
+      "precios": [
+        {
+          "lista_precio_id": 4,
+          "local_id": 10,
+          "canal": "delivery",
+          "precio_cent": 4200
+        },
+        {
+          "lista_precio_id": 2,
+          "local_id": null,
+          "canal": "delivery",
+          "precio_cent": 3800
+        },
+        {
+          "lista_precio_id": 1,
+          "local_id": null,
+          "canal": null,
+          "precio_cent": 3500
+        },
+        {
+          "lista_precio_id": 3,
+          "local_id": 10,
+          "canal": null,
+          "precio_cent": 4000
+        }
+      ],
+      "lista_elegida": 3
+    },
+    {
+      "descripcion": "salon en otro local usa la general",
+      "local_id": 20,
+      "canal": "salon",
+      "precios": [
+        {
+          "lista_precio_id": 4,
+          "local_id": 10,
+          "canal": "delivery",
+          "precio_cent": 4200
+        },
+        {
+          "lista_precio_id": 3,
+          "local_id": 10,
+          "canal": null,
+          "precio_cent": 4000
+        },
+        {
+          "lista_precio_id": 2,
+          "local_id": null,
+          "canal": "delivery",
+          "precio_cent": 3800
+        },
+        {
+          "lista_precio_id": 1,
+          "local_id": null,
+          "canal": null,
+          "precio_cent": 3500
+        }
+      ],
+      "lista_elegida": 1
+    },
+    {
+      "descripcion": "el orden de llegada no cambia el resultado",
+      "local_id": 10,
+      "canal": "delivery",
+      "precios": [
+        {
+          "lista_precio_id": 4,
+          "local_id": 10,
+          "canal": "delivery",
+          "precio_cent": 4200
+        },
+        {
+          "lista_precio_id": 1,
+          "local_id": null,
+          "canal": null,
+          "precio_cent": 3500
+        },
+        {
+          "lista_precio_id": 3,
+          "local_id": 10,
+          "canal": null,
+          "precio_cent": 4000
+        },
+        {
+          "lista_precio_id": 2,
+          "local_id": null,
+          "canal": "delivery",
+          "precio_cent": 3800
+        }
+      ],
+      "lista_elegida": 4
+    },
+    {
+      "descripcion": "una lista que no sirve deja el plato sin precio",
+      "local_id": 20,
+      "canal": "salon",
+      "precios": [
+        {
+          "lista_precio_id": 3,
+          "local_id": 10,
+          "canal": null,
+          "precio_cent": 4000
+        },
+        {
+          "lista_precio_id": 4,
+          "local_id": 10,
+          "canal": "delivery",
+          "precio_cent": 4200
+        },
+        {
+          "lista_precio_id": 2,
+          "local_id": null,
+          "canal": "delivery",
+          "precio_cent": 3800
+        }
+      ],
+      "lista_elegida": null
+    },
+    {
+      "descripcion": "sin precios no hay precio",
+      "local_id": 10,
+      "canal": "salon",
+      "precios": [],
+      "lista_elegida": null
+    }
+  ]
+}

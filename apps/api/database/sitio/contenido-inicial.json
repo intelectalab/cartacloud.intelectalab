@@ -1,0 +1,1857 @@
+[
+  {
+    "tipo": "ajustes",
+    "ruta": "/",
+    "titulo": "Menú, contacto y planes",
+    "contenido": {
+      "contacto": {
+        "whatsapp": "",
+        "correo": "",
+        "ciudad": "Lima, Perú"
+      },
+      "aviso": {
+        "texto": "Lanzamiento en Perú: 2 meses sin costo para los primeros 20 restaurantes",
+        "boton": "Quiero mi demo",
+        "destino": "#demo"
+      },
+      "menu": [
+        {
+          "texto": "Módulos",
+          "destino": "/funciones",
+          "hijos": [
+            {
+              "texto": "Venta sin internet",
+              "detalle": "Cobra con el cable desconectado",
+              "icono": "wifi",
+              "destino": "/modulos/sin-internet"
+            },
+            {
+              "texto": "Salón y cocina",
+              "detalle": "Mesas, cuentas y extras obligatorios",
+              "icono": "cubiertos",
+              "destino": "/modulos/salon-y-cocina"
+            },
+            {
+              "texto": "Comprobantes SUNAT",
+              "detalle": "Series por caja y la tasa correcta",
+              "icono": "documento",
+              "destino": "/modulos/comprobantes-sunat"
+            },
+            {
+              "texto": "Recetas y costeo",
+              "detalle": "Cuánto te deja cada plato",
+              "icono": "balanza",
+              "destino": "/modulos/recetas-y-costeo"
+            },
+            {
+              "texto": "Personal y propinas",
+              "detalle": "El costo del horario, en vivo",
+              "icono": "personas",
+              "destino": "/modulos/personal-y-propinas"
+            },
+            {
+              "texto": "Cadenas",
+              "detalle": "Todos tus locales en un tablero",
+              "icono": "edificio",
+              "destino": "/modulos/cadenas-y-franquicias"
+            }
+          ]
+        },
+        {
+          "texto": "Cómo funciona",
+          "destino": "/como-funciona",
+          "hijos": []
+        },
+        {
+          "texto": "Precios",
+          "destino": "/precios",
+          "hijos": []
+        },
+        {
+          "texto": "Blog",
+          "destino": "/blog",
+          "hijos": []
+        },
+        {
+          "texto": "Preguntas",
+          "destino": "/preguntas",
+          "hijos": []
+        }
+      ],
+      "botones": {
+        "ingresar": "Ingresar",
+        "demo": "Pedir demo"
+      },
+      "pie": [
+        {
+          "titulo": "Producto",
+          "enlaces": [
+            {
+              "texto": "Funciones",
+              "destino": "/funciones"
+            },
+            {
+              "texto": "Cómo funciona",
+              "destino": "/como-funciona"
+            },
+            {
+              "texto": "Precios",
+              "destino": "/precios"
+            },
+            {
+              "texto": "Preguntas",
+              "destino": "/preguntas"
+            }
+          ]
+        },
+        {
+          "titulo": "Módulos",
+          "enlaces": [
+            {
+              "texto": "Venta sin internet",
+              "destino": "/modulos/sin-internet"
+            },
+            {
+              "texto": "Salón y cocina",
+              "destino": "/modulos/salon-y-cocina"
+            },
+            {
+              "texto": "Comprobantes SUNAT",
+              "destino": "/modulos/comprobantes-sunat"
+            },
+            {
+              "texto": "Recetas y costeo",
+              "destino": "/modulos/recetas-y-costeo"
+            },
+            {
+              "texto": "Personal y propinas",
+              "destino": "/modulos/personal-y-propinas"
+            },
+            {
+              "texto": "Cadenas",
+              "destino": "/modulos/cadenas-y-franquicias"
+            }
+          ]
+        },
+        {
+          "titulo": "Legal",
+          "enlaces": [
+            {
+              "texto": "Privacidad",
+              "destino": "/legal/privacidad"
+            },
+            {
+              "texto": "Términos",
+              "destino": "/legal/terminos"
+            },
+            {
+              "texto": "Libro de reclamaciones",
+              "destino": "/legal/libro-de-reclamaciones"
+            }
+          ]
+        }
+      ],
+      "lema": "El sistema para restaurantes que sigue vendiendo sin internet.",
+      "planes": [
+        {
+          "clave": "mostrador",
+          "nombre": "Mostrador",
+          "para": "Cafeterías, juguerías y sangucherías sin mesas",
+          "precio_cent": 9900,
+          "destacado": false,
+          "incluye": [
+            {
+              "texto": "Venta sin internet",
+              "estado": "listo"
+            },
+            {
+              "texto": "Variantes y extras con precio",
+              "estado": "listo"
+            },
+            {
+              "texto": "Caja y conteo ciego",
+              "estado": "listo"
+            },
+            {
+              "texto": "Carta QR",
+              "estado": "pronto"
+            },
+            {
+              "texto": "Envío a SUNAT",
+              "estado": "pronto"
+            }
+          ]
+        },
+        {
+          "clave": "local",
+          "nombre": "Local",
+          "para": "Un restaurante con salón",
+          "precio_cent": 19900,
+          "destacado": true,
+          "incluye": [
+            {
+              "texto": "Todo lo de Mostrador",
+              "estado": "listo"
+            },
+            {
+              "texto": "Mesas y cuentas",
+              "estado": "listo"
+            },
+            {
+              "texto": "Recetas, insumos y margen",
+              "estado": "listo"
+            },
+            {
+              "texto": "Personal y propinas",
+              "estado": "listo"
+            },
+            {
+              "texto": "Clientes y eventos",
+              "estado": "listo"
+            },
+            {
+              "texto": "Pantalla de cocina",
+              "estado": "pronto"
+            },
+            {
+              "texto": "Delivery y reservas",
+              "estado": "pronto"
+            }
+          ]
+        },
+        {
+          "clave": "cadena",
+          "nombre": "Cadena",
+          "para": "Dos locales o más",
+          "precio_cent": 34900,
+          "destacado": false,
+          "incluye": [
+            {
+              "texto": "Todo lo de Local",
+              "estado": "listo"
+            },
+            {
+              "texto": "Comparativo entre locales",
+              "estado": "listo"
+            },
+            {
+              "texto": "Precios y permisos por local",
+              "estado": "listo"
+            },
+            {
+              "texto": "Cocina central",
+              "estado": "pronto"
+            },
+            {
+              "texto": "Franquicias y regalías",
+              "estado": "pronto"
+            },
+            {
+              "texto": "Asistente con IA",
+              "estado": "pronto"
+            }
+          ]
+        }
+      ],
+      "meses_de_regalo": 2,
+      "confirmado": {
+        "precios": false,
+        "promociones": false,
+        "contacto": false,
+        "legales": false
+      }
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/",
+    "titulo": "CartaCloud, el sistema para restaurantes que vende sin internet",
+    "contenido": {
+      "descripcion": "Punto de venta, recetas y costos para restaurantes del Perú. Sigue vendiendo aunque se caiga internet.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Se va internet. Tu caja, no.",
+          "texto": "El sistema para restaurantes que sigue cobrando con el cable desconectado y te dice cuánto te deja cada plato.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ],
+          "escena": "caja"
+        },
+        {
+          "tipo": "tarjetas",
+          "titulo": "Todo tu restaurante, conectado",
+          "texto": "",
+          "elementos": [
+            {
+              "icono": "wifi",
+              "titulo": "Venta sin internet",
+              "texto": "Cobra con el cable desconectado",
+              "estado": "listo",
+              "destino": "/modulos/sin-internet"
+            },
+            {
+              "icono": "cubiertos",
+              "titulo": "Salón y cocina",
+              "texto": "Mesas, cuentas y extras obligatorios",
+              "estado": "listo",
+              "destino": "/modulos/salon-y-cocina"
+            },
+            {
+              "icono": "documento",
+              "titulo": "Comprobantes SUNAT",
+              "texto": "Series por caja y la tasa correcta",
+              "estado": "listo",
+              "destino": "/modulos/comprobantes-sunat"
+            },
+            {
+              "icono": "balanza",
+              "titulo": "Recetas y costeo",
+              "texto": "Cuánto te deja cada plato",
+              "estado": "listo",
+              "destino": "/modulos/recetas-y-costeo"
+            },
+            {
+              "icono": "personas",
+              "titulo": "Personal y propinas",
+              "texto": "El costo del horario, en vivo",
+              "estado": "listo",
+              "destino": "/modulos/personal-y-propinas"
+            },
+            {
+              "icono": "edificio",
+              "titulo": "Cadenas",
+              "texto": "Todos tus locales en un tablero",
+              "estado": "listo",
+              "destino": "/modulos/cadenas-y-franquicias"
+            }
+          ]
+        },
+        {
+          "tipo": "escena",
+          "titulo": "El plato que más vendes puede ser el que menos te deja",
+          "texto": "Cada venta guarda su costo del día. Así ves cuál es tu estrella y cuál solo ocupa la carta.",
+          "puntos": [
+            "Costo real con rendimiento",
+            "Aviso cuando sube un insumo",
+            "Merma separada por causa"
+          ],
+          "botones": [
+            {
+              "texto": "Ver recetas y costeo",
+              "destino": "/modulos/recetas-y-costeo"
+            }
+          ],
+          "escena": "receta",
+          "lado": "derecha"
+        },
+        {
+          "tipo": "escena",
+          "titulo": "Mueve el horario y mira el costo",
+          "texto": "Cambia las horas del sábado: el porcentaje se recalcula al instante.",
+          "puntos": [
+            "Tu meta siempre a la vista",
+            "Entrada y salida con PIN",
+            "Propinas con una sola regla"
+          ],
+          "botones": [
+            {
+              "texto": "Ver personal y propinas",
+              "destino": "/modulos/personal-y-propinas"
+            }
+          ],
+          "escena": "personal",
+          "lado": "izquierda"
+        },
+        {
+          "tipo": "cifras",
+          "titulo": "Cuentas claras",
+          "elementos": [
+            {
+              "cifra": "S/ 0",
+              "texto": "por usuario adicional"
+            },
+            {
+              "cifra": "1",
+              "texto": "serie propia por caja"
+            },
+            {
+              "cifra": "0",
+              "texto": "meses de permanencia"
+            }
+          ]
+        },
+        {
+          "tipo": "escena",
+          "titulo": "Pocos números, los que importan",
+          "texto": "Venta, insumos y personal contra tu meta. Y lo que necesita tu atención hoy.",
+          "puntos": [
+            "Contra el mismo día de la semana pasada",
+            "Un local o todos juntos",
+            "En la computadora o en el celular"
+          ],
+          "botones": [
+            {
+              "texto": "Quiero verlo",
+              "destino": "#demo"
+            }
+          ],
+          "escena": "panel",
+          "lado": "derecha"
+        },
+        {
+          "tipo": "pasos",
+          "titulo": "De la primera llamada a tu primer turno",
+          "texto": "",
+          "elementos": [
+            {
+              "titulo": "Vemos tu local",
+              "texto": "Nos cuentas cómo trabajas hoy."
+            },
+            {
+              "titulo": "Cargamos tu carta",
+              "texto": "Platos, precios y extras. Lo hacemos nosotros."
+            },
+            {
+              "titulo": "Te acompañamos",
+              "texto": "Hasta que cierres un turno sin ayuda."
+            }
+          ]
+        },
+        {
+          "tipo": "articulos",
+          "titulo": "Cómo se gana plata en un restaurante",
+          "cantidad": 3
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/modulos/sin-internet",
+    "titulo": "Venta sin internet",
+    "contenido": {
+      "descripcion": "La caja guarda tu carta y tus ventas. Si se va la red, cobras igual; cuando vuelve, todo sube solo.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Vende con el cable desconectado",
+          "texto": "La caja guarda tu carta y tus ventas. Si se va la red, cobras igual; cuando vuelve, todo sube solo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ],
+          "escena": "caja"
+        },
+        {
+          "tipo": "comparacion",
+          "titulo": "Hoy, y con CartaCloud",
+          "elementos": [
+            {
+              "antes": "Se cae internet y vuelve el cuaderno",
+              "ahora": "La caja avisa y sigue cobrando"
+            },
+            {
+              "antes": "La venta aparece dos veces",
+              "ahora": "Cada venta sube una sola vez"
+            },
+            {
+              "antes": "Nadie sabe si la venta ya subió",
+              "ahora": "La pantalla dice cuántas faltan"
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "titulo": "Lo que incluye",
+          "texto": "",
+          "elementos": [
+            {
+              "icono": "tienda",
+              "titulo": "Tu carta en la caja",
+              "texto": "Platos, precios y series viven en el equipo.",
+              "estado": "listo"
+            },
+            {
+              "icono": "candado",
+              "titulo": "Una cola que no se pierde",
+              "texto": "Sobrevive a un apagón o a cerrar el navegador.",
+              "estado": "listo"
+            },
+            {
+              "icono": "subir",
+              "titulo": "Sube en orden",
+              "texto": "Sin duplicados y sin que hagas nada.",
+              "estado": "listo"
+            },
+            {
+              "icono": "numeral",
+              "titulo": "Una serie por caja",
+              "texto": "Dos cajas sin red nunca chocan de número.",
+              "estado": "listo"
+            },
+            {
+              "icono": "reloj",
+              "titulo": "Vigila la hora",
+              "texto": "Avisa si el reloj del equipo está mal.",
+              "estado": "listo"
+            },
+            {
+              "icono": "aviso",
+              "titulo": "Nada falla en silencio",
+              "texto": "Lo que necesita internet se apaga con un aviso.",
+              "estado": "listo"
+            }
+          ]
+        },
+        {
+          "tipo": "preguntas",
+          "titulo": "Lo que nos preguntan",
+          "elementos": [
+            {
+              "grupo": "",
+              "pregunta": "¿De verdad vende sin internet?",
+              "respuesta": "Sí. Puedes abrir mesa, tomar el pedido, cobrar y numerar la venta con el cable desconectado. Cuando vuelve la red, todo sube solo y nada se duplica."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Y si tengo dos cajas sin internet?",
+              "respuesta": "Cada caja tiene su propia serie, así que sus números nunca chocan."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Cuánto tiempo puede estar sin conexión?",
+              "respuesta": "Un turno completo. Lo pendiente queda guardado aunque se apague la computadora. Conéctala al menos una vez al día."
+            }
+          ]
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/modulos/salon-y-cocina",
+    "titulo": "Salón y cocina",
+    "contenido": {
+      "descripcion": "El plano de tus mesas a la vista y los extras que siempre se preguntan.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Menos platos devueltos, menos vueltas a la caja",
+          "texto": "El plano de tus mesas a la vista y los extras que siempre se preguntan.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ],
+          "escena": "salon"
+        },
+        {
+          "tipo": "comparacion",
+          "titulo": "Hoy, y con CartaCloud",
+          "elementos": [
+            {
+              "antes": "El mozo olvida el término y el plato vuelve",
+              "ahora": "El plato no entra sin elegir el término"
+            },
+            {
+              "antes": "Dividir la cuenta toma diez minutos",
+              "ahora": "Se divide por plato o por monto"
+            },
+            {
+              "antes": "Nadie sabe qué mesa lleva más tiempo",
+              "ahora": "Cada mesa muestra su consumo y su tiempo"
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "titulo": "Lo que incluye",
+          "texto": "",
+          "elementos": [
+            {
+              "icono": "mapa",
+              "titulo": "Plano por ambiente",
+              "texto": "Salón, terraza o segundo piso, con el estado de cada mesa.",
+              "estado": "listo"
+            },
+            {
+              "icono": "lista",
+              "titulo": "Extras obligatorios",
+              "texto": "La carta pregunta por el mozo.",
+              "estado": "listo"
+            },
+            {
+              "icono": "dividir",
+              "titulo": "Cuentas flexibles",
+              "texto": "Une, transfiere y divide sin perder nada.",
+              "estado": "listo"
+            },
+            {
+              "icono": "impresora",
+              "titulo": "Comandas por área",
+              "texto": "Cada área recibe solo lo suyo.",
+              "estado": "pronto"
+            },
+            {
+              "icono": "pantalla",
+              "titulo": "Pantalla de cocina",
+              "texto": "Pedidos con el tiempo corriendo.",
+              "estado": "pronto"
+            },
+            {
+              "icono": "tablet",
+              "titulo": "Tablet del mozo",
+              "texto": "El pedido sale desde la mesa.",
+              "estado": "pronto"
+            }
+          ]
+        },
+        {
+          "tipo": "preguntas",
+          "titulo": "Lo que nos preguntan",
+          "elementos": [
+            {
+              "grupo": "",
+              "pregunta": "¿Tengo que comprar tablets?",
+              "respuesta": "No. Todo funciona desde la computadora de la caja. Las tablets para mozos llegarán después."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Ya imprime comandas?",
+              "respuesta": "Todavía no. Es lo siguiente que estamos construyendo, junto con la pantalla de cocina."
+            }
+          ]
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/modulos/comprobantes-sunat",
+    "titulo": "Comprobantes SUNAT",
+    "contenido": {
+      "descripcion": "Series por caja, tasa según tu régimen y recargo aparte. El envío directo a SUNAT está en camino.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Cada boleta con su número y su fecha",
+          "texto": "Series por caja, tasa según tu régimen y recargo aparte. El envío directo a SUNAT está en camino.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ],
+          "escena": "comprobantes"
+        },
+        {
+          "tipo": "comparacion",
+          "titulo": "Hoy, y con CartaCloud",
+          "elementos": [
+            {
+              "antes": "Dos cajas emiten el mismo número",
+              "ahora": "Cada caja tiene sus propias series"
+            },
+            {
+              "antes": "Se emite con la fecha del envío",
+              "ahora": "La fecha siempre es la de la venta"
+            },
+            {
+              "antes": "La tasa cambia y hay que llamar a alguien",
+              "ahora": "La tasa cambia sola en su fecha"
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "titulo": "Lo que incluye",
+          "texto": "",
+          "elementos": [
+            {
+              "icono": "numeral",
+              "titulo": "Series por caja",
+              "texto": "La caja 1 usa B001; la caja 2, B002.",
+              "estado": "listo"
+            },
+            {
+              "icono": "calendario",
+              "titulo": "La fecha correcta",
+              "texto": "La de la venta, aunque suba después.",
+              "estado": "listo"
+            },
+            {
+              "icono": "porcentaje",
+              "titulo": "Tasa según tu régimen",
+              "texto": "Tu contador lo registra una vez.",
+              "estado": "listo"
+            },
+            {
+              "icono": "monedas",
+              "titulo": "Recargo separado",
+              "texto": "No infla tu venta: es de tu equipo.",
+              "estado": "listo"
+            },
+            {
+              "icono": "enviar",
+              "titulo": "Envío directo a SUNAT",
+              "texto": "Sin intermediarios.",
+              "estado": "pronto"
+            },
+            {
+              "icono": "documento",
+              "titulo": "Notas de crédito",
+              "texto": "Y cambio de boleta a factura.",
+              "estado": "pronto"
+            }
+          ]
+        },
+        {
+          "tipo": "preguntas",
+          "titulo": "Lo que nos preguntan",
+          "elementos": [
+            {
+              "grupo": "",
+              "pregunta": "¿Ya envía a SUNAT?",
+              "respuesta": "Todavía no. Hoy CartaCloud calcula y numera cada venta. El envío directo se habilita antes de tu primer día de uso con comprobantes reales."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Qué pasa si cambia el IGV?",
+              "respuesta": "La tasa sale de tu régimen y de la fecha de la venta. Las ventas anteriores conservan la suya."
+            }
+          ]
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/modulos/recetas-y-costeo",
+    "titulo": "Recetas y costeo",
+    "contenido": {
+      "descripcion": "Cada venta descuenta sus insumos y guarda el costo de ese día.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Sabes cuánto te deja cada plato",
+          "texto": "Cada venta descuenta sus insumos y guarda el costo de ese día.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ],
+          "escena": "receta"
+        },
+        {
+          "tipo": "comparacion",
+          "titulo": "Hoy, y con CartaCloud",
+          "elementos": [
+            {
+              "antes": "Sabes cuánto vendiste, no cuánto ganaste",
+              "ahora": "El margen de cada plato sale solo"
+            },
+            {
+              "antes": "El pollo subió y te enteras a fin de mes",
+              "ahora": "Al registrar la compra ves qué platos perdieron margen"
+            },
+            {
+              "antes": "«Tengo mucha merma», pero no sabes dónde",
+              "ahora": "Tres mermas separadas, cada una con su causa"
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "titulo": "Lo que incluye",
+          "texto": "",
+          "elementos": [
+            {
+              "icono": "balanza",
+              "titulo": "Rendimiento real",
+              "texto": "Compras 260 g para servir 200 g: el costo lo sabe.",
+              "estado": "listo"
+            },
+            {
+              "icono": "capas",
+              "titulo": "Versiones de receta",
+              "texto": "Cambiarla hoy no altera lo de ayer.",
+              "estado": "listo"
+            },
+            {
+              "icono": "caja",
+              "titulo": "Descuento automático",
+              "texto": "Vender un plato mueve tu almacén.",
+              "estado": "listo"
+            },
+            {
+              "icono": "camion",
+              "titulo": "Compras y proveedores",
+              "texto": "Con aviso cuando sube un precio.",
+              "estado": "listo"
+            },
+            {
+              "icono": "ojo",
+              "titulo": "Conteo ciego",
+              "texto": "Primero cuentas; después ves la diferencia.",
+              "estado": "listo"
+            },
+            {
+              "icono": "candado",
+              "titulo": "Recetas protegidas",
+              "texto": "Ver la receta y ver su costo son permisos distintos.",
+              "estado": "listo"
+            }
+          ]
+        },
+        {
+          "tipo": "preguntas",
+          "titulo": "Lo que nos preguntan",
+          "elementos": [
+            {
+              "grupo": "",
+              "pregunta": "¿Tengo que pesar todo?",
+              "respuesta": "Solo lo que se mide por plato: carnes, pollo, papa. La sal o el aceite se controlan con el conteo."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Mi cocinero puede ver la receta sin ver el costo?",
+              "respuesta": "Sí. Son permisos distintos y tú decides quién ve cada cosa."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Sirve si compro en el mercado sin factura?",
+              "respuesta": "Sí. Para el costo importa lo que pagaste."
+            }
+          ]
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/modulos/personal-y-propinas",
+    "titulo": "Personal y propinas",
+    "contenido": {
+      "descripcion": "Arma el horario y mira cómo se mueve el porcentaje sobre tu venta.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "El costo de tu equipo, antes de pagarlo",
+          "texto": "Arma el horario y mira cómo se mueve el porcentaje sobre tu venta.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ],
+          "escena": "personal"
+        },
+        {
+          "tipo": "comparacion",
+          "titulo": "Hoy, y con CartaCloud",
+          "elementos": [
+            {
+              "antes": "El costo aparece con la planilla",
+              "ahora": "Lo ves mientras armas el horario"
+            },
+            {
+              "antes": "Las propinas se reparten distinto cada mes",
+              "ahora": "Una regla, siempre igual"
+            },
+            {
+              "antes": "El recargo se mezcla con la venta",
+              "ahora": "Se liquida aparte y queda archivado"
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "titulo": "Lo que incluye",
+          "texto": "",
+          "elementos": [
+            {
+              "icono": "calendario",
+              "titulo": "Horario semanal",
+              "texto": "Con el costo en vivo.",
+              "estado": "listo"
+            },
+            {
+              "icono": "meta",
+              "titulo": "Tu meta a la vista",
+              "texto": "El porcentaje que tú fijas.",
+              "estado": "listo"
+            },
+            {
+              "icono": "reloj",
+              "titulo": "Entrada y salida con PIN",
+              "texto": "Lo programado contra lo trabajado.",
+              "estado": "listo"
+            },
+            {
+              "icono": "monedas",
+              "titulo": "Propinas",
+              "texto": "Por horas, por igual o por puesto.",
+              "estado": "listo"
+            },
+            {
+              "icono": "personas",
+              "titulo": "Recargo al consumo",
+              "texto": "Entre todo el personal.",
+              "estado": "listo"
+            },
+            {
+              "icono": "lista",
+              "titulo": "Listas de apertura y cierre",
+              "texto": "Con foto y responsable.",
+              "estado": "pronto"
+            }
+          ]
+        },
+        {
+          "tipo": "preguntas",
+          "titulo": "Lo que nos preguntan",
+          "elementos": [
+            {
+              "grupo": "",
+              "pregunta": "¿Calculan la planilla?",
+              "respuesta": "No. Te damos las horas y las liquidaciones listas para tu contador."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Los mozos ven lo que gana cada uno?",
+              "respuesta": "No. El costo por hora lo ve solo quien tiene ese permiso."
+            }
+          ]
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/modulos/cadenas-y-franquicias",
+    "titulo": "Cadenas",
+    "contenido": {
+      "descripcion": "Los mismos números para todos tus locales, uno al lado del otro.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Crece sin perder el control",
+          "texto": "Los mismos números para todos tus locales, uno al lado del otro.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ],
+          "escena": "cadena"
+        },
+        {
+          "tipo": "comparacion",
+          "titulo": "Hoy, y con CartaCloud",
+          "elementos": [
+            {
+              "antes": "Cada local manda su Excel",
+              "ahora": "Un tablero con los mismos números"
+            },
+            {
+              "antes": "Un precio distinto en cada local y nadie sabe cuál",
+              "ahora": "Listas de precios por local y por canal"
+            },
+            {
+              "antes": "Todos ven todo",
+              "ahora": "Cada persona ve solo sus locales"
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "titulo": "Lo que incluye",
+          "texto": "",
+          "elementos": [
+            {
+              "icono": "grafico",
+              "titulo": "Comparativo",
+              "texto": "Venta, ticket, personal e insumos.",
+              "estado": "listo"
+            },
+            {
+              "icono": "etiqueta",
+              "titulo": "Precios por local",
+              "texto": "Una lista general y sus excepciones.",
+              "estado": "listo"
+            },
+            {
+              "icono": "candado",
+              "titulo": "Permisos por local",
+              "texto": "Cada quien ve lo suyo.",
+              "estado": "listo"
+            },
+            {
+              "icono": "fabrica",
+              "titulo": "Cocina central",
+              "texto": "Lotes, despachos y costo por porción.",
+              "estado": "pronto"
+            },
+            {
+              "icono": "edificio",
+              "titulo": "Franquicias",
+              "texto": "Carta maestra y regalías.",
+              "estado": "pronto"
+            },
+            {
+              "icono": "lista",
+              "titulo": "Auditoría",
+              "texto": "Puntaje comparable entre locales.",
+              "estado": "pronto"
+            }
+          ]
+        },
+        {
+          "tipo": "preguntas",
+          "titulo": "Lo que nos preguntan",
+          "elementos": [
+            {
+              "grupo": "",
+              "pregunta": "¿Desde cuántos locales conviene?",
+              "respuesta": "Desde el segundo. Ahí empieza a importar comparar."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Un administrador puede ver un solo local?",
+              "respuesta": "Sí. Cada rol se asigna por local."
+            }
+          ]
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/funciones",
+    "titulo": "Funciones",
+    "contenido": {
+      "descripcion": "Todo lo que hace CartaCloud hoy y lo que viene.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Lo que ya hace, y lo que viene",
+          "texto": "Enciende cada función cuando la necesites.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            }
+          ],
+          "escena": "ninguna"
+        },
+        {
+          "tipo": "funciones",
+          "titulo": "",
+          "elementos": [
+            {
+              "grupo": "En el local",
+              "titulo": "Punto de venta",
+              "texto": "Rápido, con teclado grande y pensado para usarse de pie.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "En el local",
+              "titulo": "Salón y mesas",
+              "texto": "El plano de tu local con el consumo de cada mesa.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "En el local",
+              "titulo": "Cocina y comandas",
+              "texto": "Cada área recibe lo suyo, en papel o en pantalla.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "En el local",
+              "titulo": "Caja y turnos",
+              "texto": "Apertura con fondo y cierre con conteo ciego.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "En el local",
+              "titulo": "Comprobantes SUNAT",
+              "texto": "Boletas y facturas directo, sin intermediarios.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "En el local",
+              "titulo": "Impresión",
+              "texto": "Comandas, precuentas y comprobantes en tu impresora térmica.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "Costos e insumos",
+              "titulo": "Recetas y costeo",
+              "texto": "Al vender, descuenta insumos y guarda el costo del día.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "Costos e insumos",
+              "titulo": "Inventario y mermas",
+              "texto": "Lo que entra, lo que sale y lo que se perdió, con su causa.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "Costos e insumos",
+              "titulo": "Compras y proveedores",
+              "texto": "Recepción, precios por proveedor y aviso cuando suben.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "Canales de venta",
+              "titulo": "Carta digital QR",
+              "texto": "Tu carta en el celular del cliente.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "Canales de venta",
+              "titulo": "Delivery propio",
+              "texto": "Zonas, costo de envío y repartidor.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "Canales de venta",
+              "titulo": "Marketplaces",
+              "texto": "Los pedidos de otras plataformas, en tu misma caja.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "Canales de venta",
+              "titulo": "Kiosco de autoservicio",
+              "texto": "Tu cliente arma su pedido y paga sin cola.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "Canales de venta",
+              "titulo": "Clientes y tarjetas de regalo",
+              "texto": "Quién vuelve y cuánto gasta, con su permiso.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "Canales de venta",
+              "titulo": "Tienda con tu marca",
+              "texto": "Tienda web y aplicación con tu marca.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "Canales de venta",
+              "titulo": "Eventos y cotizaciones",
+              "texto": "Cotiza con el costo real de tus platos.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "Equipo y locales",
+              "titulo": "Personal y turnos",
+              "texto": "El horario con el costo laboral en vivo.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "Equipo y locales",
+              "titulo": "Propinas",
+              "texto": "Un pozo y una regla clara.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "Equipo y locales",
+              "titulo": "Listas y auditoría",
+              "texto": "Apertura y cierre con puntos obligatorios.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "Equipo y locales",
+              "titulo": "Cocina central",
+              "texto": "Produce en un lugar y despacha a tus locales.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "Equipo y locales",
+              "titulo": "Franquicias",
+              "texto": "Carta maestra y regalías.",
+              "estado": "pronto"
+            },
+            {
+              "grupo": "Equipo y locales",
+              "titulo": "Reportes",
+              "texto": "Lo esencial del día y el detalle cuando lo necesitas.",
+              "estado": "listo"
+            },
+            {
+              "grupo": "Inteligencia artificial",
+              "titulo": "Asistente con IA",
+              "texto": "Pronósticos y resúmenes de tus números. Tú decides.",
+              "estado": "pronto"
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "titulo": "Lo que preferimos no hacer",
+          "texto": "",
+          "elementos": [
+            {
+              "icono": "documento",
+              "titulo": "Tu contabilidad",
+              "texto": "Para eso está tu contador. Le damos los datos listos.",
+              "estado": "listo"
+            },
+            {
+              "icono": "personas",
+              "titulo": "Tu planilla",
+              "texto": "Entregamos horas y liquidaciones, no boletas de pago.",
+              "estado": "listo"
+            },
+            {
+              "icono": "monedas",
+              "titulo": "Procesar tus pagos",
+              "texto": "Registramos cómo te pagaron; el dinero nunca pasa por nosotros.",
+              "estado": "listo"
+            }
+          ]
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/como-funciona",
+    "titulo": "Cómo funciona",
+    "contenido": {
+      "descripcion": "Cargamos tu carta, entrenamos a cada puesto y te acompañamos en tu primer turno.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Empiezas con todo cargado",
+          "texto": "La puesta en marcha termina cuando cierras un turno sin ayuda.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            }
+          ],
+          "escena": "ninguna"
+        },
+        {
+          "tipo": "pasos",
+          "titulo": "Paso a paso",
+          "texto": "",
+          "elementos": [
+            {
+              "titulo": "Conversamos",
+              "texto": "Cómo cobras, qué vendes y qué te complica."
+            },
+            {
+              "titulo": "Demo con tu carta",
+              "texto": "Con diez o quince de tus platos. Y desconectamos el cable."
+            },
+            {
+              "titulo": "Configuramos",
+              "texto": "Carta completa, mesas, cajas y permisos."
+            },
+            {
+              "titulo": "Entrenamos por puesto",
+              "texto": "Cada persona aprende lo suyo."
+            },
+            {
+              "titulo": "Te acompañamos",
+              "texto": "En tu primer servicio y los días siguientes."
+            }
+          ]
+        },
+        {
+          "tipo": "tarjetas",
+          "titulo": "Lo que necesitas",
+          "texto": "Probablemente ya lo tienes.",
+          "elementos": [
+            {
+              "icono": "pantalla",
+              "titulo": "Una computadora o tablet",
+              "texto": "Con Chrome actualizado.",
+              "estado": "listo"
+            },
+            {
+              "icono": "lista",
+              "titulo": "Tu carta con precios",
+              "texto": "En digital o en foto.",
+              "estado": "listo"
+            },
+            {
+              "icono": "documento",
+              "titulo": "Tu RUC y tu régimen",
+              "texto": "Tu contador lo sabe.",
+              "estado": "listo"
+            },
+            {
+              "icono": "impresora",
+              "titulo": "Tu impresora térmica",
+              "texto": "Se conectará cuando la impresión esté lista.",
+              "estado": "pronto"
+            }
+          ]
+        },
+        {
+          "tipo": "preguntas",
+          "titulo": "Sobre equipos e instalación",
+          "elementos": [
+            {
+              "grupo": "",
+              "pregunta": "¿Quién carga mi carta?",
+              "respuesta": "Nosotros. No te entregamos un sistema vacío."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Tengo que instalar programas?",
+              "respuesta": "No. CartaCloud funciona en el navegador."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Necesito equipos nuevos?",
+              "respuesta": "Normalmente no. Lo confirmamos contigo antes de que compres algo."
+            }
+          ]
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/precios",
+    "titulo": "Precios",
+    "contenido": {
+      "descripcion": "Pagas por local, no por usuario. Sin permanencia.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Pagas por local, no por persona",
+          "texto": "Todos tus mozos y cajeros entran sin costo extra.",
+          "botones": [],
+          "escena": "ninguna"
+        },
+        {
+          "tipo": "planes",
+          "titulo": ""
+        },
+        {
+          "tipo": "preguntas",
+          "titulo": "Sobre el precio",
+          "elementos": [
+            {
+              "grupo": "",
+              "pregunta": "¿Cobran por usuario o por caja?",
+              "respuesta": "No. El precio es por local, con todas las cajas y personas que necesites."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Y si tengo varios locales?",
+              "respuesta": "Cada local paga su mensualidad. Desde el segundo te conviene Cadena."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Hay permanencia?",
+              "respuesta": "No. Si te vas, te entregamos tus datos."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿La puesta en marcha se cobra aparte?",
+              "respuesta": "La del primer local va incluida. Las siguientes se cotizan antes de empezar."
+            },
+            {
+              "grupo": "",
+              "pregunta": "¿Qué pasa si dejo de pagar?",
+              "respuesta": "Puedes consultar y descargar tu información, pero no vender. No borramos nada sin avisarte."
+            }
+          ]
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "¿No sabes qué plan te conviene?",
+          "texto": "Cuéntanos cómo es tu local y te lo decimos en la misma llamada.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/preguntas",
+    "titulo": "Preguntas frecuentes",
+    "contenido": {
+      "descripcion": "Respuestas directas sobre CartaCloud.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Pregunta con confianza",
+          "texto": "Respuestas cortas a lo que todo dueño quiere saber.",
+          "botones": [],
+          "escena": "ninguna"
+        },
+        {
+          "tipo": "preguntas",
+          "titulo": "",
+          "elementos": [
+            {
+              "grupo": "Sin internet",
+              "pregunta": "¿De verdad vende sin internet?",
+              "respuesta": "Sí. Puedes abrir mesa, tomar el pedido, cobrar y numerar la venta con el cable desconectado. Cuando vuelve la red, todo sube solo y nada se duplica."
+            },
+            {
+              "grupo": "Sin internet",
+              "pregunta": "¿Y si tengo dos cajas sin internet?",
+              "respuesta": "Cada caja tiene su propia serie, así que sus números nunca chocan."
+            },
+            {
+              "grupo": "Sin internet",
+              "pregunta": "¿Cuánto tiempo puede estar sin conexión?",
+              "respuesta": "Un turno completo. Lo pendiente queda guardado aunque se apague la computadora. Conéctala al menos una vez al día."
+            },
+            {
+              "grupo": "Comprobantes",
+              "pregunta": "¿Ya envía a SUNAT?",
+              "respuesta": "Todavía no. Hoy CartaCloud calcula y numera cada venta. El envío directo se habilita antes de tu primer día de uso con comprobantes reales."
+            },
+            {
+              "grupo": "Comprobantes",
+              "pregunta": "¿Qué pasa si cambia el IGV?",
+              "respuesta": "La tasa sale de tu régimen y de la fecha de la venta. Las ventas anteriores conservan la suya."
+            },
+            {
+              "grupo": "Equipos e instalación",
+              "pregunta": "¿Quién carga mi carta?",
+              "respuesta": "Nosotros. No te entregamos un sistema vacío."
+            },
+            {
+              "grupo": "Equipos e instalación",
+              "pregunta": "¿Tengo que instalar programas?",
+              "respuesta": "No. CartaCloud funciona en el navegador."
+            },
+            {
+              "grupo": "Equipos e instalación",
+              "pregunta": "¿Necesito equipos nuevos?",
+              "respuesta": "Normalmente no. Lo confirmamos contigo antes de que compres algo."
+            },
+            {
+              "grupo": "Tus datos",
+              "pregunta": "¿Mis datos son míos?",
+              "respuesta": "Sí. Si te vas, te los entregamos completos."
+            },
+            {
+              "grupo": "Tus datos",
+              "pregunta": "¿Otro restaurante puede ver mi información?",
+              "respuesta": "No. Cada empresa está separada desde la base de datos."
+            },
+            {
+              "grupo": "Tus datos",
+              "pregunta": "¿Usan mis datos para entrenar inteligencia artificial?",
+              "respuesta": "No. Y ninguna función de IA participa en tus ventas."
+            }
+          ],
+          "buscador": true
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "¿Te quedó una duda?",
+          "texto": "Escríbenos y la resolvemos contigo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/blog",
+    "titulo": "Blog",
+    "contenido": {
+      "descripcion": "Costos, operación y SUNAT para dueños de restaurantes.",
+      "secciones": [
+        {
+          "tipo": "portada",
+          "titulo": "Cómo se gana plata en un restaurante",
+          "texto": "Costos, operación y SUNAT, sin relleno.",
+          "botones": [],
+          "escena": "ninguna"
+        },
+        {
+          "tipo": "articulos",
+          "titulo": "",
+          "cantidad": 0
+        },
+        {
+          "tipo": "llamado",
+          "titulo": "Te lo mostramos con tu propia carta",
+          "texto": "Treinta minutos, sin compromiso. Y hacemos la prueba del cable delante tuyo.",
+          "botones": [
+            {
+              "texto": "Pedir demo",
+              "destino": "#demo"
+            },
+            {
+              "texto": "Ver precios",
+              "destino": "/precios"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/contacto",
+    "titulo": "Contacto",
+    "contenido": {
+      "descripcion": "Pide una demo de CartaCloud con tu propia carta.",
+      "secciones": [
+        {
+          "tipo": "formulario",
+          "titulo": "Conversemos sobre tu local",
+          "texto": "Déjanos tus datos y coordinamos una demo de treinta minutos con tu propia carta."
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/legal/privacidad",
+    "titulo": "Política de privacidad",
+    "contenido": {
+      "descripcion": "Cómo tratamos tus datos.",
+      "secciones": [
+        {
+          "tipo": "texto",
+          "titulo": "Política de privacidad",
+          "cuerpo": "## Quién es responsable\nCartaCloud es responsable de los datos que dejas en este sitio. La razón social, el RUC y la dirección se completarán antes de publicar.\n\n## Qué datos recogemos\n- Los que escribes en el formulario: nombre, teléfono y, si quieres, correo y datos de tu local.\n- La página desde la que nos escribiste.\n\n## Para qué los usamos\n- Para llamarte y coordinar tu demo. Es necesario para atenderte.\n- Para enviarte novedades, solo si marcaste esa casilla. Es un permiso aparte y puedes retirarlo cuando quieras.\n\n## Cuánto tiempo los guardamos\nMientras dure la conversación comercial y el plazo que confirme la revisión legal.\n\n## Tus derechos\nLa Ley 29733 te permite acceder a tus datos, corregirlos, cancelarlos y oponerte a su uso. Escríbenos y te respondemos dentro del plazo legal.\n\n## Datos de tus clientes\nLos datos que un restaurante registra en CartaCloud pertenecen a ese restaurante. Nosotros los tratamos por su encargo."
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/legal/terminos",
+    "titulo": "Términos y condiciones",
+    "contenido": {
+      "descripcion": "Condiciones de uso de CartaCloud.",
+      "secciones": [
+        {
+          "tipo": "texto",
+          "titulo": "Términos y condiciones",
+          "cuerpo": "## El servicio\nCartaCloud es un sistema de gestión para restaurantes que se contrata por local. Lo que incluye cada plan está en la página de precios. Las funciones marcadas como «Próximamente» todavía no forman parte del servicio.\n\n## Pago y renovación\nEl pago es mensual y por local. Los precios y las promociones vigentes se confirman por escrito antes de contratar.\n\n## Sin permanencia\nPuedes darte de baja cuando quieras. Te entregamos una copia de tus datos.\n\n## Falta de pago\nAntes de limitar el servicio te avisamos. En modo de solo lectura puedes consultar tu información, pero no registrar ventas.\n\n## Comprobantes y régimen\nCada empresa es responsable de los datos tributarios que registra y de confirmar su régimen con su contador.\n\n## Ley aplicable\nEstos términos se rigen por las leyes del Perú."
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "pagina",
+    "ruta": "/legal/libro-de-reclamaciones",
+    "titulo": "Libro de reclamaciones",
+    "contenido": {
+      "descripcion": "Presenta un reclamo o una queja.",
+      "secciones": [
+        {
+          "tipo": "texto",
+          "titulo": "Libro de reclamaciones",
+          "cuerpo": "El libro virtual se habilita junto con la publicación del sitio, con la hoja de reclamación, su número y la copia a tu correo.\n\nMientras tanto, déjanos tus datos en la página de contacto y te atendemos directamente."
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "articulo",
+    "ruta": "/plato-mas-vendido-menos-margen",
+    "titulo": "Por qué tu plato más vendido puede ser el que menos te deja",
+    "contenido": {
+      "descripcion": "El que más sale no siempre es el que más gana.",
+      "categoria": "Costos",
+      "icono": "balanza",
+      "minutos": 8,
+      "secciones": [
+        {
+          "tipo": "texto",
+          "titulo": "",
+          "cuerpo": "Pregúntale a cualquier dueño cuál es su mejor plato y te va a nombrar el que más sale. Es una respuesta razonable y casi siempre incompleta, porque mezcla dos cosas distintas: cuántas veces se vende algo y cuánta plata deja cada vez que se vende.\n\n## Dos listas, no una\n\nToda carta tiene dos rankings que casi nunca coinciden. El primero ordena por **unidades vendidas**: qué sale más. El segundo ordena por **contribución**, que es el precio de venta sin IGV menos el costo de los insumos, multiplicado por las unidades. El primero te dice qué espera tu clientela. El segundo te dice de qué vives.\n\nUn cuarto de pollo con papas puede salir doscientas veces al mes y dejar sesenta por ciento. Un lomo saltado puede salir cuarenta veces y dejar cuarenta por ciento, pero sobre un precio mucho mayor. Las dos líneas de tu carta están haciendo trabajos completamente distintos, y tratarlas igual es lo que hace que un restaurante trabaje mucho y gane poco.\n\n## El problema de fondo: casi nadie conoce el costo\n\nPara armar la segunda lista necesitas el costo real del plato, y ahí es donde se cae la mayoría. No es el precio del insumo en la factura del proveedor: es lo que efectivamente entra al plato después de limpiar, cortar y cocinar.\n\nUn kilo de pollo no rinde un kilo de pollo servido. Entre el hueso, el recorte y lo que se encoge en el horno, lo que llega al cliente es bastante menos. Si costeas con el precio de compra sin considerar ese rendimiento, tu margen en el papel es mejor que tu margen en la caja, y la diferencia se la lleva alguien.\n\n> El costo de un plato no es lo que pagaste por los insumos. Es lo que pagaste por los insumos que terminaron dentro del plato.\n\n## Las cuatro casillas\n\nCruza las dos listas y te quedan cuatro grupos, cada uno con una acción distinta:\n\n- **Sale mucho y deja mucho.** Es tu estrella. Protégelo: que nunca falte, que nunca baje de calidad, que esté donde el ojo cae primero en la carta.\n- **Sale mucho y deja poco.** Es tu caballo de batalla, y el más peligroso porque parece exitoso. Aquí la acción es trabajar el costo o subir el precio con cuidado, no sacarlo: tu clientela viene por él.\n- **Sale poco y deja mucho.** Es un rompecabezas: aquí está la plata que no estás cobrando. Necesita mejor ubicación en la carta, una foto, o que el mozo lo ofrezca.\n- **Sale poco y deja poco.** Es un perro: ocupa espacio en la carta, insumos en la cámara y atención en la cocina. Es candidato a desaparecer.\n\n## Qué hacer esta semana\n\nNo necesitas un sistema para empezar. Toma tus cinco platos más vendidos, pesa de verdad lo que entra en cada uno, calcula el costo con el rendimiento real y ordénalos por contribución. Es media tarde de trabajo y casi siempre hay una sorpresa.\n\nLo que sí necesitas un sistema para hacer es mantener ese cálculo vivo cuando el pollo sube de precio, cuando cambias de proveedor o cuando el cocinero nuevo usa un poco más de aceite. Ese es exactamente el trabajo que hace el módulo de recetas de CartaCloud: descuenta la receta en cada venta y guarda el costo del día, para que el margen de ayer se calcule con los costos de ayer."
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "articulo",
+    "ruta": "/cuando-se-cae-internet",
+    "titulo": "Qué hacer cuando se cae el internet un sábado a las nueve",
+    "contenido": {
+      "descripcion": "El plan que todo local debería tener escrito.",
+      "categoria": "Operación",
+      "icono": "wifi",
+      "minutos": 6,
+      "secciones": [
+        {
+          "tipo": "texto",
+          "titulo": "",
+          "cuerpo": "Es el peor momento posible y por eso siempre pasa en ese momento. El salón lleno, la cocina al tope, y el sistema deja de responder. Lo que pase en los siguientes diez minutos decide si pierdes una hora de venta o la noche entera.\n\n## Lo que hace la mayoría\n\nCuaderno y calculadora. Funciona para salir del paso y genera tres problemas que aparecen después: no sabes qué se vendió realmente, no emitiste los comprobantes, y al día siguiente alguien tiene que digitar todo a mano, con los errores que eso trae.\n\nEl problema más caro no es el de esa noche. Es que el inventario queda desfasado, el arqueo no cuadra y durante una semana nadie confía en los números del sistema.\n\n## El plan que todo local debería tener escrito\n\nUse el sistema que use, conviene tener esto decidido antes de que ocurra:\n\n- **Quién decide.** Una sola persona por turno declara que se pasa al modo de contingencia. Si cada quien decide por su cuenta, la mitad del salón queda en el sistema y la otra mitad en papel.\n- **Dónde está el talonario físico.** Si tu sistema no emite sin conexión, necesitas comprobantes de contingencia a la mano y alguien que sepa dónde están.\n- **Cómo se registra.** Mesa, hora, platos, forma de pago. Siempre el mismo formato, para que después se pueda cargar.\n- **Quién carga al día siguiente, y antes de qué hora.** Si no tiene dueño y plazo, no se hace.\n\n## La otra opción: que no se caiga\n\nUn sistema que guarda localmente convierte el corte de internet en un no-evento. El cajero ve un indicador que dice que está sin conexión y sigue trabajando igual: abre mesas, cobra, imprime comandas, emite boletas. Cuando vuelve la red, las operaciones suben solas.\n\n> La pregunta correcta al evaluar un sistema no es si \"tiene modo offline\". Es: ¿puedo cobrar y emitir una boleta con el cable desconectado?\n\n## Cómo probarlo antes de comprar\n\nEs la prueba más barata y la que más te dice. Pide que desconecten el internet delante tuyo y que hagan una venta completa: abrir mesa, agregar tres platos, mandar a cocina, cobrar en efectivo, imprimir y emitir la boleta. Después que reconecten y te muestren que la venta llegó una sola vez.\n\nSi el sistema no pasa esa prueba, no funciona sin internet por más que lo diga el folleto. Y si la pasa, acabas de eliminar el riesgo operativo más común de tu negocio."
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "articulo",
+    "ruta": "/tres-mermas",
+    "titulo": "Las tres mermas que casi nadie separa, y por qué importa",
+    "contenido": {
+      "descripcion": "Preparación, almacén y servicio: tres causas, tres soluciones.",
+      "categoria": "Insumos",
+      "icono": "basura",
+      "minutos": 7,
+      "secciones": [
+        {
+          "tipo": "texto",
+          "titulo": "",
+          "cuerpo": "Cuando un dueño dice \"tengo mucha merma\", casi siempre está mirando un solo número: la diferencia entre lo que compró y lo que vendió. Ese número te dice que algo se está perdiendo, pero no te dice dónde, y por lo tanto no te deja arreglarlo.\n\n## Merma de preparación\n\nEs la que ocurre al limpiar, cortar y cocinar. El hueso del pollo, la cáscara de la papa, lo que se encoge en el horno. No es un problema: es parte de la naturaleza del insumo, y lo correcto es incorporarla a la receta como un porcentaje.\n\nLo que sí es un problema es no tenerla medida. Si tu receta dice doscientos gramos de pollo y en realidad necesitas comprar doscientos sesenta para servir doscientos, tu costo real es treinta por ciento mayor que el que tienes anotado.\n\n## Merma de almacén\n\nLo que se venció, se dañó o desapareció. Esta sí es un problema y tiene causas concretas: mala rotación, compra por encima de lo que se vende, cámara que no enfría bien, o robo.\n\nLa única forma de distinguir entre esas causas es registrar cada merma con su motivo en el momento en que ocurre. Un número al final del mes no te dice si se venció o si se fue por la puerta.\n\n## Merma de servicio\n\nEl plato que salió mal y hubo que rehacer, el que se devolvió, el que se cayó. Es la más silenciosa de las tres porque rara vez se anota: el cocinero lo rehace, el mozo lo lleva, y nadie registra nada.\n\nY es la que más información tiene adentro. Un plato devuelto es un error de comanda, un problema de calidad o una expectativa mal puesta en la carta. Si enlazas cada merma de servicio con la anulación que la originó, en un mes sabes exactamente dónde está el problema.\n\n> Tres mermas, tres causas, tres soluciones distintas. Sumarlas en un solo número es garantizar que no se arregle ninguna.\n\n## Por dónde empezar\n\nSepara primero la de servicio, que es la más fácil de capturar y la que más rápido mejora: basta con que anular un plato ya enviado a cocina pida un motivo. En dos semanas vas a tener un patrón.\n\nDespués incorpora la de preparación a tus recetas, pesando de verdad. Y por último, haz el conteo físico mensual para que aparezca la de almacén por diferencia."
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "articulo",
+    "ruta": "/error-de-comanda",
+    "titulo": "El error de comanda no es culpa del mozo",
+    "contenido": {
+      "descripcion": "Casi siempre nace de una pregunta que nadie hizo.",
+      "categoria": "Cocina",
+      "icono": "cubiertos",
+      "minutos": 5,
+      "secciones": [
+        {
+          "tipo": "texto",
+          "titulo": "",
+          "cuerpo": "Un plato vuelve a la cocina. El mozo dice que el cliente pidió el término a punto. El cocinero dice que en la comanda no decía nada. Los dos tienen razón, y por eso el problema se repite todas las semanas.\n\n## La pregunta que nadie hizo\n\nLa mayoría de los errores de comanda no nacen de una confusión al escribir. Nacen antes, en una pregunta que el mozo no hizo porque iba apurado: el término de la carne, si lleva ají, si la papa va aparte, qué tipo de leche.\n\nCulpar al mozo no arregla nada, porque el mozo que olvida preguntar en la mesa catorce es el mismo que acierta en las otras veinte. El problema no es la persona: es que el sistema permite que la pregunta no se haga.\n\n## Lo que sí lo arregla\n\nUn plato que exige una respuesta no puede entrar a la cuenta sin ella. Si el lomo saltado tiene un grupo de modificadores obligatorio con las opciones de término, el sistema no deja agregarlo hasta que alguien elija. La pregunta se hace porque no hay forma de avanzar sin hacerla.\n\nEsto suena rígido y en la práctica es lo contrario: el mozo deja de tener que acordarse de veinte reglas distintas para veinte platos distintos. La carta se acuerda por él.\n\n> Un error que se puede prevenir con una validación no debería gestionarse con capacitación.\n\n## El segundo origen: la letra\n\nLo que queda después de las preguntas es el transporte. Una comanda manuscrita que cruza el salón y llega a una cocina con vapor, prisa y ruido se lee mal. Una comanda que sale impresa desde la tablet del mozo, en tipo grande y con los modificadores debajo del ítem, elimina esa categoría completa de error.\n\nY cuando el local tiene cocina y barra separadas, cada área recibe solo sus líneas. El barista no tiene que buscar su bebida en una hoja llena de platos de fondo.\n\n## Medir antes de celebrar\n\nHay una trampa con este indicador, y conviene saberla antes: cuando instalas un sistema que registra las anulaciones con motivo, el número de errores registrados **sube**. No porque la operación empeore, sino porque antes nadie los contaba.\n\nPor eso la línea base tiene que levantarse con el sistema ya operando, durante las primeras semanas, y recién después compararse. Un cliente mal preparado lee ese primer número como un retroceso."
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "articulo",
+    "ruta": "/costo-laboral-antes-de-pagar",
+    "titulo": "Cuánto debería costarte tu equipo, y cómo saberlo antes de pagar",
+    "contenido": {
+      "descripcion": "Se decide al armar el horario, no al pagar la planilla.",
+      "categoria": "Personal",
+      "icono": "personas",
+      "minutos": 9,
+      "secciones": [
+        {
+          "tipo": "texto",
+          "titulo": "",
+          "cuerpo": "Después de los insumos, el personal es el gasto más grande de un restaurante. Y a diferencia de los insumos, es un gasto que se decide una vez por semana, en quince minutos, cuando alguien arma el horario. El problema es que en esos quince minutos nadie está mirando el costo.\n\n## El horario se arma a ciegas\n\nLa escena típica: el gerente llena una grilla en un cuaderno o en una hoja de cálculo, pensando en cubrir los turnos. Está resolviendo un problema de cobertura, no uno de costo. El costo aparece recién cuando llega la planilla, cuando ya no se puede cambiar nada.\n\nEntre esas dos cosas pasan treinta días. En un negocio con el margen que tiene un restaurante, treinta días de sobredotación en los turnos equivocados se comen la utilidad del mes.\n\n## El número que conviene mirar\n\nNo es el costo en soles: es el costo laboral como porcentaje de la venta. Es el único que se puede comparar entre semanas, entre locales y contra una meta.\n\nCada operación tiene su propio número razonable, y depende del tipo de servicio: una barra de café con dos personas no se parece a una pollería con salón, cocina y delivery. Lo importante no es copiar un porcentaje de un libro, sino conocer el tuyo, fijarte una meta y ver si el horario que estás armando entra o no entra.\n\n> El costo laboral se decide cuando armas el horario. Todo lo que haces después es administrarlo.\n\n## Dónde está la sobredotación\n\nCasi nunca está repartida: está concentrada en franjas específicas. El error clásico es programar el sábado completo con la dotación del pico, cuando el pico dura tres horas. Las otras seis horas hay gente de más mirando el salón vacío.\n\nPara verlo se necesitan dos cosas: el historial de venta por día y franja, y el horario puesto encima. Con eso la sobredotación salta a la vista sin necesidad de ningún análisis sofisticado.\n\n## Las propinas son otra conversación\n\nConviene no mezclarlas con el costo laboral. La propina no es un gasto del local: es dinero del cliente para el equipo. Lo que sí tiene que estar claro es la regla de reparto, escrita y aplicada igual todas las semanas.\n\nLas tres reglas más usadas son por horas trabajadas, en partes iguales y ponderada por puesto. Ninguna es más justa que las otras en abstracto; la que genera conflictos es la que cambia según quién la calcule ese mes."
+        }
+      ]
+    }
+  },
+  {
+    "tipo": "articulo",
+    "ruta": "/series-por-caja",
+    "titulo": "Series por caja: el detalle que evita el peor problema de un POS",
+    "contenido": {
+      "descripcion": "Por qué dos cajas nunca deberían compartir serie.",
+      "categoria": "SUNAT",
+      "icono": "documento",
+      "minutos": 6,
+      "secciones": [
+        {
+          "tipo": "texto",
+          "titulo": "",
+          "cuerpo": "Es un tema aburrido hasta el día en que explota. Dos cajas emiten la misma boleta con el mismo número, SUNAT rechaza una, y alguien tiene que explicarle al contador qué pasó. Vale la pena entender por qué ocurre, porque la solución es sorprendentemente simple y hay que exigirla antes de comprar, no después.\n\n## Por qué pasa\n\nUn correlativo es un contador: cada comprobante toma el siguiente número. Mientras haya una sola caja, no hay problema. Con dos cajas, alguien tiene que decidir quién toma cuál número.\n\nLa solución más común es que ese contador viva en el servidor: cada caja pide el siguiente número antes de emitir. Funciona perfecto mientras haya internet. Sin internet, la caja no puede pedir el número, y ahí se abren dos caminos, los dos malos: o la caja deja de emitir, o adivina el número y reza.\n\n## La solución que no necesita internet\n\nDarle a cada caja su propia serie. La caja 1 emite las boletas B001 y las facturas F001. La caja 2 emite B002 y F002. Cada una lleva su propio contador, en su propia máquina.\n\nNo es una convención ni una buena práctica: es una estructura que hace **imposible** el choque. Dos cajas pueden trabajar una hora sin red, cada una emitiendo decenas de comprobantes, y al reconectar no hay nada que reconciliar porque nunca compitieron por el mismo número.\n\n> Cuando evalúes un sistema, pregunta: si mis dos cajas trabajan sin internet al mismo tiempo, ¿cómo evitan chocar de correlativo? Si la respuesta tarda, ya sabes.\n\n## Las otras dos reglas que vienen con esto\n\n**El correlativo no se reutiliza nunca.** Ni cuando la venta se anula. Una venta anulada se resuelve con una nota de crédito o una comunicación de baja, no reciclando el número. Un hueco en la numeración se explica; un número repetido, no.\n\n**La fecha de emisión es la de la venta, no la del envío.** Si el comprobante llega a SUNAT dos días después por falta de internet, la fecha de emisión sigue siendo la del consumo. Confundir esas dos fechas es lo que genera observaciones.\n\n## Qué hacer si ya tienes un sistema\n\nRevisa cuántas series tienes dadas de alta y cómo están repartidas. Si todas tus cajas emiten sobre la misma serie, estás a un corte de internet de un problema. Es un cambio de configuración, no de software, y conviene hacerlo antes de la próxima campaña."
+        }
+      ]
+    }
+  }
+]

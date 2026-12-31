@@ -15,7 +15,7 @@ use Tests\ConBaseDeDatos;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->in('Feature', 'Arquitectura');
-pest()->extend(TestCase::class)->use(ConBaseDeDatos::class)->in('Base', 'Aislamiento', 'Api');
+pest()->extend(TestCase::class)->use(ConBaseDeDatos::class)->in('Base', 'Aislamiento', 'Api', 'Permisos/Servidor', 'Bitacora', 'Acceso', 'Carta', 'Configuracion', 'Caja/Servidor', 'Personal/Servidor', 'Costeo/Servidor', 'Clientes', 'Eventos', 'IA/Servidor', 'Reportes', 'Dispositivos', 'Sincronizacion/Servidor', 'Sitio');
 
 function conDosEmpresas(): void
 {

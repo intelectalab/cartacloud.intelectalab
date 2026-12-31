@@ -4,6 +4,7 @@ namespace Core\Api;
 
 use Core\Auth\Tenancy\PerteneceATenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property string $huella
@@ -20,4 +21,12 @@ final class OperacionEnLinea extends Model
     protected $table = 'operacion_en_linea';
 
     protected $guarded = [];
+
+    /** @param  array<string, mixed>  $variables */
+    public static function vaciarLasQueCumplen(string $rutaJson, array $variables): void
+    {
+        self::query()->whereNotNull('respuesta')
+            ->whereRaw('jsonb_path_exists(respuesta::jsonb, ?::jsonpath, ?::jsonb)', [$rutaJson, json_encode($variables, JSON_THROW_ON_ERROR)])
+            ->update(['respuesta' => null, 'respuesta_borrada_en' => DB::raw('now()')]);
+    }
 }

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es-PE" data-tema="claro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1e2936" />
+    <link rel="icon" href="/favicon.svg" />
+    <!--cabeza-->
+    <title>CartaCloud</title>
+    <!--fin-cabeza-->
+    <script>
+      if (localStorage.getItem('cartacloud.tema') === 'oscuro')
+        document.documentElement.dataset.tema = 'oscuro';
+    </script>
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <script type="module" src="/src/principal.tsx"></script>
+  </body>
+</html>

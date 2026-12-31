@@ -10,7 +10,7 @@ function modelosSinTenant(array $carpetas): array
     $modelos = array_filter(
         ClasesDelCodigo::concretas($carpetas, Model::class),
         fn (ReflectionClass $clase) => ! in_array(PerteneceATenant::class, class_uses_recursive($clase->getName()), true)
-            && ! in_array($clase->newInstance()->getTable(), Catalogo::TABLAS_SIN_TENANT, true),
+            && ! in_array($clase->newInstance()->getTable(), [...Catalogo::TABLAS_SIN_TENANT, ...Catalogo::TABLAS_DE_ACCESO], true),
     );
 
     return array_values(array_map(fn (ReflectionClass $clase) => $clase->getShortName(), $modelos));

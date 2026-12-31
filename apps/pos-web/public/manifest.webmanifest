@@ -1,0 +1,22 @@
+{
+  "name": "CartaCloud Punto de venta",
+  "short_name": "CartaCloud",
+  "description": "Vende y cobra aunque se vaya el internet.",
+  "lang": "es-PE",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1a2430",
+  "theme_color": "#1e2936",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icono-recortable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -27,9 +27,9 @@ final class Fabrica
 
         $crear = fn (string $tabla, array $datos) => $dueno->table($tabla)->insertGetId(['tenant_id' => $id, ...$datos]);
         $localId = $crear('local', ['nombre' => 'Centro', 'direccion' => 'Av. Principal 123']);
-        $ambienteId = $crear('ambiente', ['local_id' => $localId, 'nombre' => 'Salón']);
-        $mesaId = $crear('mesa', ['ambiente_id' => $ambienteId, 'numero' => 1]);
         $cajaId = $crear('caja', ['local_id' => $localId, 'nombre' => 'Caja 1']);
+        $ambienteId = $crear('ambiente', ['local_id' => $localId, 'nombre' => 'Salón', 'caja_id' => $cajaId]);
+        $mesaId = $crear('mesa', ['ambiente_id' => $ambienteId, 'numero' => 1]);
         $crear('auditoria', ['accion' => 'receta.ver', 'creado_en' => '2026-12-15 12:00:00+00']);
         $ventaId = $crear('venta', [
             'id' => (string) Str::uuid(), 'dia_operativo' => '2026-12-15', 'local_id' => $localId, 'caja_id' => $cajaId,

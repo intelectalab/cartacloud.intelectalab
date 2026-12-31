@@ -1,12 +1,19 @@
 <?php
 
 return [
+    'accepted' => 'Marca esta casilla para continuar.',
     'array' => 'Agrega los datos como una lista.',
     'boolean' => 'Elige sí o no.',
     'date' => 'Escribe una fecha válida.',
+    'date_format' => 'Escribe la fecha y la hora completas.',
+    'digits' => 'Escribe exactamente :digits cifras.',
+    'distinct' => 'Quita el valor repetido.',
     'email' => 'Escribe un correo válido, como nombre@ejemplo.com.',
+    'enum' => 'Elige una de las opciones disponibles.',
     'in' => 'Elige una de las opciones disponibles.',
     'integer' => 'Escribe un número entero, sin decimales.',
+    'ipv4' => 'Escribe una dirección IP, como 192.168.1.50.',
+    'list' => 'Agrega los datos como una lista.',
     'max' => [
         'array' => 'Reduce la lista a :max elementos como máximo.',
         'file' => 'Elige un archivo de :max KB como máximo.',
@@ -19,7 +26,14 @@ return [
         'numeric' => 'Escribe un número de :min como mínimo.',
         'string' => 'Escribe al menos :min caracteres.',
     ],
+    'present' => 'Falta este dato.',
+    'prohibited' => 'Quita este dato.',
+    'regex' => 'Revisa el formato de este dato.',
     'required' => 'Escribe o elige un valor. Este dato es obligatorio.',
+    'required_if' => 'Escribe o elige un valor. Este dato es obligatorio.',
+    'required_if_accepted' => 'Escribe o elige un valor. Este dato es obligatorio.',
+    'required_unless' => 'Escribe o elige un valor. Este dato es obligatorio.',
+    'required_with' => 'Escribe o elige un valor. Este dato es obligatorio.',
     'string' => 'Escribe este dato como texto.',
     'uuid' => 'Indica un identificador válido.',
 ];

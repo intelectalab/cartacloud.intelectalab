@@ -2,24 +2,27 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { completarClaves } from './base-claves.mjs';
 
-const CLAVES = ['DB_PASSWORD', 'DB_DUENO_PASSWORD', 'DB_ADMIN_PASSWORD'];
+const CLAVES = ['DB_PASSWORD', 'DB_DUENO_PASSWORD', 'DB_ADMIN_PASSWORD', 'REDIS_PASSWORD'];
 
 function valores(contenido) {
   return CLAVES.map((clave) => new RegExp(`^${clave}=(.*)$`, 'm').exec(contenido)?.[1]);
 }
 
 for (const [caso, contenido] of [
-  ['vacías', 'DB_PASSWORD=\nDB_DUENO_PASSWORD=\nDB_ADMIN_PASSWORD=\n'],
-  ['vacías con saltos de Windows', 'DB_PASSWORD=\r\nDB_DUENO_PASSWORD=\r\nDB_ADMIN_PASSWORD=\r\n'],
+  ['vacías', 'DB_PASSWORD=\nDB_DUENO_PASSWORD=\nDB_ADMIN_PASSWORD=\nREDIS_PASSWORD=\n'],
+  [
+    'vacías con saltos de Windows',
+    'DB_PASSWORD=\r\nDB_DUENO_PASSWORD=\r\nDB_ADMIN_PASSWORD=\r\nREDIS_PASSWORD=\r\n',
+  ],
   ['ausentes', 'APP_NAME=CartaCloud\n'],
   ['ausentes y sin salto final', 'APP_NAME=CartaCloud'],
 ]) {
-  test(`genera tres claves distintas cuando están ${caso}`, () => {
+  test(`genera cuatro claves distintas cuando están ${caso}`, () => {
     const generadas = valores(completarClaves(contenido));
     for (const clave of generadas) {
       assert.match(clave, /^[0-9a-f]{32}\r?$/);
     }
-    assert.equal(new Set(generadas).size, 3);
+    assert.equal(new Set(generadas).size, 4);
   });
 }
 

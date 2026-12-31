@@ -1,0 +1,27 @@
+{
+  "name": "@cartacloud/pos-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "iniciar": "vite",
+    "compilar": "vite build",
+    "ver": "vite preview",
+    "tipos": "tsc"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "fake-indexeddb": "^6.2.9"
+  },
+  "dependencies": {
+    "@cartacloud/dominio-ts": "0.0.0",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource/poppins": "^6.0.0",
+    "idb": "^8.0.4",
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

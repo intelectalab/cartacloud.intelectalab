@@ -127,12 +127,12 @@ it('sin sesión no intenta redirigir', function () {
 });
 
 it('un registro ajeno y uno inexistente responden lo mismo', function () {
-    enLaApi(fn () => Route::get('locales/{id}', fn (string $id) => LocalDePrueba::findOrFail($id))->middleware(pedirComo($this->a)));
-    $this->get("v1/locales/{$this->a->localId}")->assertOk();
+    enLaApi(fn () => Route::get('locales-de-prueba/{id}', fn (string $id) => LocalDePrueba::findOrFail($id))->middleware(pedirComo($this->a)));
+    $this->get("v1/locales-de-prueba/{$this->a->localId}")->assertOk();
 
-    $ajeno = $this->get("v1/locales/{$this->b->localId}")->assertNotFound();
+    $ajeno = $this->get("v1/locales-de-prueba/{$this->b->localId}")->assertNotFound();
 
-    expect($ajeno->getContent())->toBe($this->get('v1/locales/999999')->assertNotFound()->getContent());
+    expect($ajeno->getContent())->toBe($this->get('v1/locales-de-prueba/999999')->assertNotFound()->getContent());
 });
 
 it('una relación ajena y una inexistente responden lo mismo', function () {

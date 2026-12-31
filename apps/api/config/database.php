@@ -27,4 +27,14 @@ return [
             'password' => env('DB_DUENO_PASSWORD', ''),
         ],
     ],
+    'redis' => [
+        'client' => 'predis',
+        'options' => ['prefix' => 'cartacloud:'],
+        'default' => [
+            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'port' => env('REDIS_PORT', '6381'),
+            'password' => env('REDIS_PASSWORD'),
+            'database' => 0,
+        ],
+    ],
 ];

@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 
 const raiz = fileURLToPath(new URL('../../../', import.meta.url));
 const eslint = new ESLint({ cwd: raiz });
@@ -13,6 +13,10 @@ async function reglasIncumplidas(codigo: string, archivo = 'index.ts'): Promise<
     messages.map(({ ruleId, message }) => ruleId ?? message),
   );
 }
+
+beforeAll(async () => {
+  await reglasIncumplidas('export const a = 1;\n');
+}, 60_000);
 
 it.each(['react', 'react-dom', 'react-dom/client', 'vite', '../../../apps/pos-web/src/caja'])(
   'rechaza importar %s',

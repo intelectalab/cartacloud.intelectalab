@@ -3,19 +3,58 @@
 namespace Tests\Arquitectura;
 
 use Core\Api\EvitarRepetidos;
+use Core\Auth\Interno\ExigirOperador;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
+use Pos\Api\ExigirPermiso;
 
 final class RutasDeLaApi
 {
     private const array FUERA_DE_V1 = ['up'];
 
+    private const string INTERNAS = 'v1/backoffice/';
+
     private const array SIN_CLAVE = [
+        'v1/backoffice/sesion' => 'repetirla abre otra sesión y su token no se guarda',
+        'v1/backoffice/sesion/cierre' => 'cerrarla dos veces no cambia nada',
+        'v1/backoffice/acceso/contrasena' => 'el enlace sirve una sola vez',
+        'v1/backoffice/sitio' => 'la dirección de cada página es única',
+        'v1/backoffice/sitio/{documento}/estado' => 'repetirla deja el mismo estado',
         'v1/sync/carga' => 'lleva operacion_uuid',
         'v1/dispositivos/registro' => 'el código de enlace sirve una sola vez',
+        'v1/cajas/{caja}/enlace' => 'el código nuevo anula el anterior y no se guarda en claro',
         'v1/prospectos' => 'es público y no tiene empresa',
         'v1/ia/pedido-whatsapp' => 'solo propone, no crea',
+        'v1/sesion' => 'repetirla abre otra sesión y su token no se guarda',
+        'v1/sesion/cierre' => 'cerrarla dos veces no cambia nada',
+        'v1/sesion/segundo-factor' => 'devuelve un secreto que no se guarda en claro',
+        'v1/sesion/segundo-factor/confirmacion' => 'el código sirve una sola vez',
+        'v1/sesion/segundo-factor/baja' => 'quitarla dos veces no cambia nada',
+        'v1/acceso/contrasena' => 'el enlace sirve una sola vez',
+        'v1/usuarios/{usuario}/acceso' => 'el enlace nuevo anula el anterior y no se guarda en claro',
+        'v1/usuarios/{usuario}/pin' => 'repetirla deja el mismo PIN, y su huella permitiría adivinarlo',
+        'v1/turnos/{turno}/autorizaciones/pin' => 'lleva el id de la autorización, y su huella permitiría adivinar el PIN',
+    ];
+
+    private const array SIN_PERMISO = [
+        'v1/backoffice/acceso/contrasena' => 'la autoriza el enlace',
+        'v1/backoffice/sesion' => 'es la entrada y la sesión propia',
+        'v1/sitio' => 'es el sitio público',
+        'v1/sitio/articulos/{articulo}' => 'es el sitio público',
+        'v1/sync/carga' => 'la autoriza el dispositivo',
+        'v1/sync/descarga' => 'la autoriza el dispositivo',
+        'v1/dispositivos/registro' => 'la autoriza el código de enlace',
+        'v1/prospectos' => 'es público y no tiene empresa',
+        'v1/ia/pedido-whatsapp' => 'la autoriza la integración',
+        'v1/sesion' => 'es la entrada y la sesión propia',
+        'v1/sesion/cierre' => 'es la sesión propia',
+        'v1/sesion/segundo-factor' => 'es la cuenta propia',
+        'v1/sesion/segundo-factor/confirmacion' => 'es la cuenta propia',
+        'v1/sesion/segundo-factor/baja' => 'es la cuenta propia',
+        'v1/acceso/contrasena' => 'la autoriza el enlace',
+        'v1/avisos' => 'cada aviso revisa su permiso en cada local',
     ];
 
     /**
@@ -43,13 +82,19 @@ final class RutasDeLaApi
     private static function motivos(Route $ruta, array $metodos): array
     {
         $uri = $ruta->uri();
-        $protegida = in_array(EvitarRepetidos::class, app(Router::class)->gatherRouteMiddleware($ruta), true);
+        $pasos = array_map(fn (mixed $paso): string => is_string($paso) ? strtok($paso, ':') : '', app(Router::class)->gatherRouteMiddleware($ruta));
+        $protegida = in_array(EvitarRepetidos::class, $pasos, true);
+        $permiso = array_search(str_starts_with($uri, self::INTERNAS) ? ExigirOperador::class : ExigirPermiso::class, $pasos, true);
+        $exigePermiso = str_starts_with($uri, 'v1/') && ! isset(self::SIN_PERMISO[$uri]);
 
         return array_keys(array_filter([
             'no empieza por v1/' => ! str_starts_with($uri, 'v1/') && ! in_array($uri, self::FUERA_DE_V1, true),
             'usa DELETE' => in_array('DELETE', $metodos, true),
             'usa PUT' => in_array('PUT', $metodos, true),
             'no usa evitar-repetidos' => in_array('POST', $metodos, true) && ! $protegida && ! isset(self::SIN_CLAVE[$uri]),
+            'no declara su permiso' => $exigePermiso && $permiso === false,
+            'busca registros antes de comprobar el permiso' => $permiso !== false && $permiso > (array_search(SubstituteBindings::class, $pasos, true) ?: PHP_INT_MAX),
+            'evita repetidos antes de comprobar el permiso' => $protegida && $permiso !== false && $permiso > array_search(EvitarRepetidos::class, $pasos, true),
         ]));
     }
 }
